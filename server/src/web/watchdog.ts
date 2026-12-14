@@ -4,19 +4,26 @@ import { gamesByUser } from "./games.js";
 import { notify } from "./notify.js";
 import { nameUnnamedApps, playSummary } from "./playLog.js";
 import { sunshineAppName } from "./sunshine.js";
-import { checkDiskSpace, checkSaveBackup, restartSunshine, sunshineHung } from "./routes/health.js";
+import { checkDiskSpace, checkSaveBackup, restartSunshine, sunshineDown, sunshineHung } from "./routes/health.js";
+import { moonlightAnswers, moonlightProcess, restartMoonlight } from "../remote/moonlightWebStream.js";
 import { nobodyStreamingFor, status as sessionStatus } from "./sessions.js";
 
 // Keeping the PC right without anyone watching:
 //  - Sunshine's HTTPS side sometimes hangs (the PC then shows as offline in
 //    the arcade); when it has for HUNG_CHECKS checks in a row and nobody is
 //    streaming, restart Sunshine (what Host Health's button does);
+//  - Sunshine stopped, or not answering at all, for HUNG_CHECKS checks in a
+//    row is restarted at any time (nobody can be streaming through it);
+//  - moonlight-web-stream running but its page not answering for
+//    HUNG_CHECKS checks, with nobody streaming, is restarted;
 //  - a failed nightly backup or a nearly full disk goes to Discord;
 //  - Monday mornings, the week's play summary goes to Discord;
 //  - play history rows named "App <id>" get the app's name.
 
 const CHECK_MS = 60_000;
 const HUNG_CHECKS = 3;
+/** A Sunshine that's down and won't come back: try again no sooner than this. */
+const RESTART_DOWN_EVERY_MS = 5 * 60_000;
 /** Don't restart Sunshine more often than this (it isn't helping then). */
 const RESTART_EVERY_MS = 30 * 60_000;
 /** Backup and disk checks: every this many Sunshine checks (10 min). */
@@ -24,17 +31,32 @@ const SLOW_EVERY = 10;
 const WEEKLY_SETTING = "weeklySummarySent";
 
 let hungInARow = 0;
+let downInARow = 0;
 let lastRestart = 0;
+let lastDownRestart = 0;
+let silentInARow = 0;
 let ticks = 0;
 const lastStatus = new Map<string, string>();
 
 /** One Sunshine check. Returns what it did, for the log/tests. */
 export async function watchSunshine(
-  check: () => Promise<{ hung: boolean }>,
+  check: () => Promise<{ hung: boolean; down?: boolean }>,
   restart: () => Promise<void>,
   now = Date.now()
-): Promise<"ok" | "hung" | "restarted" | "waiting"> {
-  const { hung } = await check();
+): Promise<"ok" | "hung" | "restarted" | "waiting" | "down"> {
+  const { hung, down } = await check();
+  // Down (stopped, or not answering): restarting hurts nobody, so the
+  // 30 minute limit and the streaming check below don't apply.
+  if (down) {
+    hungInARow = 0;
+    downInARow++;
+    if (downInARow < HUNG_CHECKS || now - lastDownRestart < RESTART_DOWN_EVERY_MS) return "down";
+    lastDownRestart = now;
+    downInARow = 0;
+    await restart();
+    return "restarted";
+  }
+  downInARow = 0;
   if (!hung) {
     hungInARow = 0;
     return "ok";
@@ -50,9 +72,32 @@ export async function watchSunshine(
   return "restarted";
 }
 
+/** One look at moonlight-web-stream's page: after HUNG_CHECKS silent checks in a
+ * row while its process is "running" and nobody is streaming, restart it. */
+export async function watchMoonlight(
+  check: () => Promise<{ running: boolean; answers: boolean }>,
+  restart: () => Promise<void>,
+  now = Date.now()
+): Promise<"ok" | "silent" | "restarted"> {
+  const { running, answers } = await check();
+  if (!running || answers) {
+    silentInARow = 0;
+    return "ok";
+  }
+  // Restarting drops anyone streaming: leave it until they're done.
+  if (nobodyStreamingFor(now) === 0) return "silent";
+  if (++silentInARow < HUNG_CHECKS) return "silent";
+  silentInARow = 0;
+  await restart();
+  return "restarted";
+}
+
 /** Tests. */
 export function resetWatchdog(): void {
   hungInARow = 0;
+  downInARow = 0;
+  lastDownRestart = 0;
+  silentInARow = 0;
   lastRestart = 0;
   ticks = 0;
   lastStatus.clear();
@@ -123,12 +168,23 @@ export function startWatchdog(log: FastifyBaseLogger): void {
     checking = true;
     void (async () => {
       const outcome = await watchSunshine(
-        async () => ({ hung: await sunshineHung() }),
+        async () => {
+          const down = await sunshineDown();
+          return { down, hung: !down && (await sunshineHung()) };
+        },
         restartSunshine
       );
       if (outcome === "restarted") {
-        log.warn("Sunshine's secure port was stuck with nobody streaming: restarted it");
-        void notify("🔁 Sunshine was stuck (the PC showed as offline), so it was restarted");
+        log.warn("Sunshine was stopped or stuck: restarted it");
+        void notify("🔁 Sunshine was stuck or stopped (the PC showed as offline), so it was restarted");
+      }
+      const moonlight = await watchMoonlight(
+        async () => ({ running: moonlightProcess.isRunning(), answers: await moonlightAnswers() }),
+        restartMoonlight
+      );
+      if (moonlight === "restarted") {
+        log.warn("moonlight-web-stream stopped answering with nobody streaming: restarted it");
+        void notify("🔁 The stream server stopped answering, so it was restarted");
       }
       if (ticks++ % SLOW_EVERY === 0) {
         // Streams saved as "App <id>" (Sunshine was restarting when luma

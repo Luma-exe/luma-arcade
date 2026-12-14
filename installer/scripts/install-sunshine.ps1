@@ -29,16 +29,27 @@ if (Get-Service -Name SunshineService -ErrorAction SilentlyContinue) {
     $src = Get-CatalogDownload 'sunshine' -Latest:$Latest
     Write-Note "$($src.Name) ($($src.Version)$(if (-not $src.Pinned) { ', newest' }))"
     $msi = Save-CatalogDownload 'sunshine' $src
-    $p = Start-Process msiexec.exe -ArgumentList '/i', "`"$msi`"", '/qn', '/norestart' -Wait -PassThru
+    $p = Start-ProcessTimed @{ FilePath = 'msiexec.exe'; ArgumentList = '/i', "`"$msi`"", '/qn', '/norestart' } 15 'Sunshine''s installer'
     Remove-Item -Force $msi
+    if (-not $p) { throw 'Sunshine''s installer timed out' }
     # 3010 = installed, restart needed later.
     if ($p.ExitCode -notin 0, 3010) { throw "Sunshine's installer failed (exit code $($p.ExitCode))" }
+}
+
+# Every run (fresh install or upgrade): restart the service by itself if it
+# stops (5 s, 5 s, then 30 s; the counter resets after a day), and start it
+# with Windows.
+if (Get-Service -Name SunshineService -ErrorAction SilentlyContinue) {
+    & sc.exe failure SunshineService reset= 86400 actions= restart/5000/restart/5000/restart/30000 | Out-Null
+    if ($LASTEXITCODE) { Write-Warn "Couldn't set Sunshine's service to restart itself (sc.exe exit code $LASTEXITCODE)" }
+    try { Set-Service -Name SunshineService -StartupType Automatic } catch { Write-Warn "Couldn't set Sunshine's service to start automatically: $($_.Exception.Message)" }
 }
 
 # Sunshine writes its config files the first time its service runs.
 Start-Service SunshineService -ErrorAction SilentlyContinue
 $appsFile = Join-Path $configDir 'apps.json'
-for ($i = 0; $i -lt 30 -and -not (Test-Path $appsFile); $i++) { Start-Sleep -Seconds 1 }
+for ($i = 0; $i -lt 60 -and -not (Test-Path $appsFile); $i++) { Start-Sleep -Seconds 1 }
+if (-not (Test-Path $appsFile)) { Write-Warn "Sunshine hasn't written its config (apps.json) after 60 seconds: ES-DE may need adding in Sunshine's web page > Applications." }
 
 # ES-DE's box art (its logo, 1200x1600) for the arcade's ES-DE tile, in
 # Sunshine's own images folder. A picture someone put there is kept.
@@ -103,7 +114,7 @@ if ($admin) {
         Write-Step "Sunshine's web page sign-in: $($admin.name)$(if ($hasUser) { ' (replacing the one it had)' })"
         $p = Start-Process -FilePath (Join-Path $sunshineDir 'sunshine.exe') -ArgumentList '--creds', (ConvertTo-Argument $admin.name), (ConvertTo-Argument $admin.password) `
             -WorkingDirectory $sunshineDir -WindowStyle Hidden -Wait -PassThru
-        if ($p.ExitCode) { Write-Note "FAILED (exit code $($p.ExitCode)): set it at https://localhost:47990" } else { $changed = $true; $signIn = $true }
+        if ($p.ExitCode) { Write-Warn "Sunshine's sign-in wasn't set (exit code $($p.ExitCode)): set it at https://localhost:47990" } else { $changed = $true; $signIn = $true }
     }
 }
 $admin = $null

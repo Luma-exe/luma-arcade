@@ -1,7 +1,9 @@
+import { getDb } from "../db/index.js";
 import { listDevices } from "../remote/moonlightData.js";
 import { savesElsewhere } from "./saveSync.js";
 import { sunshineGet } from "./sunshine.js";
 import type { StreamUser } from "./streamUser.js";
+import { moveLater } from "./sessions.js";
 
 // Extra seats: more Windows PCs to stream (Hyper-V VMs with a slice of the
 // GPU and their own Sunshine), paired in moonlight-web-stream under a name
@@ -50,6 +52,8 @@ export interface SeatDeps {
   online(seat: Seat): Promise<boolean>;
   /** Close whatever the seat's Sunshine is running (the last player's game). */
   close(seat: Seat): Promise<void>;
+  /** Does the seat's Sunshine report a game running (SERVER_BUSY)? */
+  busy?(seat: Seat): Promise<boolean>;
 }
 
 const realDeps: SeatDeps = {
@@ -68,6 +72,10 @@ const realDeps: SeatDeps = {
   close: async (seat) => {
     await sunshineGet("/cancel", 10_000, seat.address);
   },
+  busy: async (seat) => {
+    const answer = await sunshineGet("/serverinfo", 5000, seat.address);
+    return answer.status === "ok" && /<state>SUNSHINE_SERVER_BUSY<\/state>/.test(answer.body);
+  },
 };
 
 let deps: SeatDeps = realDeps;
@@ -79,6 +87,38 @@ let seatCache: { seats: Seat[]; at: number } | null = null;
 export function setSeatDeps(next: SeatDeps | null): void {
   deps = next ?? realDeps;
   seatCache = null;
+}
+
+// Who has which seat is kept in the settings table, so restarting the
+// server doesn't lose it (and close a game that's still being played).
+const HOLDERS_SETTING = "seatHolders";
+
+function saveHolders(): void {
+  try {
+    const rows = [...holders].map(([hostId, h]) => ({ hostId, user: h.user, played: h.played }));
+    getDb()
+      .prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+      .run(HOLDERS_SETTING, JSON.stringify(rows));
+  } catch {
+    // no database (tests) or a write failure: the seats still work, just unsaved
+  }
+}
+
+/** At startup: seats come back to their players, with the hold starting
+ * over from now so they get the usual time to reconnect. */
+export function restoreSeats(now = Date.now()): number {
+  try {
+    const row = getDb().prepare("SELECT value FROM settings WHERE key = ?").get(HOLDERS_SETTING) as { value: string } | undefined;
+    if (!row) return 0;
+    const rows = JSON.parse(row.value) as { hostId: number; user: StreamUser; played: boolean }[];
+    for (const r of rows) {
+      if (!Number.isSafeInteger(r.hostId) || !r.user || !Number.isSafeInteger(r.user.id)) continue;
+      holders.set(r.hostId, { user: r.user, sockets: new Set(), lastSeen: now, claimedUntil: null, played: !!r.played });
+    }
+    return holders.size;
+  } catch {
+    return 0;
+  }
 }
 
 export function resetSeats(): void {
@@ -128,6 +168,7 @@ export async function seatIdleTick(now = Date.now()): Promise<string[]> {
   for (const [hostId, h] of [...holders]) {
     if (holding(h, now)) continue;
     holders.delete(hostId);
+    saveHolders();
     if (!h.played) continue;
     const seat = listSeats(now).find((s) => s.hostId === hostId);
     if (!seat) continue;
@@ -186,10 +227,15 @@ export async function claimSeat(user: StreamUser, now = Date.now()): Promise<Sea
   }
   const seat = await freeSeat(user, now);
   if (!seat) return null;
+  // A game running with no holder on record (not one whose hold just ran
+  // out) is someone else's, e.g. after a restart: leave it open.
+  const known = holders.has(seat.hostId);
   holders.set(seat.hostId, { user, sockets: new Set(), lastSeen: now, claimedUntil: now + CLAIM_MS, played: false });
+  saveHolders();
+  const unknownGame = !known && !!deps.busy && (await deps.busy(seat).catch(() => false));
   // A new player: the last one's ES-DE (and their saves) closes, so the
   // seat starts it again with this player's saves (host/profiles.ps1).
-  await deps.close(seat).catch(() => {});
+  if (!unknownGame) await deps.close(seat).catch(() => {});
   return seat;
 }
 
@@ -208,14 +254,23 @@ export function seatStreamStarted(hostId: number, user: StreamUser, socket: obje
   if (!decision.allowed) return decision;
   const h = holderOf(hostId, now);
   if (h && h.user.id === user.id) {
+    // Same person on another device: it moves here (their page shows why
+    // and doesn't reconnect). The old socket leaves the set when it closes.
+    for (const other of h.sockets) {
+      if (other === socket) continue;
+      // after the switch window: a quality switch closes its own old stream
+      moveLater(other, () => h.sockets.has(other));
+    }
     h.sockets.add(socket);
     h.claimedUntil = null;
     h.lastSeen = now;
     h.played = true;
+    saveHolders();
   } else {
     // Free, or an admin taking it over: the old holder's streams stay
     // open until Sunshine ends them, but the seat is the admin's now.
     holders.set(hostId, { user, sockets: new Set([socket]), lastSeen: now, claimedUntil: null, played: true });
+    saveHolders();
   }
   return { allowed: true };
 }

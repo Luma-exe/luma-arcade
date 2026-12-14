@@ -6,7 +6,7 @@ import { applyEvent, resetGames } from "./games.js";
 import { notify, resetNotify } from "./notify.js";
 import { playEnded, playStarted } from "./playLog.js";
 import { resetSessions, streamStarted } from "./sessions.js";
-import { isoWeek, resetWatchdog, watchSunshine, weeklySummary } from "./watchdog.js";
+import { isoWeek, resetWatchdog, watchMoonlight, watchSunshine, weeklySummary } from "./watchdog.js";
 
 const T0 = 2_000_000_000_000;
 before(() => initDb(":memory:"));
@@ -85,5 +85,53 @@ describe("Discord notifications", () => {
       globalThis.fetch = realFetch;
       setSetting("discordWebhookUrl", "");
     }
+  });
+});
+
+describe("Sunshine down", () => {
+  it("restarts a stopped Sunshine after 3 checks even while someone streams, then waits before trying again", async () => {
+    streamStarted({ close() {} }, { id: 1, name: "Alice", roleId: 2, admin: false });
+    let restarts = 0;
+    const restart = async () => void restarts++;
+    const down = async () => ({ hung: false, down: true });
+    assert.equal(await watchSunshine(down, restart), "down");
+    assert.equal(await watchSunshine(down, restart), "down");
+    assert.equal(await watchSunshine(down, restart), "restarted");
+    assert.equal(restarts, 1);
+    for (let i = 0; i < 3; i++) await watchSunshine(down, restart);
+    assert.equal(restarts, 1); // cooling down
+    mock.timers.tick(6 * 60_000);
+    for (let i = 0; i < 3; i++) await watchSunshine(down, restart);
+    assert.equal(restarts, 2);
+  });
+
+  it("a Sunshine that answers again resets the count", async () => {
+    const restart = async () => assert.fail("restarted");
+    const down = async () => ({ hung: false, down: true });
+    await watchSunshine(down, restart);
+    await watchSunshine(down, restart);
+    assert.equal(await watchSunshine(async () => ({ hung: false, down: false }), restart), "ok");
+    assert.equal(await watchSunshine(down, restart), "down");
+  });
+});
+
+describe("moonlight-web-stream watchdog", () => {
+  it("restarts a running but silent process after 3 checks, only with nobody streaming", async () => {
+    mock.timers.tick(60_000);
+    let restarts = 0;
+    const restart = async () => void restarts++;
+    const silent = async () => ({ running: true, answers: false });
+    assert.equal(await watchMoonlight(silent, restart), "silent");
+    assert.equal(await watchMoonlight(silent, restart), "silent");
+    assert.equal(await watchMoonlight(silent, restart), "restarted");
+    assert.equal(restarts, 1);
+    // Not running (the process manager's own restart) or answering: nothing to do.
+    assert.equal(await watchMoonlight(async () => ({ running: false, answers: false }), restart), "ok");
+    assert.equal(await watchMoonlight(async () => ({ running: true, answers: true }), restart), "ok");
+  });
+
+  it("leaves it alone while someone streams", async () => {
+    streamStarted({ close() {} }, { id: 1, name: "Alice", roleId: 2, admin: false });
+    for (let i = 0; i < 5; i++) assert.equal(await watchMoonlight(async () => ({ running: true, answers: false }), async () => assert.fail("restarted")), "silent");
   });
 });

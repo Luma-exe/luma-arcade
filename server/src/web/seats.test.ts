@@ -14,10 +14,13 @@ import {
   seatStreamEnded,
   seatIdleTick,
   seatStreamStarted,
+  restoreSeats,
   setSeatDeps,
   type Seat,
 } from "./seats.js";
 import { setLastPc, setSyncDeps } from "./saveSync.js";
+import { setMoveGraceMs } from "./sessions.js";
+import { initDb } from "../db/index.js";
 import type { StreamUser } from "./streamUser.js";
 
 const alice: StreamUser = { id: 1, name: "Alice", roleId: 2, admin: false };
@@ -164,5 +167,58 @@ describe("seats", () => {
     const t = Date.now();
     seatStreamStarted(200, alice, {}, t);
     assert.deepEqual(await seatIdleTick(t + HOLD_MS * 5), []);
+  });
+});
+
+describe("seats: restarts, devices and unknown games", () => {
+  const useBusy = (busy: boolean) =>
+    setSeatDeps({ seats: () => [seat2], online: async () => true, close: async (s) => void closed.push(s.hostId), busy: async () => busy });
+  beforeEach(() => {
+    closed = [];
+    initDb(":memory:");
+    resetSeats();
+  });
+  afterEach(() => setSeatDeps(null));
+
+  it("keeps who has a seat across a restart, with the hold starting over", async () => {
+    useSeats([seat2]);
+    await claimSeat(alice);
+    seatStreamStarted(200, alice, {}, 0);
+    resetSeats(); // the server restarted
+    assert.equal(seatOf(alice.id), null);
+    assert.equal(restoreSeats(5_000_000), 1);
+    assert.equal(seatHolder(200, 5_000_000 + HOLD_MS - 1)?.name, "Alice");
+    assert.equal(seatHolder(200, 5_000_000 + HOLD_MS + 1), null);
+    // They played: what they left open is closed when the hold runs out.
+    assert.deepEqual(await seatIdleTick(5_000_000 + HOLD_MS + 1), ["Seat2"]);
+  });
+
+  it("closes the older stream when the same person starts another on the seat", async () => {
+    setMoveGraceMs(0);
+    useSeats([seat2]);
+    await claimSeat(alice);
+    const old = { closed: null as null | { code: number; reason: string }, close(code: number, reason: string) { this.closed = { code, reason }; } };
+    seatStreamStarted(200, alice, old);
+    const fresh = { closed: null as unknown, close() {} };
+    seatStreamStarted(200, alice, fresh);
+    assert.deepEqual(old.closed, { code: 4015, reason: "Moved to another device" });
+    assert.equal(fresh.closed, null);
+    setMoveGraceMs(25_000);
+  });
+
+  it("doesn't close a game running on a seat with no known holder", async () => {
+    useBusy(true);
+    await claimSeat(alice);
+    assert.deepEqual(closed, []);
+  });
+
+  it("still closes the last player's game once their hold has run out", async () => {
+    useBusy(true);
+    await claimSeat(alice);
+    const sock = {};
+    seatStreamStarted(200, alice, sock, 0);
+    seatStreamEnded(sock, 0);
+    await claimSeat(bob, HOLD_MS + 60_000); // alice's hold ran out, her entry is still listed
+    assert.deepEqual(closed, [200]);
   });
 });

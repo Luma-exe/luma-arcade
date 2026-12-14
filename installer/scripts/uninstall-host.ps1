@@ -87,6 +87,39 @@ Write-Step "Removing the helper scripts from $dataDir (keeping its home and prof
 Get-ChildItem $dataDir -Filter *.ps1 -ErrorAction SilentlyContinue | Remove-Item -Force
 Remove-Item -Force $hostFile -ErrorAction SilentlyContinue
 
+# Power, lock screen, Windows Update and screen saver settings: back to what
+# they were before setup-windows.ps1 changed them (host-settings-backup.json).
+if (-not $TestRoot -and (Test-Path $script:HostBackupFile)) {
+    Write-Step 'Putting the power, screen saver and Windows Update settings back'
+    $backup = Get-HostBackup
+    $allDone = $true
+    if ($backup.power) {
+        $pw = $backup.power
+        if ($pw.planChanged -and $pw.plan) { & powercfg.exe /setactive $pw.plan; if ($LASTEXITCODE) { Write-Note "couldn't switch back to the power plan $($pw.plan)" } }
+        foreach ($t in 'standby', 'hibernate', 'monitor', 'disk') {
+            $minutes = $pw.$t
+            if ($null -ne $minutes) { & powercfg.exe /change "$t-timeout-ac" ([int]$minutes) }
+        }
+    }
+    foreach ($e in @($backup.registry | Where-Object { $_ })) {
+        $ok = Invoke-WithRegRoot $e.target {
+            param($root)
+            $key = "$root\$($e.subKey)"
+            if ($e.existed) {
+                if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+                $v = if ($e.kind -eq 'DWord') { [int]$e.value } else { $e.value }
+                Set-ItemProperty -Path $key -Name $e.name -Value $v -Type $e.kind
+            } elseif (Test-Path $key) {
+                Remove-ItemProperty -Path $key -Name $e.name -ErrorAction SilentlyContinue
+            }
+        }
+        # An account that's gone has nothing left to restore.
+        if (-not $ok -and $e.target -notmatch '^S-1-') { $allDone = $false }
+    }
+    if ($allDone) { Remove-Item -Force $script:HostBackupFile -ErrorAction SilentlyContinue }
+    else { Write-Note "some settings couldn't be reached: kept $script:HostBackupFile" }
+}
+
 # The tunnel service, if it's the cloudflared Setup put in the install folder.
 $tunnel = if ($TestRoot) { $null } else { Get-CimInstance Win32_Service -Filter "Name='Cloudflared'" }
 $ourCloudflared = if ($LumaDir) { Join-Path $LumaDir 'cloudflared\cloudflared.exe' } else { $null }

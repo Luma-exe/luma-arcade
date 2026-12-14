@@ -73,7 +73,7 @@ if ($HttpsPort) {
         & icacls.exe $dir /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' "${Account}:(OI)(CI)R" /T /C /Q | Out-Null
         & icacls.exe $configFile /inheritance:r /grant:r '*S-1-5-32-544:F' '*S-1-5-18:F' "${Account}:R" /C /Q | Out-Null
         Remove-NetFirewallRule -DisplayName 'Luma Arcade web page (HTTPS)' -ErrorAction SilentlyContinue
-        New-NetFirewallRule -DisplayName 'Luma Arcade web page (HTTPS)' -Direction Inbound -Protocol TCP -LocalPort $HttpsPort -Profile Domain, Private -RemoteAddress LocalSubnet -Action Allow | Out-Null
+        New-NetFirewallRule -DisplayName 'Luma Arcade web page (HTTPS)' -Direction Inbound -Protocol TCP -LocalPort $HttpsPort -Profile Any -RemoteAddress LocalSubnet -Action Allow | Out-Null
         Write-Note "other devices: https://$($env:COMPUTERNAME):$HttpsPort (accept the certificate warning once)"
     } catch {
         Write-Note "FAILED: $($_.Exception.Message)"
@@ -96,7 +96,8 @@ if ($token) {
             $exe = Join-Path $dir 'cloudflared.exe'
             Move-Item -Force $file $exe
             # cloudflared only takes the token on its command line here.
-            $p = Start-Process -FilePath $exe -ArgumentList 'service', 'install', (ConvertTo-Argument $token) -WindowStyle Hidden -Wait -PassThru
+            $p = Start-ProcessTimed @{ FilePath = $exe; ArgumentList = 'service', 'install', (ConvertTo-Argument $token); WindowStyle = 'Hidden' } 2 'cloudflared''s service install'
+            if (-not $p) { throw 'cloudflared service install timed out' }
             if ($p.ExitCode) { throw "cloudflared service install failed (exit code $($p.ExitCode)) - is the token right?" }
             Write-Note "installed ($($src.Version)). In the Cloudflare dashboard, give the tunnel a public hostname pointing at http://localhost:7777"
         }

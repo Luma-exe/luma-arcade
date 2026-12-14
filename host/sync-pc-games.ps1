@@ -332,8 +332,23 @@ try {
         SaveStatus (Status @{ added = @(); removed = @(); waiting = $null })
         exit 0
     }
-    if (Get-Process streamer -ErrorAction SilentlyContinue) {
-        $why = "someone is streaming; trying again later ($($new.Count) new, $($gone.Count) gone)"
+    # A game under way (Sunshine says it's busy with an app, or ES-DE's
+    # game-start watcher is still tracking one) must not lose ES-DE under it.
+    function Get-GameBusy {
+        try {
+            $info = (Invoke-WebRequest 'http://127.0.0.1:47989/serverinfo' -UseBasicParsing -TimeoutSec 3).Content
+            if ($info -match '<state>SUNSHINE_SERVER_BUSY</state>') { return 'Sunshine is busy with an app' }
+            if ($info -match '<currentgame>([1-9]\d*)</currentgame>') { return 'Sunshine has a game running' }
+        } catch { }
+        try {
+            $watcher = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" -ErrorAction Stop | Where-Object { $_.CommandLine -like '*esde-game-started.ps1*-Wait*' })
+            if ($watcher) { return 'a game is being tracked (esde-game-started.ps1)' }
+        } catch { }
+        return $null
+    }
+    $busy = if (Get-Process streamer -ErrorAction SilentlyContinue) { 'someone is streaming' } else { Get-GameBusy }
+    if ($busy) {
+        $why = "$busy; trying again later ($($new.Count) new, $($gone.Count) gone)"
         Log $why
         SaveStatus (Status @{ added = @(); removed = @(); waiting = $why })
         exit 0

@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { checkForUpdate } from "../remote/updateCheck.js";
 import { applySelfUpdate, canSelfUpdate } from "../remote/selfUpdate.js";
 import { dataPath, IS_WINDOWS } from "../platform.js";
+import { nobodyStreamingFor } from "../web/sessions.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // updates/ -> dist (or src) -> server -> the install (or the repo checkout)
@@ -96,11 +97,12 @@ interface ScriptOutput {
   components?: ScriptComponent[];
 }
 
-function runScript(args: string[], timeoutMs: number): Promise<string> {
+/** background: runs at low priority so a stream on this PC doesn't stutter. */
+function runScript(args: string[], timeoutMs: number, background = false): Promise<string> {
   const script = scriptPath();
   if (!script) return Promise.reject(new Error("The updater script (update-components.ps1) isn't installed"));
   return new Promise((resolve, reject) => {
-    execFile(
+    const child = execFile(
       "powershell.exe",
       ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script, ...args],
       { timeout: timeoutMs, maxBuffer: 10 * 1024 * 1024, windowsHide: true },
@@ -109,6 +111,15 @@ function runScript(args: string[], timeoutMs: number): Promise<string> {
         else resolve(stdout);
       },
     );
+    // Whatever it starts afterwards inherits the lower priority; the output
+    // is read the same way.
+    if (background && child.pid) {
+      try {
+        os.setPriority(child.pid, os.constants.priority.PRIORITY_BELOW_NORMAL);
+      } catch {
+        // it already ended: nothing to lower
+      }
+    }
   });
 }
 
@@ -241,12 +252,12 @@ export function isChecking(): boolean {
 }
 
 /** Looks up what each would update to. ids: only those (the rest keep the last answer). */
-export function checkUpdates(mode: Mode, ids?: string[]): Promise<UpdateList> {
+export function checkUpdates(mode: Mode, ids?: string[], background = false): Promise<UpdateList> {
   if (checking && !ids) return checking;
   const run = (async (): Promise<UpdateList> => {
     const args = ["-Action", "check"];
     if (mode === "newest") args.push("-Newest");
-    const out = JSON.parse(await runScript(args, 5 * 60_000)) as ScriptOutput;
+    const out = JSON.parse(await runScript(args, 5 * 60_000, background)) as ScriptOutput;
     const admin = out.isAdmin !== false;
     const luma = await lumaRow(admin);
     const fresh = sortRows([luma, ...(out.components ?? []).map((c) => rowFromComponent(c, admin))]);
@@ -349,12 +360,19 @@ export function startUpdate(ids: string[], mode: Mode): JobStatus {
 // --- once a day, quietly (the tray shows a dot when something's ready)
 
 const DAY = 24 * 60 * 60_000;
+const RETRY_WHILE_STREAMING_MS = 15 * 60_000;
 export function startDailyUpdateChecks(): void {
   if (!IS_WINDOWS || !scriptPath()) return;
   const tick = () => {
     const last = loadCache();
     const age = last?.checkedAt ? Date.now() - Date.parse(last.checkedAt) : Infinity;
-    if (age > 20 * 60 * 60_000 && !job?.status.running) checkUpdates("tested").catch(() => {});
+    if (age <= 20 * 60 * 60_000 || job?.status.running) return;
+    // The check uses the CPU and the network: not while someone is playing.
+    if (nobodyStreamingFor() === 0) {
+      setTimeout(tick, RETRY_WHILE_STREAMING_MS).unref();
+      return;
+    }
+    checkUpdates("tested", undefined, true).catch(() => {});
   };
   setTimeout(tick, 3 * 60_000).unref();
   setInterval(tick, DAY / 4).unref();

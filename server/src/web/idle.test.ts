@@ -14,7 +14,7 @@ import {
   streamEnded,
   streamStarted,
 } from "./sessions.js";
-import { forceStop, idleTick } from "./idle.js";
+import { closeIdleGame, forceStop, idleTick } from "./idle.js";
 import type { StreamUser } from "./streamUser.js";
 
 const alice: StreamUser = { id: 1, name: "Alice", roleId: 2, admin: false };
@@ -142,5 +142,28 @@ describe("admin controls", () => {
     assert.deepEqual(await forceStop("Admin", c.close), { disconnected: 1, closed: true });
     assert.match(a.closed!.reason, /Admin ended the session/);
     assert.equal(status(null).busy, false);
+  });
+});
+
+describe("closing an idle game", () => {
+  it("closes the game gracefully first, and only then cancels it in Sunshine", async () => {
+    const order: string[] = [];
+    const home = async () => void order.push("home");
+    const cancel = async () => (order.push("cancel"), true);
+    // (The graceful step is Windows-only; elsewhere it goes straight to Sunshine.)
+    assert.equal(await closeIdleGame(home, cancel, () => true), true);
+    assert.deepEqual(order, process.platform === "win32" ? ["home", "cancel"] : ["cancel"]);
+  });
+
+  it("still cancels when the graceful close fails, but not if someone came back meanwhile", async () => {
+    let cancels = 0;
+    const cancel = async () => (cancels++, true);
+    const failing = async () => {
+      throw new Error("no helper");
+    };
+    assert.equal(await closeIdleGame(failing, cancel, () => true), true);
+    assert.equal(cancels, 1);
+    assert.equal(await closeIdleGame(async () => {}, cancel, () => false), false);
+    assert.equal(cancels, 1);
   });
 });

@@ -190,14 +190,31 @@ if (process.env.NODE_ENV !== "test") setInterval(() => enforceTimeLimits(), LIMI
  * drops a WebSocket after ~100 s without traffic - while the video goes on.
  * That dropped the player from sessions.ts, so the next person walked
  * straight in. A ping every 25 s keeps it open (browsers answer by
- * themselves). */
+ * themselves). One that answers none for DEAD_MS is a dead connection (a
+ * phone that lost signal, a sleeping laptop): it's cut, so the player's
+ * reconnect grace (sessions.ts) starts instead of the stream sitting there
+ * as live until the OS gives up on the connection. */
 const KEEPALIVE_MS = 25_000;
+const DEAD_MS = 75_000;
 const keepalives = new Map<object, ReturnType<typeof setInterval>>();
+const lastPong = new Map<object, number>();
 
 /** wsHooks.onConnect */
-export function streamSocketOpened(source: WsLike & { ping?(): void }): void {
+export function streamSocketOpened(source: WsLike & { ping?(): void; on?(event: string, fn: () => void): unknown }): void {
   if (!source.ping || keepalives.has(source)) return;
+  lastPong.set(source, Date.now());
+  source.on?.("pong", () => lastPong.set(source, Date.now()));
   const timer = setInterval(() => {
+    if (Date.now() - (lastPong.get(source) ?? 0) >= DEAD_MS) {
+      try {
+        source.terminate?.();
+      } catch {
+        // already gone
+      }
+      // (A terminated socket may not report its close: end the stream here.)
+      streamClosed(source);
+      return;
+    }
     try {
       source.ping!();
     } catch {
@@ -220,6 +237,7 @@ export function streamClosed(source: WsLike): void {
     clearInterval(keepalive);
     keepalives.delete(source);
   }
+  lastPong.delete(source);
   if (!seatStreamEnded(source)) streamEnded(source);
   const open = openStreams.get(source);
   if (!open) return;

@@ -244,6 +244,21 @@ export function decide(user: StreamUser): SessionDecision {
 
 /** The stream's Init message got through: this person has the PC now, or,
  * with a co-op invite, is watching and playing along as player 2. */
+/** How long an older stream of the same person may stay open before it's
+ * told "Moved to another device" (longer than a quality switch, 20 s). */
+let moveGraceMs = 25_000;
+export function setMoveGraceMs(ms: number): void {
+  moveGraceMs = ms;
+}
+/** Closes `socket` with 4015 after the grace, if `stillOpen()` then. */
+export function moveLater(socket: object, stillOpen: () => boolean): void {
+  const close = () => {
+    if (stillOpen()) socketClose(socket, 4015, "Moved to another device");
+  };
+  if (moveGraceMs <= 0) close();
+  else setTimeout(close, moveGraceMs).unref?.();
+}
+
 export function streamStarted(socket: object, user: StreamUser): "owner" | "guest" {
   const invite = activeInviteFor(user);
   if (invite) {
@@ -253,6 +268,15 @@ export function streamStarted(socket: object, user: StreamUser): "owner" | "gues
   }
   if (reserved?.user.id === user.id) reserved = null;
   queue = queue.filter((q) => q.user.id !== user.id);
+  // Same person on another device: it moves here. (Their page shows why
+  // and doesn't reconnect.)
+  for (const [other, s] of streaming) {
+    if (other === socket || s.user.id !== user.id) continue;
+    // A quality switch or reconnect from the same page opens the new stream
+    // first and closes the old one itself: only a stream still open after
+    // the switch window is another device.
+    moveLater(other, () => streaming.has(other));
+  }
   // Someone else has the PC now: the old player's co-op is over.
   if (owner && owner.user.id !== user.id) endInvitesFrom(owner.user.id, `${user.name} took over the PC`);
   streaming.set(socket, { user, since: Date.now() });

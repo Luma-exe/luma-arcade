@@ -1,6 +1,6 @@
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { signFiles } from "./sign.mjs";
@@ -108,6 +108,43 @@ cpSync(
 console.log("=== 3. Installing production dependencies into staged copy ===");
 run("npm install --omit=dev --no-audit --no-fund", path.join(stagingDir, "server"));
 
+// Trim what a Windows install never loads: other platforms' native binaries,
+// better-sqlite3's C sources, and docs/typings/source maps. Licences stay.
+// (The Linux package doesn't stage node_modules: install.sh runs npm on the
+// target, so there is nothing to prune there and no Linux binary is touched.)
+{
+  const nm = path.join(stagingDir, "server", "node_modules");
+  const bs3 = path.join(nm, "better-sqlite3");
+  const prebuilds = path.join(bs3, "prebuilds");
+  if (existsSync(prebuilds)) {
+    // Only prune if the Windows x64 binary is there to keep.
+    if (existsSync(path.join(prebuilds, "win32-x64.node"))) {
+      for (const f of readdirSync(prebuilds)) {
+        if (f !== "win32-x64.node") rmSync(path.join(prebuilds, f), { recursive: true, force: true });
+      }
+    } else {
+      console.warn("better-sqlite3/prebuilds has no win32-x64.node: leaving prebuilds alone");
+    }
+  }
+  // build/Release/*.node (a from-source build) is kept.
+  for (const d of ["deps", "src"]) rmSync(path.join(bs3, d), { recursive: true, force: true });
+  const traybin = path.join(nm, "systray2", "traybin");
+  if (existsSync(traybin)) {
+    for (const f of readdirSync(traybin)) {
+      if (!/windows/i.test(f)) rmSync(path.join(traybin, f), { recursive: true, force: true });
+    }
+  }
+  const keep = /^(licen[cs]e|notice|copying|patents)/i;
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (/\.(map|d\.ts|md)$/i.test(e.name) && !keep.test(e.name)) rmSync(full, { force: true });
+    }
+  };
+  walk(nm);
+}
+
 // Load the native module with the same Node that gets bundled, instead of
 // looking for its binary on disk: better-sqlite3 now ships prebuilds/
 // rather than build/Release, and newer npm can skip install scripts unless
@@ -178,10 +215,18 @@ writeFileSync(
     'shell.CurrentDirectory = Left(WScript.ScriptFullName, InStrRev(WScript.ScriptFullName, "\\") - 1)',
     // Arguments pass through (--background: started at sign-in, don't open a browser).
     'args = ""',
+    // --wait (only the sign-in task passes it): stay until the server exits and
+    // quit with its exit code, so Task Scheduler can restart it if it died.
+    "waitFor = False",
     "For Each a In WScript.Arguments",
-    '  args = args & " " & a',
+    '  If LCase(a) = "--wait" Then',
+    "    waitFor = True",
+    "  Else",
+    '    args = args & " " & a',
+    "  End If",
     "Next",
-    'shell.Run """node.exe"" server\\dist\\main.js" & args, 0, False',
+    'code = shell.Run("""node.exe"" server\\dist\\main.js" & args, 0, waitFor)',
+    "If waitFor Then WScript.Quit code",
   ].join("\r\n"),
   "utf-8"
 );

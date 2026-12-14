@@ -69,7 +69,7 @@ if ($WithEsDe -and -not $script:SkipEsDe) {
             $installed += "ES-DE $($src.Version)"
         }
     } catch {
-        Write-Note "FAILED: $($_.Exception.Message)"
+        Write-Warn "ES-DE FAILED: $($_.Exception.Message)"
         $failed += 'ES-DE'
     }
 }
@@ -106,7 +106,7 @@ if ($Theme -and -not $ListOnly) {
             Write-Note "ES-DE's theme: Iconic"
         }
     } catch {
-        Write-Note "FAILED: $($_.Exception.Message)"
+        Write-Warn "Iconic theme FAILED: $($_.Exception.Message)"
         $failed += 'Iconic theme'
     }
 }
@@ -119,16 +119,26 @@ foreach ($key in $wanted) {
         Write-Note "$($src.Name) ($($src.Version)$(if (-not $src.Pinned) { ', newest' }))"
         if ($ListOnly) { continue }
         $dir = Join-Path $emuRoot $entry.Folder
+        # Already at the version being installed and its program is there:
+        # nothing to download (-Repair downloads again over it regardless).
+        if (-not $Repair) {
+            $have = (Get-InstalledVersions).$key
+            $exeThere = (Test-Path $dir) -and [bool](Get-ChildItem -Path $dir -Filter $entry.Exe -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1)
+            if ($have -and $have.version -and ([string]$have.version -eq [string]$src.Version) -and $exeThere) {
+                Write-Note "already at $($src.Version): nothing to download"
+                continue
+            }
+        }
         Expand-Download (Save-CatalogDownload $key $src) $dir
         foreach ($f in @($entry.Portable)) { if ($f) { New-Item -ItemType File -Force (Join-Path $dir $f) | Out-Null } }
         foreach ($d in @($entry.PortableDirs)) { if ($d) { New-Item -ItemType Directory -Force (Join-Path $dir $d) | Out-Null } }
         if ($key -eq 'retroarch') {
-            try { Install-RetroArchCores $dir -Latest:$Latest } catch { Write-Note "cores FAILED: $($_.Exception.Message)" }
+            try { Install-RetroArchCores $dir -Latest:$Latest } catch { Write-Warn "RetroArch cores FAILED: $($_.Exception.Message)" }
         }
         Save-InstalledVersion $key $src.Version
         $installed += "$($entry.Name) $($src.Version)"
     } catch {
-        Write-Note "FAILED: $($_.Exception.Message)"
+        Write-Warn "$($entry.Name) FAILED: $($_.Exception.Message)"
         $failed += $entry.Name
     }
 }
@@ -229,7 +239,7 @@ if (-not $ListOnly -and $hasEsDe -and ($wanted -contains 'lichii') -and (Test-Pa
             Write-Note "copied Eden's keys"
         }
     } catch {
-        Write-Note "FAILED: $($_.Exception.Message)"
+        Write-Warn "ES-DE Switch 2 system FAILED: $($_.Exception.Message)"
         $failed += 'ES-DE Switch 2 system'
     }
 }

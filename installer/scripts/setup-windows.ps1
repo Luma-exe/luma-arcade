@@ -150,6 +150,79 @@ public static void StoreSecret(string name, string value) {
 }
 $password = $null
 
+# A streaming host has to stay awake, signed in and unrestarted. What each
+# setting was is kept in ProgramData\LumaArcade\host-settings-backup.json
+# (common.ps1) and put back by uninstall-host.ps1.
+Write-Step 'Keeping this PC awake for streaming (power, screen saver, Windows Update)'
+try {
+    $backup = Get-HostBackup
+    $balancedPlan = '381b4222-f694-41f0-9685-ff5bb260df2e'
+    $highPerfPlan = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
+    $activeText = (& powercfg.exe /getactivescheme | Out-String)
+    $activePlan = if ($activeText -match '([0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12})') { $Matches[1].ToLowerInvariant() } else { '' }
+    # On AC, in minutes (what powercfg /change takes; 0 = never). Read from
+    # the "Current AC Power Setting Index" line: the second-to-last 0x value
+    # in powercfg's (translated) report, so no wording is matched.
+    function Get-AcMinutes([string]$Sub, [string]$Setting) {
+        $hex = @(& powercfg.exe /query SCHEME_CURRENT $Sub $Setting | ForEach-Object { if ($_ -match '0x([0-9a-fA-F]{8})\s*$') { [Convert]::ToInt64($Matches[1], 16) } })
+        if ($hex.Count -lt 2) { return $null }
+        [int][math]::Ceiling($hex[$hex.Count - 2] / 60)
+    }
+    function Set-AcNever {
+        foreach ($t in 'standby', 'hibernate', 'monitor', 'disk') {
+            & powercfg.exe /change "$t-timeout-ac" 0
+            if ($LASTEXITCODE) { Write-Note "powercfg couldn't set $t-timeout-ac (exit code $LASTEXITCODE)" }
+        }
+    }
+    if (-not $backup.power -and $activePlan) {
+        $backup | Add-Member -NotePropertyName power -Force -NotePropertyValue ([pscustomobject]@{
+            plan = $activePlan; planChanged = $false
+            standby = (Get-AcMinutes 'SUB_SLEEP' 'STANDBYIDLE'); hibernate = (Get-AcMinutes 'SUB_SLEEP' 'HIBERNATEIDLE')
+            monitor = (Get-AcMinutes 'SUB_VIDEO' 'VIDEOIDLE'); disk = (Get-AcMinutes 'SUB_DISK' 'DISKIDLE')
+        })
+        Save-HostBackup $backup
+    }
+    Set-AcNever
+    # The High performance plan only replaces the stock Balanced one: a plan
+    # someone made or chose themselves stays.
+    if ($activePlan -eq $balancedPlan) {
+        & powercfg.exe /setactive $highPerfPlan
+        if ($LASTEXITCODE) {
+            Write-Note 'High performance power plan not available here: keeping Balanced'
+        } else {
+            if ($backup.power) { $backup.power.planChanged = $true; Save-HostBackup $backup }
+            Set-AcNever
+            Write-Note 'power plan: High performance (was Balanced)'
+        }
+    }
+
+    # Windows Update: no restarting under a signed-in player, and no driver
+    # swaps from it (the virtual display and controller drivers stay put).
+    [void](Set-TrackedRegistryValue 'HKLM' 'SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' 'NoAutoRebootWithLoggedOnUsers' 1 'DWord')
+    [void](Set-TrackedRegistryValue 'HKLM' 'SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' 'ExcludeWUDriversInQualityUpdate' 1 'DWord')
+
+    # Signing in by itself only helps if nothing locks the screen after.
+    $autoLogonActive = $false
+    if ($AutoLogon) {
+        $wl = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon'
+        $autoLogonActive = ($wl.AutoAdminLogon -eq '1' -and $wl.DefaultUserName -ieq $Account)
+    }
+    if ($autoLogonActive) {
+        [void](Set-TrackedRegistryValue 'HKLM' 'SOFTWARE\Policies\Microsoft\Windows\Personalization' 'NoLockScreen' 1 'DWord')
+        [void](Set-TrackedRegistryValue 'HKLM' 'SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' 'InactivityTimeoutSecs' 0 'DWord')
+    }
+
+    # No screen saver: the account's own settings, and the template accounts
+    # made later start from.
+    $saverTargets = @('DEFAULT')
+    try { $saverTargets = @((Get-LocalUser -Name $Account -ErrorAction Stop).SID.Value) + $saverTargets } catch { }
+    foreach ($t in $saverTargets) {
+        if (-not (Set-TrackedRegistryValue $t 'Control Panel\Desktop' 'ScreenSaveActive' '0' 'String')) { Write-Note "screen saver: no profile for $t yet" }
+    }
+} catch {
+    Write-Warn "Couldn't change every power / Windows Update setting: $($_.Exception.Message)"
+}
+
 if ($LumaDir) {
     Write-Step "Letting $Account run Luma Arcade from $LumaDir"
     # Only what the app writes while it runs. The rest of the folder stays
@@ -177,7 +250,7 @@ if ($LumaDir) {
     Remove-NetFirewallRule -DisplayName 'Luma Arcade web page' -ErrorAction SilentlyContinue
     Remove-NetFirewallRule -DisplayName 'Luma Arcade stream video' -ErrorAction SilentlyContinue
     # Settings > General can change the port later (then change this rule too).
-    New-NetFirewallRule -DisplayName 'Luma Arcade web page' -Direction Inbound -Protocol TCP -LocalPort $Port -Profile Domain, Private -RemoteAddress LocalSubnet -Action Allow | Out-Null
+    New-NetFirewallRule -DisplayName 'Luma Arcade web page' -Direction Inbound -Protocol TCP -LocalPort $Port -Profile Any -RemoteAddress LocalSubnet -Action Allow | Out-Null
     # Without this, WebRTC video can't come straight in and goes through a
     # relay (slower) or falls back to the WebSocket.
     # Deliberately NOT limited to the home network (no -RemoteAddress): the
@@ -189,10 +262,10 @@ if ($LumaDir) {
 
 if ($LumaDir -and $Autostart) {
     Write-Step "Starting Luma Arcade whenever $Account signs in"
-    $action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"$LumaDir\LumaArcade.vbs`" --background" -WorkingDirectory $LumaDir
+    $action = New-ScheduledTaskAction -Execute 'wscript.exe' -Argument "`"$LumaDir\LumaArcade.vbs`" --background --wait" -WorkingDirectory $LumaDir
     $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:COMPUTERNAME\$Account"
     $principal = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$Account" -LogonType Interactive -RunLevel Limited
-    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero)
+    $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1)
     Register-ScheduledTask -TaskName 'LumaArcade' -TaskPath '\LumaArcade\' -Action $action -Trigger $trigger -Principal $principal -Settings $settings -Force | Out-Null
 }
 

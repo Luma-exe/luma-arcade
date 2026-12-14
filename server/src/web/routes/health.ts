@@ -118,6 +118,13 @@ export async function sunshineHung(): Promise<boolean> {
     : await sunshineRunningLinux();
 }
 
+/** Sunshine's plain HTTP port doesn't answer: its service is stopped, or it
+ * is stuck or still starting (the watchdog only acts after 3 checks in a
+ * row, which rules out the starting). */
+export async function sunshineDown(): Promise<boolean> {
+  return !(await sunshineReachable());
+}
+
 export async function checkSunshine(): Promise<HealthCheck[]> {
   const running = IS_WINDOWS
     ? /STATE\s*:\s*\d+\s+RUNNING/.test(await output("sc.exe", ["query", "SunshineService"]))

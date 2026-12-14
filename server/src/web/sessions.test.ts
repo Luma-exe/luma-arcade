@@ -19,6 +19,7 @@ import {
   setSunshineBusy,
   status,
   streamEnded,
+  setMoveGraceMs,
   streamStarted,
 } from "./sessions.js";
 import type { StreamUser } from "./streamUser.js";
@@ -259,5 +260,27 @@ describe("waiting in line", () => {
     joinQueue(bob);
     leaveQueue(bob);
     assert.equal(checkQueue(bob).position, null);
+  });
+});
+
+describe("same person on two devices", () => {
+  it("leaves the older stream alone during a quality switch", () => {
+    const old = socket();
+    streamStarted(old, alice);
+    streamStarted(socket(), alice); // the switch's new stream: the grace (25 s) runs
+    assert.equal(old.closed, null);
+  });
+
+  it("closes the older stream with 4015 when they start another", () => {
+    setMoveGraceMs(0);
+    const old = socket();
+    const bobs = socket();
+    streamStarted(old, alice);
+    streamStarted(bobs, bob); // someone else's takeover is not this rule
+    const fresh = socket();
+    streamStarted(fresh, alice);
+    assert.deepEqual(old.closed, { code: 4015, reason: "Moved to another device" });
+    assert.equal(fresh.closed, null);
+    setMoveGraceMs(25_000);
   });
 });

@@ -48,8 +48,9 @@ if ($ViGEm) {
             $src = Get-CatalogDownload 'vigembus' -Latest:$Latest
             $exe = Save-CatalogDownload 'vigembus' $src
             # Its installer (Advanced Installer): no window, no restart.
-            $p = Start-Process -FilePath $exe -ArgumentList '/exenoui', '/qn', '/norestart' -Wait -PassThru
+            $p = Start-ProcessTimed @{ FilePath = $exe; ArgumentList = '/exenoui', '/qn', '/norestart' } 15 'The ViGEmBus installer'
             Remove-Item -Force $exe
+            if (-not $p) { throw 'its installer timed out' }
             # 3010 = done, restart needed; 1638 = a newer version is already there.
             if ($p.ExitCode -notin 0, 1638, 3010) { throw "its installer failed (exit code $($p.ExitCode))" }
             if ($p.ExitCode -eq 3010) { Write-Note 'Windows needs a restart to finish this driver' }

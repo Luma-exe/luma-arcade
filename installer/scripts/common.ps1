@@ -77,6 +77,96 @@ function Save-InstalledVersion([string]$Key, [string]$Version) {
     } catch { Write-Warn "Couldn't note the version of ${Key}: $($_.Exception.Message)" }
 }
 
+# Starts a program (Start-Process parameters in $Params) and waits at most
+# $TimeoutMinutes for it. Returns the finished process; on a timeout it kills
+# the process (and what it started), says so with Write-Warn and returns $null.
+function Start-ProcessTimed([hashtable]$Params, [int]$TimeoutMinutes, [string]$What) {
+    $p = Start-Process @Params -PassThru
+    # Touching the handle keeps ExitCode readable once the process is gone.
+    $null = $p.Handle
+    if ($p.WaitForExit($TimeoutMinutes * 60000)) { return $p }
+    Write-Warn "$What didn't finish within $TimeoutMinutes minutes: stopped it"
+    try { & taskkill.exe /PID $p.Id /T /F | Out-Null } catch { }
+    try { if (-not $p.HasExited) { $p.Kill() } } catch { }
+    return $null
+}
+
+# Host settings Setup changed (power, lock screen, Windows Update, screen
+# saver) with what they were before, so uninstall-host.ps1 can put them back.
+# Only the first value seen is kept: running Setup again doesn't overwrite it
+# with our own change.
+$script:HostBackupFile = Join-Path $env:ProgramData 'LumaArcade\host-settings-backup.json'
+function Get-HostBackup {
+    try {
+        if (Test-Path $script:HostBackupFile) {
+            $b = Get-Content -Raw $script:HostBackupFile | ConvertFrom-Json
+            if ($b) {
+                if (-not ($b.PSObject.Properties.Name -contains 'power')) { $b | Add-Member -NotePropertyName power -NotePropertyValue $null }
+                if (-not ($b.PSObject.Properties.Name -contains 'registry')) { $b | Add-Member -NotePropertyName registry -NotePropertyValue @() }
+                return $b
+            }
+        }
+    } catch { }
+    [pscustomobject]@{ power = $null; registry = @() }
+}
+function Save-HostBackup($Backup) {
+    New-Item -ItemType Directory -Force (Split-Path $script:HostBackupFile) | Out-Null
+    $Backup | ConvertTo-Json -Depth 6 | Set-Content -Path $script:HostBackupFile -Encoding UTF8
+}
+
+# Runs $Action (given the registry root as its argument) on $Target: 'HKLM',
+# 'DEFAULT' (the template new accounts start from) or an account's SID (its
+# NTUSER.DAT is loaded for the moment when it isn't signed in). $false when
+# that hive isn't there.
+function Invoke-WithRegRoot([string]$Target, [scriptblock]$Action) {
+    if ($Target -eq 'HKLM') { $null = & $Action 'HKLM:'; return $true }
+    if ($Target -ne 'DEFAULT' -and (Test-Path "Registry::HKEY_USERS\$Target")) { $null = & $Action "Registry::HKEY_USERS\$Target"; return $true }
+    $datFile = $null
+    if ($Target -eq 'DEFAULT') {
+        $datFile = Join-Path $env:SystemDrive 'Users\Default\NTUSER.DAT'
+    } else {
+        $userProfile = Get-CimInstance Win32_UserProfile | Where-Object { $_.SID -eq $Target } | Select-Object -First 1
+        if ($userProfile) { $datFile = Join-Path $userProfile.LocalPath 'NTUSER.DAT' }
+    }
+    if (-not $datFile -or -not (Test-Path -LiteralPath $datFile)) { return $false }
+    $tmpHive = 'LumaTmp' + [guid]::NewGuid().ToString('N').Substring(0, 8)
+    & reg.exe load "HKU\$tmpHive" $datFile | Out-Null
+    if ($LASTEXITCODE) { return $false }
+    try { $null = & $Action "Registry::HKEY_USERS\$tmpHive" }
+    finally {
+        [gc]::Collect(); [gc]::WaitForPendingFinalizers()
+        & reg.exe unload "HKU\$tmpHive" | Out-Null
+    }
+    return $true
+}
+
+# Sets a registry value, first noting what it was (once) in the backup.
+# $Type: DWord or String.
+function Set-TrackedRegistryValue([string]$Target, [string]$SubKey, [string]$Name, $Value, [string]$Type) {
+    $b = Get-HostBackup
+    $done = Invoke-WithRegRoot $Target {
+        param($root)
+        $key = "$root\$SubKey"
+        $had = $false; $old = $null; $kind = $null
+        if (Test-Path $key) {
+            $item = Get-Item $key
+            if ($item.GetValueNames() -contains $Name) {
+                $had = $true
+                $old = $item.GetValue($Name, $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+                $kind = [string]$item.GetValueKind($Name)
+            }
+        }
+        $known = @($b.registry | Where-Object { $_ -and $_.target -eq $Target -and $_.subKey -eq $SubKey -and $_.name -eq $Name })
+        if (-not $known) {
+            $b.registry = @($b.registry | Where-Object { $_ }) + [pscustomobject]@{ target = $Target; subKey = $SubKey; name = $Name; existed = $had; value = $old; kind = $kind }
+        }
+        if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
+        Set-ItemProperty -Path $key -Name $Name -Value $Value -Type $Type
+    }
+    if ($done) { Save-HostBackup $b }
+    return $done
+}
+
 function Get-PinnedVersions {
     if (-not $script:Pinned) {
         $script:Pinned = if (Test-Path $script:VersionsFile) {

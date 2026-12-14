@@ -58,7 +58,7 @@ function Log($m) { try { if ((Test-Path $LOG) -and (Get-Item $LOG).Length -gt 2M
 # Windows that aren't the game: the desktop, taskbar, Steam's own client
 # (its "launching" dialog), and our own helpers.
 $NOT_GAME = 'explorer', 'ShellExperienceHost', 'StartMenuExperienceHost', 'SearchHost', 'sunshine', 'sunshinesvc',
-  'powershell', 'conhost', 'cmd', 'steam', 'steamwebhelper', 'EpicGamesLauncher', 'EpicWebHelper', 'ES-DE'
+  'powershell', 'conhost', 'cmd', 'steam', 'steamwebhelper', 'EpicGamesLauncher', 'EpicWebHelper', 'ES-DE', 'WerFault', 'WerFaultSecure'
 $DESKTOP_CLASSES = 'Progman', 'WorkerW', 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd'
 
 $es = Get-Process ES-DE -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -100,7 +100,9 @@ if ($h -eq [IntPtr]::Zero) { exit 0 }
 Log "minimized ES-DE behind $($game.Name)"
 
 # 2. Until ES-DE is back in front: if the desktop is all that's left (the
-#    game closed) for 2 seconds, restore ES-DE.
+#    game closed) for 2 polls (2 s apart), restore ES-DE. A game that
+#    crashed leaves Windows Error Reporting's window in front: once the
+#    game's process is gone, close it and bring ES-DE back.
 $onDesktop = 0
 while (Get-Process -Id $es.Id -ErrorAction SilentlyContinue) {
   $h = EsWindow
@@ -109,11 +111,30 @@ while (Get-Process -Id $es.Id -ErrorAction SilentlyContinue) {
     Log "ES-DE is back in front (Home button or game exit); done"
     exit 0
   }
+  if ($game -and -not (Get-Process -Id $game.Pid -ErrorAction SilentlyContinue)) {
+    $wer = @(Get-Process -Name WerFault, WerFaultSecure -ErrorAction SilentlyContinue)
+    if ($wer) {
+      foreach ($w in $wer) {
+        try {
+          if ($w.MainWindowHandle -ne [IntPtr]::Zero) { [void]$w.CloseMainWindow() }
+          if (-not $w.WaitForExit(1500)) { $w.Kill() }
+        } catch {}
+      }
+      Log "$($game.Name) exited; closed the Windows Error Reporting window"
+      $fg = Foreground
+      # Nothing else (another game, a launcher's window) took its place.
+      if ($h -ne [IntPtr]::Zero -and ($fg.Handle -eq [IntPtr]::Zero -or $DESKTOP_CLASSES -contains $fg.Class -or $NOT_GAME -contains $fg.Name)) {
+        [LumaGame]::Restore($h)
+        Log "restored ES-DE after the crash"
+        exit 0
+      }
+    }
+  }
   if ($fg.Handle -eq [IntPtr]::Zero -or $DESKTOP_CLASSES -contains $fg.Class) { $onDesktop++ } else { $onDesktop = 0 }
   if ($onDesktop -ge 2 -and $h -ne [IntPtr]::Zero) {
     [LumaGame]::Restore($h)
     Log "game closed; restored ES-DE"
     exit 0
   }
-  Start-Sleep -Seconds 1
+  Start-Sleep -Seconds 2
 }

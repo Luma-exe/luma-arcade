@@ -74,6 +74,35 @@ function Test-SunshineClosing([datetime]$since) {
   return $false
 }
 
+# The window in front, when it's a game's: ES-DE (which runs behind a game,
+# minimized) died while one is playing, and starting it again now would put
+# it over the game. $null when it's the desktop, a launcher, or our own.
+Add-Type -TypeDefinition @"
+using System;
+using System.Runtime.InteropServices;
+using System.Text;
+public static class LumaFront {
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  public static string ClassOf(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
+}
+"@
+$NOT_GAME = 'explorer', 'ShellExperienceHost', 'StartMenuExperienceHost', 'SearchHost', 'sunshine', 'sunshinesvc',
+  'powershell', 'conhost', 'cmd', 'steam', 'steamwebhelper', 'EpicGamesLauncher', 'EpicWebHelper', 'WerFault', 'WerFaultSecure', $name
+$DESKTOP_CLASSES = 'Progman', 'WorkerW', 'Shell_TrayWnd', 'Shell_SecondaryTrayWnd'
+function Get-ForegroundGame {
+  try {
+    $h = [LumaFront]::GetForegroundWindow()
+    if ($h -eq [IntPtr]::Zero -or $DESKTOP_CLASSES -contains [LumaFront]::ClassOf($h)) { return $null }
+    $procId = 0
+    [void][LumaFront]::GetWindowThreadProcessId($h, [ref]$procId)
+    $p = Get-Process -Id $procId -ErrorAction SilentlyContinue
+    if ($p -and $NOT_GAME -notcontains $p.ProcessName) { return [pscustomobject]@{ Pid = $procId; Name = $p.ProcessName } }
+  } catch { }
+  return $null
+}
+
 $quick = 0
 while ($true) {
   # One started in the meantime (the Home button) is kept, not doubled.
@@ -96,6 +125,19 @@ while ($true) {
   if (-not (Get-Process streamer -ErrorAction SilentlyContinue)) {
     Log "ES-DE quit (code $code) with nobody streaming; letting the app end"
     exit $code
+  }
+  # A game in front: let it finish first (while someone is still streaming),
+  # then start ES-DE again, instead of covering the game with it.
+  $front = Get-ForegroundGame
+  if ($front) {
+    Log "ES-DE quit (code $code) while $($front.Name) is in front; starting it again once that exits"
+    while ((Get-Process -Id $front.Pid -ErrorAction SilentlyContinue) -and (Get-Process streamer -ErrorAction SilentlyContinue)) { Start-Sleep -Seconds 2 }
+    if (-not (Get-Process streamer -ErrorAction SilentlyContinue)) {
+      Log "nobody streaming any more; letting the app end"
+      exit $code
+    }
+    $quick = 0
+    continue
   }
   if ($ran -lt $QUICK_EXIT) { $quick++ } else { $quick = 0 }
   if ($quick -ge $MAX_QUICK) {

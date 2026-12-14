@@ -6,10 +6,11 @@ import { getAllSettings } from "./config/settings.js";
 import { createServer } from "./web/server.js";
 import { startTray } from "./tray/index.js";
 import { onUpdateCount, startDailyUpdateChecks, updatesKey } from "./updates/index.js";
-import { moonlightProcess, syncMoonlightWithSettings } from "./remote/moonlightWebStream.js";
+import { killLeftoverMoonlight, moonlightProcess, syncMoonlightWithSettings } from "./remote/moonlightWebStream.js";
 import { initPlayLog, nameUnnamedApps } from "./web/playLog.js";
 import { explainPortInUse } from "./portCheck.js";
 import { restoreOwner } from "./web/sessions.js";
+import { restoreSeats } from "./web/seats.js";
 import { sunshineAppName } from "./web/sunshine.js";
 import { startGameTracking } from "./web/games.js";
 import { startWatchdog } from "./web/watchdog.js";
@@ -40,6 +41,9 @@ async function main() {
   const owner = restoreOwner();
   if (owner) console.log(`Game on the PC still belongs to ${owner.name}`);
 
+  const seatsBack = restoreSeats();
+  if (seatsBack) console.log(`Restored ${seatsBack} seat holder(s)`);
+
   initPlayLog();
   // Sunshine's app list, for naming streams (and old unnamed rows).
   void sunshineAppName(0)
@@ -63,10 +67,12 @@ async function main() {
     throw err;
   }
 
+  listening = true;
   const portalUrl = `http://localhost:${port}`;
   console.log(`LumaArcade listening at ${portalUrl}`);
   if (httpsPort) console.log(`HTTPS for the home network at https://localhost:${httpsPort}`);
 
+  await killLeftoverMoonlight();
   syncMoonlightWithSettings();
 
   // What's played inside ES-DE; closes a game nobody came back to by
@@ -112,6 +118,17 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.exit(0);
   });
 }
+
+// A stray error in some background task shouldn't take the whole arcade
+// down (and everyone's stream with it): log it and keep running. Only the
+// port being taken at startup is fatal, as before.
+let listening = false;
+function survive(kind: string, err: unknown): void {
+  console.error(`[${kind}]`, err);
+  if (!listening && (err as NodeJS.ErrnoException)?.code === "EADDRINUSE") process.exit(1);
+}
+process.on("uncaughtException", (err) => survive("uncaughtException", err));
+process.on("unhandledRejection", (err) => survive("unhandledRejection", err));
 
 main().catch((err) => {
   console.error(err);

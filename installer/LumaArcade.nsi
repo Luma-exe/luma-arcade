@@ -1,4 +1,7 @@
 Unicode true
+; Smaller installer: one solid LZMA stream with a 64 MB dictionary (before any File).
+SetCompressor /SOLID lzma
+SetCompressorDictSize 64
 ; Signs the uninstaller as it is written (installer/sign.mjs; does nothing
 ; unless a signing certificate is configured, see installer/build.mjs).
 !uninstfinalize 'node "${__FILEDIR__}\sign.mjs" "%1"'

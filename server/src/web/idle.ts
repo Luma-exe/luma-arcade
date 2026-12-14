@@ -1,8 +1,10 @@
 import type { FastifyBaseLogger } from "fastify";
 import { notify } from "./notify.js";
 import { seatIdleTick } from "./seats.js";
-import { awayCheck, disconnectEveryone, gameEnded } from "./sessions.js";
+import { awayCheck, disconnectEveryone, gameEnded, nobodyStreamingFor } from "./sessions.js";
 import { sunshineGet } from "./sunshine.js";
+import { runHome } from "./routes/home.js";
+import { IS_WINDOWS } from "../platform.js";
 
 // Nothing left running for nobody: every CHECK_MS, players away from their
 // controls too long are disconnected, and a game nobody has streamed for a
@@ -17,9 +19,35 @@ export async function closeRunningGame(): Promise<boolean> {
   return answer.status === "ok" && answer.code === 200 && !/status_code="[45]\d\d"/.test(answer.body);
 }
 
+/** How long the Home helper may take to close the game (home.ts). */
+const GRACEFUL_CLOSE_MS = 75_000;
+let closing = false;
+
+/** Closes the open game the way the stream page's Home button does (its
+ * window is closed so emulators save, then back to ES-DE), and only then
+ * ends it in Sunshine. Skips Sunshine's cancel if someone came back to
+ * stream meanwhile. */
+export async function closeIdleGame(
+  home: () => Promise<unknown> = () =>
+    runHome({ action: "go", launcher: "es-de", close: true, pid: null, hwnd: null }, GRACEFUL_CLOSE_MS),
+  cancel: () => Promise<boolean> = closeRunningGame,
+  stillIdle: () => boolean = () => nobodyStreamingFor() > 0
+): Promise<boolean> {
+  // The graceful close takes a while: don't start it again on the next check.
+  if (closing) return false;
+  closing = true;
+  try {
+    if (IS_WINDOWS) await home().catch(() => {});
+    if (!stillIdle()) return false;
+    return await cancel();
+  } finally {
+    closing = false;
+  }
+}
+
 /** One check. Returns what it did, for the log and tests. */
 export async function idleTick(
-  close: () => Promise<boolean> = closeRunningGame,
+  close: () => Promise<boolean> = closeIdleGame,
   now = Date.now()
 ): Promise<{ kicked: string[]; closed: boolean }> {
   const { kicked, endGame } = awayCheck(now);

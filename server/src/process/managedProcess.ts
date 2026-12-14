@@ -3,6 +3,9 @@ import path from "node:path";
 import { LineFilter } from "./logFilter.js";
 import { looksLikeError, recordProblem } from "../web/diagnostics.js";
 
+/** A run that lasts this long counts as healthy: the crash count resets. */
+const STABLE_MS = 60_000;
+
 /** Generic spawn/log/stop wrapper reused for every long-lived child process
  * this app manages (currently just moonlight-web-stream). */
 export class ManagedProcess {
@@ -10,6 +13,8 @@ export class ManagedProcess {
   private stopping = false;
   private restartTimer: NodeJS.Timeout | undefined;
   private crashCount = 0;
+  /** Resets crashCount once this run has stayed up long enough. */
+  private stableTimer: NodeJS.Timeout | undefined;
   private lastArgs: string[] = [];
   private lastError: string | undefined;
 
@@ -51,6 +56,15 @@ export class ManagedProcess {
       cwd: path.dirname(resolvedBinary),
     });
 
+    // Up for a full minute: whatever crashed it before is behind it, so the
+    // backoff starts over (a process that dies after 5 minutes shouldn't
+    // inherit the delay of its crash-loop from yesterday).
+    clearTimeout(this.stableTimer);
+    this.stableTimer = setTimeout(() => {
+      this.crashCount = 0;
+    }, STABLE_MS);
+    this.stableTimer.unref();
+
     const tagged = (text: string) => text.replace(/^(?=.)/gm, `[${this.logTag}] `);
     const out = new LineFilter(this.logRules);
     const err = new LineFilter(this.logRules);
@@ -76,11 +90,13 @@ export class ManagedProcess {
       recordProblem(this.logTag, `failed to start: ${err.message}`);
       this.lastError = err.message;
       this.child = undefined;
+      clearTimeout(this.stableTimer);
     });
 
     this.child.on("exit", (code, signal) => {
       console.log(`[${this.logTag}] exited (code=${code}, signal=${signal})`);
       this.child = undefined;
+      clearTimeout(this.stableTimer);
       if (!this.stopping && code !== 0) {
         this.lastError = `exited with code ${code}`;
         this.scheduleRestart();
@@ -108,13 +124,6 @@ export class ManagedProcess {
     this.restartTimer = setTimeout(() => {
       if (!this.stopping) this.start(this.lastArgs);
     }, delayMs);
-
-    // A process that's been crash-looping gets its backoff reset once it
-    // manages to stay up for a full minute, so a one-off blip doesn't leave
-    // it retrying slowly forever afterward.
-    setTimeout(() => {
-      if (this.isRunning()) this.crashCount = 0;
-    }, 60_000);
   }
 
   stop(): void {
