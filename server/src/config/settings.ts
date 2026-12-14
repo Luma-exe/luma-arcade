@@ -55,21 +55,42 @@ const DEFAULTS: AppSettings = {
   adminDiscordId: "",
 };
 
-export function getSetting<K extends keyof AppSettings>(key: K): AppSettings[K] {
-  const row = getDb()
-    .prepare("SELECT value FROM settings WHERE key = ?")
-    .get(key) as { value: string } | undefined;
+// Settings are read all the time (every request checks a few) and change
+// only here, so each is read from the database once. The cache belongs to one
+// database: a different one (a fresh in-memory one in tests) starts empty.
+let cacheDb: object | null = null;
+const cache = new Map<keyof AppSettings, unknown>();
 
-  if (!row) return DEFAULTS[key];
-  return JSON.parse(row.value) as AppSettings[K];
+function cacheFor(db: object): Map<keyof AppSettings, unknown> {
+  if (cacheDb !== db) {
+    cacheDb = db;
+    cache.clear();
+  }
+  return cache;
+}
+
+/** Forget the cached settings (after editing the settings table directly). */
+export function clearSettingsCache(): void {
+  cache.clear();
+}
+
+export function getSetting<K extends keyof AppSettings>(key: K): AppSettings[K] {
+  const db = getDb();
+  const known = cacheFor(db);
+  if (known.has(key)) return known.get(key) as AppSettings[K];
+  const row = db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as { value: string } | undefined;
+  const value = row ? (JSON.parse(row.value) as AppSettings[K]) : DEFAULTS[key];
+  known.set(key, value);
+  return value;
 }
 
 export function setSetting<K extends keyof AppSettings>(key: K, value: AppSettings[K]): void {
-  getDb()
-    .prepare(
-      "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
-    )
-    .run(key, JSON.stringify(value));
+  const db = getDb();
+  db.prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(
+    key,
+    JSON.stringify(value)
+  );
+  cacheFor(db).delete(key);
 }
 
 export function getAllSettings(): AppSettings {

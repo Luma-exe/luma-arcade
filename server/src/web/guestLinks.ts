@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import type Database from "better-sqlite3";
 import { getDb } from "../db/index.js";
 import { getSetting } from "../config/settings.js";
 import { MOONLIGHT_PATH_PREFIX } from "../remote/moonlightWebStream.js";
@@ -135,6 +136,7 @@ export async function createLink(cookie: string, by: { id: number; name: string 
     created_at: now,
     game_play_id: link.mode === "play" ? (link.gameId ?? null) : null,
   };
+  invalidateGuestIds();
   const id = Number(
     getDb()
       .prepare(
@@ -143,6 +145,7 @@ export async function createLink(cookie: string, by: { id: number; name: string 
       )
       .run(row).lastInsertRowid
   );
+  invalidateGuestIds();
   return getLink(id)!;
 }
 
@@ -160,6 +163,8 @@ export function allLinks(): GuestLinkRow[] {
 
 /** The live link behind a moonlight-web-stream user, if it's a guest. */
 export function linkForUser(userId: number): GuestLinkRow | null {
+  // Nearly every caller is a normal player: no query at all for them.
+  if (!guestIds().active.has(userId)) return null;
   return (
     (getDb()
       .prepare("SELECT * FROM guest_links WHERE user_id = ? AND account_deleted_at IS NULL ORDER BY created_at DESC LIMIT 1")
@@ -167,9 +172,33 @@ export function linkForUser(userId: number): GuestLinkRow | null {
   );
 }
 
-/** Every account that belongs to a guest link (kept off people lists). */
-export function guestUserIds(): Set<number> {
-  return new Set((getDb().prepare("SELECT user_id FROM guest_links").all() as { user_id: number }[]).map((r) => r.user_id));
+// Who is a guest is asked on every /api/poll, and changes only when a link is
+// made, removed, turned off or converted: kept per database (a different
+// database, as in tests, starts over) until one of those happens.
+let idsDb: Database.Database | null = null;
+let idsMemo: { all: Set<number>; active: Set<number> } | null = null;
+
+/** Forget who the guests are (after any change to guest_links, or a direct edit of it). */
+export function invalidateGuestIds(): void {
+  idsMemo = null;
+}
+
+function guestIds(): { all: Set<number>; active: Set<number> } {
+  const db = getDb();
+  if (idsDb !== db) {
+    idsDb = db;
+    idsMemo = null;
+  }
+  if (!idsMemo) {
+    const rows = db.prepare("SELECT user_id, account_deleted_at IS NULL AS live FROM guest_links").all() as { user_id: number; live: number }[];
+    idsMemo = { all: new Set(rows.map((r) => r.user_id)), active: new Set(rows.filter((r) => r.live).map((r) => r.user_id)) };
+  }
+  return idsMemo;
+}
+
+/** Every account that belongs to a guest link (kept off people lists). Don't change the set. */
+export function guestUserIds(): ReadonlySet<number> {
+  return guestIds().all;
 }
 
 export function recordUse(link: GuestLinkRow, now = Date.now()): void {
@@ -200,6 +229,7 @@ export async function revokeLink(cookie: string, id: number, now = Date.now()): 
   if (!link.account_deleted_at) {
     await deleteAccount(cookie, link.user_id);
     getDb().prepare("UPDATE guest_links SET account_deleted_at = ? WHERE id = ?").run(now, id);
+    invalidateGuestIds();
   }
 }
 
@@ -207,6 +237,7 @@ export async function revokeLink(cookie: string, id: number, now = Date.now()): 
 export async function removeLink(cookie: string, id: number): Promise<void> {
   await revokeLink(cookie, id);
   getDb().prepare("DELETE FROM guest_links WHERE id = ?").run(id);
+  invalidateGuestIds();
 }
 
 /** Delete the accounts of links that ended a while ago (run whenever an
@@ -220,6 +251,7 @@ export async function cleanUpAccounts(cookie: string, now = Date.now()): Promise
     try {
       await deleteAccount(cookie, link.user_id);
       getDb().prepare("UPDATE guest_links SET account_deleted_at = ? WHERE id = ?").run(now, link.id);
+      invalidateGuestIds();
       done++;
     } catch {
       // try again next time
@@ -246,11 +278,11 @@ export function guestAllowance(userId: number, now = Date.now()): { remainingMs:
   return { remainingMs: Math.min(left, untilExpiry), usedMs };
 }
 
-export function linkState(link: GuestLinkRow, now = Date.now()): LinkState {
+export function linkState(link: GuestLinkRow, now = Date.now(), usedMs?: number): LinkState {
   if (link.converted_at) return "converted";
   if (link.revoked_at) return "revoked";
   if (link.expires_at <= now) return "expired";
-  if (link.minutes != null && totalUsage(link.user_id, now) >= link.minutes * 60_000) return "used-up";
+  if (link.minutes != null && (usedMs ?? totalUsage(link.user_id, now)) >= link.minutes * 60_000) return "used-up";
   return link.uses ? "active" : "unused";
 }
 
@@ -311,6 +343,7 @@ export async function convertLink(cookie: string, id: number, account: NewAccoun
   copyStreamSetup(link.user_id, userId);
 
   getDb().prepare("UPDATE guest_links SET converted_at = ? WHERE id = ?").run(now, id);
+  invalidateGuestIds();
   await revokeLink(cookie, id, now);
   link = getLink(id)!;
   return link;

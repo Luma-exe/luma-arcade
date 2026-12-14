@@ -73,7 +73,7 @@ function view(link: GuestLinkRow, playing: Set<number>, now = Date.now()) {
     path: `/g/${link.token}`,
     userId: link.user_id,
     userName: link.user_name,
-    state: linkState(link, now),
+    state: linkState(link, now, allowance?.usedMs),
     playing: playing.has(link.user_id),
     minutes: link.minutes,
     usedMs: allowance?.usedMs ?? 0,

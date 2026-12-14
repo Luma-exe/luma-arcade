@@ -134,8 +134,8 @@ export function periodStarts(now = Date.now()): { day: number; week: number } {
 export function usage(userId: number, now = Date.now()): { todayMs: number; weekMs: number } {
   const { day, week } = periodStarts(now);
   const rows = getDb()
-    .prepare("SELECT started_at, ended_at FROM play_sessions WHERE user_id = ? AND COALESCE(ended_at, ?) > ?")
-    .all(userId, now, week) as { started_at: number; ended_at: number | null }[];
+    .prepare("SELECT started_at, ended_at FROM play_sessions WHERE user_id = ? AND (ended_at > ? OR ended_at IS NULL)")
+    .all(userId, week) as { started_at: number; ended_at: number | null }[];
   let todayMs = 0;
   let weekMs = 0;
   for (const r of rows) {

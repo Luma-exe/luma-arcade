@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { getDb, initDb } from "../db/index.js";
 import { GUEST_IDLE_MS, checkGuestSession, resetGuestSessions } from "./guestSessions.js";
 import { clearStreamUserCache } from "./streamUser.js";
+import { invalidateGuestIds } from "./guestLinks.js";
 
 // moonlight-web-stream: who each session is, and logouts.
 const realFetch = globalThis.fetch;
@@ -32,6 +33,7 @@ beforeEach(() => {
   resetGuestSessions();
   clearStreamUserCache();
   getDb().exec("DELETE FROM guest_links");
+  invalidateGuestIds();
 });
 
 function guestLink(expiresAt: number, revokedAt: number | null = null) {
@@ -41,6 +43,7 @@ function guestLink(expiresAt: number, revokedAt: number | null = null) {
        VALUES ('t', 'Sam', 'play', 50, 'Sam (guest)', 'x', NULL, ?, 1, 'Luma', 0, ?)`
     )
     .run(expiresAt, revokedAt);
+  invalidateGuestIds();
 }
 
 const T0 = 5_000_000_000_000;
@@ -66,6 +69,7 @@ describe("guest sessions", () => {
     guestLink(T0 - 1);
     assert.equal(await checkGuestSession("mlSession=guest", T0), "ended");
     getDb().exec("DELETE FROM guest_links");
+    invalidateGuestIds();
     guestLink(T0 + 3_600_000, T0 - 5);
     clearStreamUserCache();
     assert.equal(await checkGuestSession("mlSession=guest", T0), "ended");

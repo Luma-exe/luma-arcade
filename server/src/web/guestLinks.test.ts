@@ -8,6 +8,7 @@ import { getDb, initDb } from "../db/index.js";
 import { setSetting } from "../config/settings.js";
 import { timeLeft } from "./limits.js";
 import { getAccess } from "./access.js";
+import { invalidateGuestIds } from "./guestLinks.js";
 import { playEnded, playStarted } from "./playLog.js";
 import { registerGuestLinkRoutes } from "./routes/guestLinks.js";
 import { recordStream, resetSessions, streamStarted, decide } from "./sessions.js";
@@ -77,6 +78,7 @@ beforeEach(() => {
   resetSessions();
   clearStreamUserCache();
   getDb().exec("DELETE FROM guest_links; DELETE FROM play_sessions; DELETE FROM user_access; DELETE FROM game_plays; DELETE FROM settings WHERE key = 'guestLinkDefaults';");
+  invalidateGuestIds();
   calls.length = 0;
 });
 afterEach(() => mock.timers.reset());
