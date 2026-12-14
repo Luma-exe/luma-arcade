@@ -9,11 +9,7 @@
 <link rel="icon" href="/stream/resources/luma-star-64.png" sizes="64x64" type="image/png">
 <link rel="icon" href="/stream/resources/luma-star-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/stream/resources/luma-star-apple-180.png">
-<meta name="theme-color" content="#090b10">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<meta name="theme-color" content="#2b6dd8">
 <!--
   arcade.lumaplayground.com's front page (LumaArcade web/routes/welcome.ts). Signed in already: straight on to the arcade. Otherwise Sign in, or ask for an account (sent to the admins on Discord, once per visitor).
   Gameplay clips, covers and stills come from <data dir>/landing-media/ (served
@@ -34,400 +30,904 @@
 })();
 </script>
 <style>
-:root{
-  --bg:#090b10; --bg2:#0e131d; --win:#11151d; --win2:#171c27; --line:#232b3a; --line2:#3a4764;
-  --txt:#e9edf4; --mut:#b4bece; --dim:#97a4b9;
-  --b:#2f8cff; --b2:#1f6fd1; --b3:#1a5fb8; --bl:#8cc8ff;
-  --p1:#2f8cff; --p2:#e8765c; --p3:#4cc2a1; --p4:#e2b04a; --ink:#07101f;
-  --sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
-  --max:1344px; --g:48px;
-}
-*{box-sizing:border-box}
-html{background:var(--bg);scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+/* xp-shell: shared with welcome/docs/howitworks */
+  html, body { margin: 0; padding: 0; background: #2b6dd8; }
+  .xp-desktop, .xp-desktop * { box-sizing: border-box; }
+  .xp-desktop {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    font-family: Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif;
+    font-size: 12px; line-height: 1.38; color: #111111;
+    background:
+      radial-gradient(ellipse 95% 42% at 22% 96%, #56a825 0%, #3d8e1a 52%, transparent 53%),
+      radial-gradient(ellipse 110% 48% at 78% 100%, #70be31 0%, #4b9c1f 55%, transparent 56%),
+      radial-gradient(ellipse 46% 18% at 76% 14%, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.16) 58%, transparent 72%),
+      radial-gradient(ellipse 32% 14% at 24% 11%, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.12) 60%, transparent 74%),
+      linear-gradient(180deg, #2b6dd8 0%, #589af2 42%, #97c7fb 74%, #6db33f 75%, #469020 100%);
+    background-attachment: fixed;
+  }
+  .xp-desktop a { color: #0046d5; }
+  .xp-stage { flex: 1 1 auto; width: 100%; max-width: 1180px; margin: 0 auto; padding: 14px 12px 18px; }
+  .xp-desktop-icons { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 8px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0,20,60,0.85); }
+  .xp-desktop-crumbs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .xp-desk-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; background: rgba(13,47,114,0.45); border: 1px solid rgba(255,255,255,0.28); border-radius: 3px; font-size: 10.5px; color: #eef6ff; text-decoration: none; }
+  .xp-desk-chip img { width: 13px; height: 13px; display: block; }
+  .xp-desktop a.xp-desk-chip { color: #eef6ff; }
+  .xp-mono { font-family: 'Lucida Console', 'Courier New', monospace; }
+  .xp-window {
+    width: 100%;
+    border-radius: 8px 8px 3px 3px;
+    border: 3px solid #0054e3;
+    border-top: 0;
+    background: #ece9d8;
+    box-shadow:
+      0 6px 18px rgba(4, 24, 68, 0.48),
+      inset 0 0 0 1px #7fb2ff;
+    overflow: hidden;
+  }
+  .xp-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 7px 5px 8px;
+    background: linear-gradient(
+      180deg,
+      #3f8cf3 0%,
+      #2773eb 10%,
+      #0058ee 24%,
+      #1b6ef3 48%,
+      #3593ff 52%,
+      #0c5ce6 82%,
+      #0042c7 96%,
+      #0036a8 100%
+    );
+    border-bottom: 1px solid #002e8a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
+    user-select: none;
+  }
+
+  .xp-title-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .xp-title-icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  }
+
+  .xp-title-text {
+    font-weight: 700;
+    font-size: 12.5px;
+    color: #ffffff;
+    text-shadow: 1px 1px 1px rgba(0, 24, 78, 0.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.1px;
+  }
+
+  .xp-title-controls {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .xp-win-btn {
+    width: 21px;
+    height: 21px;
+    border-radius: 3px;
+    border: 1px solid #ffffff;
+    box-shadow: inset 0 -1px 2px rgba(0, 32, 100, 0.55), 0 1px 1px rgba(0, 22, 70, 0.45);
+    background: linear-gradient(180deg, #62a5ff 0%, #2b75ec 45%, #1659d1 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .xp-win-btn:hover {
+    filter: brightness(1.1);
+  }
+
+  .xp-win-btn.close {
+    background: linear-gradient(180deg, #f29a85 0%, #df5034 48%, #b92812 100%);
+  }
+  .xp-toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    background: linear-gradient(180deg, #f8f7f2 0%, #ece9d8 60%, #e1ddcb 100%);
+    border-bottom: 1px solid #aca899;
+    flex-wrap: wrap;
+  }
+
+  .xp-menubar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .xp-menu-item {
+    padding: 2px 7px;
+    font-size: 11.5px;
+    color: #1f1f1f;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    cursor: pointer;
+    background: transparent;
+    font-family: inherit;
+  }
+
+  .xp-menu-item:hover,
+  .xp-menu-item.active {
+    background: #316ac5;
+    color: #ffffff;
+    border-color: #204d94;
+  }
+
+  .xp-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Classic XP Beveled 3D Push-Buttons */
+  .xp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 10px;
+    font-family: Tahoma, 'Segoe UI', Geneva, sans-serif;
+    font-size: 11.5px;
+    color: #111111;
+    background: linear-gradient(180deg, #ffffff 0%, #f5f4ee 48%, #e5e2d7 88%, #d6d2c4 100%);
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 #c9c4b4;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .xp-btn:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #f9f8f3 48%, #ece8db 88%, #dcd7c6 100%);
+    box-shadow: inset 0 0 0 1px #f3c469, inset 0 1px 0 #ffffff;
+  }
+
+  .xp-btn:active {
+    background: linear-gradient(180deg, #dcd9cc 0%, #eae7dc 100%);
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  .xp-btn-sm {
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+
+  .xp-btn-primary {
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 1px rgba(0, 42, 16, 0.72);
+    background: linear-gradient(180deg, #6bd25c 0%, #44b137 46%, #2f9624 52%, #247e1c 100%);
+    border: 1px solid #155c10;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.65),
+      inset 0 -1px 0 rgba(0, 50, 0, 0.35),
+      0 0 0 2px #78b3ff;
+  }
+
+  .xp-btn-primary:hover {
+    background: linear-gradient(180deg, #7be06b 0%, #4ec240 46%, #36a62a 52%, #298e20 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 0 0 2px #3b8ef3;
+  }
+
+  .xp-btn-blue {
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 1px rgba(0, 26, 80, 0.75);
+    background: linear-gradient(180deg, #5da4ff 0%, #2773eb 48%, #1056d1 52%, #0c47b8 100%);
+    border: 1px solid #073387;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .xp-btn-blue:hover {
+    filter: brightness(1.07);
+  }
+  .xp-tabs-wrap {
+    padding: 8px 10px 0 10px;
+    background: #ece9d8;
+  }
+
+  .xp-tab-strip {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    position: relative;
+    z-index: 2;
+    padding-left: 2px;
+    flex-wrap: wrap;
+  }
+
+  .xp-tab {
+    appearance: none;
+    font-family: Tahoma, 'Segoe UI', Geneva, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: #262626;
+    padding: 5px 13px 5px 11px;
+    background: linear-gradient(180deg, #ffffff 0%, #f1efe7 55%, #e2dfd2 100%);
+    border: 1px solid #919b9c;
+    border-bottom: 1px solid #919b9c;
+    border-radius: 4px 4px 0 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    top: 1px;
+  }
+
+  .xp-tab:hover:not(.active) {
+    background: linear-gradient(180deg, #ffffff 0%, #faf8f2 60%, #ece9dc 100%);
+    border-top: 2px solid #f0b557;
+    padding-top: 4px;
+  }
+
+  .xp-tab.active {
+    font-weight: 700;
+    color: #0b2c68;
+    background: linear-gradient(180deg, #ffffff 0%, #faf9f5 45%, #f7f6f0 100%);
+    border-color: #919b9c;
+    border-bottom-color: #f7f6f0;
+    border-top: 3px solid #e68b2c;
+    padding-top: 4px;
+    padding-bottom: 6px;
+    z-index: 3;
+  }
+
+  .xp-tab-badge {
+    font-size: 10px;
+    padding: 0 5px;
+    border-radius: 2px;
+    background: #e1ebf9;
+    color: #164899;
+    border: 1px solid #a8c4ec;
+    font-weight: 700;
+  }
+
+  .xp-tab.active .xp-tab-badge {
+    background: #dcebff;
+    color: #0b3c8a;
+  }
+
+  .xp-sheet {
+    background: #f7f6f0;
+    border: 1px solid #919b9c;
+    border-radius: 0 3px 3px 3px;
+    padding: 10px;
+    box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 rgba(255, 255, 255, 0.7);
+    margin-bottom: 8px;
+  }
+
+  .xp-panel {
+    display: none;
+  }
+
+  .xp-panel.active {
+    display: block;
+  }
+
+  /* Classic XP Groupbox (<fieldset> style) */
+  .xp-group {
+    border: 1px solid #aca899;
+    border-radius: 4px;
+    padding: 9px 10px 10px 10px;
+    margin: 0;
+    min-width: 0;
+    background: #f7f6f0;
+    box-shadow: inset 0 1px 0 #ffffff;
+  }
+
+  .xp-group + .xp-group {
+    margin-top: 10px;
+  }
+
+  .xp-group legend {
+    padding: 0 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0046d5;
+    letter-spacing: 0.1px;
+  }
+  .led {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+
+  .led.green {
+    background: radial-gradient(circle at 32% 30%, #b4ff9f, #27c830 58%, #0e7a16 100%);
+    box-shadow: 0 0 4px rgba(39, 200, 48, 0.75);
+  }
+
+  .led.amber {
+    background: radial-gradient(circle at 32% 30%, #fff0a8, #f2a91d 58%, #a66900 100%);
+    box-shadow: 0 0 4px rgba(242, 169, 29, 0.7);
+  }
+
+  .led.blue {
+    background: radial-gradient(circle at 32% 30%, #bce3ff, #2684ff 58%, #0a46a6 100%);
+  }
+  .info-i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #5da4ff 0%, #1c62d8 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 10px;
+    font-style: italic;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  /* Classic Sunken XP ListView Table */
+  .xp-listview-wrap {
+    border: 1px solid #7f9db9;
+    background: #ffffff;
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.12);
+    overflow-x: auto;
+  }
+
+  .xp-listview {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+
+  .xp-listview th {
+    text-align: left;
+    font-weight: 700;
+    font-size: 11px;
+    color: #2b2b2b;
+    padding: 5px 8px;
+    background: linear-gradient(180deg, #faf9f5 0%, #ece9df 75%, #dad6c8 100%);
+    border-bottom: 1px solid #b5b1a3;
+    border-right: 1px solid #ccc8ba;
+    white-space: nowrap;
+  }
+
+  .xp-listview th:last-child {
+    border-right: 0;
+  }
+
+  .xp-listview td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #eceae2;
+    white-space: nowrap;
+  }
+
+  .xp-listview tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .xp-listview tr.highlight {
+    background: #e5f1ff;
+    font-weight: 700;
+    color: #0b2f73;
+  }
+
+  .tag-ok {
+    color: #146c1c;
+    font-weight: 700;
+  }
+
+  .tag-mid {
+    color: #8a5600;
+  }
+
+  .tag-no {
+    color: #9e2a1c;
+  }
+  .xp-meter-track {
+    height: 11px;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+    border-radius: 2px;
+    padding: 1px;
+    display: flex;
+    gap: 2px;
+  }
+
+  .xp-meter-chunk {
+    flex: 1;
+    background: linear-gradient(180deg, #8df17c 0%, #38bf2c 55%, #249b1a 100%);
+    border-radius: 1px;
+  }
+
+  .xp-meter-chunk.dim {
+    background: #ebe9df;
+  }
+
+  .stats-foot {
+    font-size: 10.5px;
+    color: #4a483e;
+    white-space: nowrap;
+  }
+  .xp-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 8px;
+    background: #ece9d8;
+    border-top: 1px solid #aca899;
+    font-size: 10.5px;
+    color: #3c3a32;
+    flex-wrap: wrap;
+  }
+
+  .xp-status-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Classic Windows XP Luna Bottom Taskbar */
+  .xp-taskbar {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    min-height: 31px;
+    background: linear-gradient(
+      180deg,
+      #3f8cf3 0%,
+      #256ce2 16%,
+      #235dda 55%,
+      #1949b8 92%,
+      #153d9c 100%
+    );
+    border-top: 1px solid #66aaff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    user-select: none;
+  }
+  /* taskbar sticks to the bottom of the viewport like a real desktop */
+  .xp-taskbar { position: sticky; bottom: 0; z-index: 50; }
+  .xp-taskbar-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .xp-start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px 0 10px;
+    height: 31px;
+    border: 0;
+    border-right: 1px solid #1e5e18;
+    border-radius: 0 11px 11px 0;
+    background: linear-gradient(
+      180deg,
+      #6cc95d 0%,
+      #49ae3c 18%,
+      #3a9b2f 55%,
+      #2a7f20 90%,
+      #206918 100%
+    );
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 1px 0 3px rgba(0, 22, 65, 0.45);
+    color: #ffffff;
+    font-family: Tahoma, 'Segoe UI', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    font-style: italic;
+    text-shadow: 1px 1px 2px rgba(0, 42, 0, 0.8);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .xp-start-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .xp-start-btn img {
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
+
+  .xp-task-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    height: 23px;
+    background: linear-gradient(180deg, #1b4aa6 0%, #173f94 100%);
+    border: 1px solid #0f2f75;
+    box-shadow: inset 1px 1px 2px rgba(0, 14, 48, 0.55);
+    border-radius: 3px;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .xp-task-pill img {
+    width: 13px;
+    height: 13px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .xp-systray {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    background: linear-gradient(180deg, #1699f4 0%, #1085e2 48%, #0c6ec4 100%);
+    border-left: 1px solid #0a4f94;
+    box-shadow: inset 1px 0 0 rgba(135, 214, 255, 0.45);
+    color: #ffffff;
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tray-sep {
+    width: 1px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.32);
+  }
+  .xp-desktop a.xp-tab, .xp-desktop a.xp-menu-item, .xp-desktop a.xp-btn, .xp-desktop a.xp-start-btn { text-decoration: none; }
+  .xp-desktop a.xp-tab { color: #262626; }
+  .xp-desktop a.xp-tab.active { color: #0b2c68; }
+  .xp-desktop a.xp-btn { color: #111; }
+  .xp-desktop a.xp-btn-primary, .xp-desktop a.xp-btn-blue, .xp-desktop a.xp-start-btn { color: #fff; }
+  .xp-desktop a.xp-menu-item { color: #1f1f1f; }
+  .xp-desktop a.xp-menu-item:hover, .xp-desktop a.xp-menu-item.active { color: #fff; }
+  .xp-tab-strip { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+  .xp-tab { white-space: nowrap; flex-shrink: 0; }
+  .xp-task-pill { max-width: 40vw; }
+  .xp-win-btn { cursor: default; }
+  @media (max-width: 620px) {
+    .xp-stage { padding: 0 0 0; max-width: none; }
+    .xp-desktop-icons { display: none; }
+    .xp-window { border-radius: 0; border-left-width: 0; border-right-width: 0; }
+    .xp-tabs-wrap { padding: 6px 6px 0; }
+    .xp-sheet { padding: 8px; }
+    .xp-tab { padding: 5px 8px; font-size: 11px; gap: 4px; }
+    .xp-tab-badge { display: none; }
+    .tray-hide-sm { display: none; }
+    .xp-start-btn { padding: 0 10px 0 8px; }
+    .xp-listview-wrap { max-width: 100%; }
+    .xp-toolbar-actions { width: 100%; }
+    .xp-toolbar-actions .xp-btn { flex: 1 1 auto; }
+  }
+
+
+/* ---- welcome page only ---- */
+:root{--p1:#2f6fd8;--p2:#d9573a;--p3:#2b9c23;--p4:#c98a10;--ink:#07101f;--live:#2b9c23}
+.xp-sheet{margin-bottom:0}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
 ul,ol{padding:0;list-style:none}
-a{color:inherit}
-canvas,video{display:block}
-canvas.v{object-fit:fill}
-img{display:block}
-::selection{background:var(--b);color:#fff}
-:focus-visible{outline:2px solid var(--bl);outline-offset:3px}
-.wrap{max-width:calc(var(--max) + var(--g)*2);margin:0 auto;padding:0 var(--g)}
-.skip{position:absolute;left:-999px;top:8px;background:var(--b2);color:#fff;padding:6px 10px;z-index:100}
+canvas,video,img{display:block}
+:focus-visible{outline:1px dotted #000;outline-offset:2px;box-shadow:0 0 0 2px #7bb3ff}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:#000;padding:6px 10px;z-index:100;border:1px solid #000}
 .skip:focus{left:8px}
 .v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .v.fit{object-fit:contain}
-.disp{text-wrap:balance;font-stretch:125%;font-weight:700;letter-spacing:-.025em}
-
-/* nav */
-.nav{position:sticky;top:0;z-index:60;background:rgba(9,11,16,.96);border-bottom:1px solid var(--line)}
-.nav-in{display:flex;align-items:center;gap:18px;min-height:62px}
-.brand{display:flex;align-items:center;gap:10px;font-stretch:125%;font-weight:700;font-size:17px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
-.brand img{width:26px;height:26px}
-.links{display:flex;gap:2px;margin-left:14px;margin-right:auto}
-.links a{padding:7px 12px;font-size:15px;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
-.links a:hover{color:var(--txt)}
-.links a[aria-current=page]{color:var(--txt);border-bottom-color:var(--b)}
-.signin{font-size:12.5px;color:var(--dim);text-decoration:none;padding:6px 4px;white-space:nowrap;transition:color .15s}
-.signin u{text-decoration:none;color:var(--dim)}
-.signin:hover,.signin:hover u{color:var(--txt)}.signin:hover u{text-decoration:underline;text-underline-offset:3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:1px solid var(--line2);border-radius:0;background:transparent;color:var(--txt);font:600 15px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .08s,box-shadow .08s}
-.btn:hover{background:var(--win2);border-color:#5870a0}
-/* the one filled button: a key cap that really presses */
-.btn.p{background:var(--b);border:0;color:var(--ink);font-weight:700;box-shadow:0 4px 0 var(--b3)}
-.btn.p:hover{background:#5aa5ff}
-.btn.p:active{transform:translateY(3px);box-shadow:0 1px 0 var(--b3)}
-.nav .btn.p{box-shadow:0 3px 0 var(--b3)}
-.nav .btn.p:active{transform:translateY(2px);box-shadow:0 1px 0 var(--b3)}
-.btn.lg{height:56px;padding:0 32px;font-size:17px}
-/* the download key carries a seat chip: the host takes P1 */
-.btn.dl{padding:0 22px 0 0}
-.btn.dl::before{content:"P1";align-self:stretch;display:grid;place-items:center;padding:0 12px;margin-right:16px;background:var(--ink);color:var(--b);font:800 12px/1 var(--sans);letter-spacing:.04em;transition:color .15s}
-.btn.dl:hover::before{color:#5aa5ff}
-.btn.dl.lg{padding:0 32px 0 0}
-.btn.dl.lg::before{padding:0 16px;margin-right:22px;font-size:14px}
-.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:30px}
-.tl{color:var(--txt);font-weight:600;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:6px;text-decoration-thickness:2px;transition:text-decoration-color .15s,color .15s}
-.tl:hover{color:#fff;text-decoration-color:var(--bl)}
-
-/* player seats: P1 blue, P2 red, P3 green, P4 amber. Used only where a player is meant. */
-.chip{display:inline-block;font:800 12px/1 var(--sans);letter-spacing:.02em;padding:5px 7px;background:var(--c);color:var(--ink);margin-right:6px;transition:transform .1s,box-shadow .1s}
-.chip.on{transform:translateY(-2px);box-shadow:0 0 0 2px var(--c)}
-.chip.nb{background:transparent;color:var(--mut);border:1px solid var(--line2);padding:4px 6px;font-weight:600}
-.seatrow{display:inline-flex;gap:4px;vertical-align:middle}
-.seatrow .chip{margin:0}
-.ptags{position:absolute;right:0;top:0;z-index:3;display:flex}
-.ptags b{font:800 11px/1 var(--sans);padding:7px 9px 5px;background:rgba(9,11,16,.9);color:var(--txt);border-bottom:3px solid var(--c);transition:background .12s,color .12s}
-.ptags b.on{background:var(--c);color:var(--ink)}
-.ptags b.open{color:var(--dim)}
-
-/* device frames */
-.scr{position:relative;aspect-ratio:var(--ar,4/3);background:#000;overflow:hidden}
-.scr.hit::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--c,var(--bl));z-index:4;pointer-events:none}
-.mon .bez{border:2px solid #3a4764;border-radius:8px;padding:10px;background:#05070b}
-.mon .bez .scr{border-radius:2px}
-.mon .neck{width:11%;height:clamp(14px,2.4vw,34px);margin:0 auto;background:linear-gradient(90deg,#1b2233,#323d57,#1b2233)}
-.mon .foot2{width:30%;height:9px;margin:0 auto;background:#323d57;border-radius:4px 4px 2px 2px}
-.phone{background:#05070b;border:2px solid #3a4764;border-radius:28px;padding:10px 18px;position:relative}
-.phone.s1{border-color:#2f6db8}.lid.s2{border-color:#a9604f}.tvb.s3{border-color:#6b7690}
-.phone::before{content:"";position:absolute;left:6px;top:50%;width:4px;height:30px;margin-top:-15px;background:#2a3550;border-radius:2px}
-.phone .scr{border-radius:12px;--ar:2.16;container-type:inline-size}
-.lid{border:2px solid #3a4764;border-bottom:0;border-radius:11px 11px 0 0;padding:10px 10px 8px;background:#05070b}
-.lid .scr{border-radius:2px}
-.deck{height:13px;margin:0 -4.5%;background:linear-gradient(#323d57,#1b2233);border-radius:0 0 14px 14px;position:relative}
-.deck::after{content:"";position:absolute;left:50%;top:0;width:15%;height:5px;margin-left:-7.5%;background:#0a0d14;border-radius:0 0 7px 7px}
-.tvb{border:2px solid #3a4764;border-radius:4px;padding:6px;background:#05070b}
-.feet{display:flex;justify-content:space-between;width:56%;margin:0 auto}
-.feet i{display:block;width:16%;height:9px;background:#323d57}
-.feet i:first-child{transform:skewX(-28deg);transform-origin:top}
-.feet i:last-child{transform:skewX(28deg);transform-origin:top}
-.shot{border:1px solid var(--line2);background:#000;display:block;width:100%}
-.shot.rnd{border-radius:6px}
-.tc{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(transparent 55%,rgba(5,9,18,.5))}
-.tc i{position:absolute;display:grid;place-items:center;font:800 4.6cqw/1 var(--sans);color:#e9edf4;font-style:normal}
-.tc .stk{left:4cqw;bottom:7cqw;width:23cqw;height:23cqw;border-radius:50%;background:rgba(233,237,244,.14);border:1.5px solid rgba(233,237,244,.55)}
-.tc .dpd{left:31cqw;bottom:6cqw;width:15cqw;height:15cqw}
-.tc .dpd::before,.tc .dpd::after{content:"";position:absolute;background:rgba(233,237,244,.4)}
-.tc .dpd::before{left:0;right:0;top:34%;height:32%}.tc .dpd::after{top:0;bottom:0;left:34%;width:32%}
-.tc .fb{width:11cqw;height:11cqw;border-radius:50%;border:1.5px solid var(--c);background:rgba(9,11,16,.35);transition:transform .08s,background .08s,color .08s}
-.tc .fb.y{--c:var(--p4);right:11cqw;bottom:25cqw}
-.tc .fb.x{--c:var(--p1);right:19cqw;bottom:16cqw}
-.tc .fb.b{--c:var(--p2);right:3cqw;bottom:16cqw}
-.tc .fb.a{--c:var(--p3);right:11cqw;bottom:7cqw}
-.tc .fb.down{background:var(--c);color:var(--ink);transform:scale(.86)}
-.tc .fb.a.down{--c:var(--p1);color:#fff;box-shadow:0 0 0 3px rgba(47,140,255,.45),0 0 14px var(--p1)}
-
-/* type: one voice, Archivo. The h1 is the widest and largest, the h2s the same family a step narrower and smaller */
-h2{font-size:clamp(25px,2.5vw,35px);line-height:1.14;font-weight:700;font-stretch:112%;letter-spacing:-.022em;text-wrap:balance}
-h3{font:650 18px/1.25 var(--sans);font-stretch:100%;letter-spacing:-.01em}
-.sec{padding-top:104px}
-.big{font-size:clamp(18px,1.55vw,21px);line-height:1.5;color:var(--mut)}
-.big b{color:var(--txt);font-weight:600}
-.lede{font-size:19px;line-height:1.5;color:var(--mut);max-width:27em;margin-top:24px}
-.lede b{color:var(--txt);font-weight:600}
-.foot{padding-top:80px;padding-bottom:56px;font-size:14px;line-height:1.75;color:var(--dim)}
-.foot p{margin:0}
-.foot a{color:var(--mut)}
-.foot .kofi{color:var(--mut);font-weight:600;text-decoration-color:#ff5e5b;text-underline-offset:3px}
-.handle{border:0;padding:0;background:none;color:var(--bl);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+canvas.v{object-fit:fill}
 .nomedia{background:#000}
 video.gone,img.gone{display:none!important}
 [hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .xs{display:none}
-:root{--live:#3ddc84}
-.win{background:var(--win);border:1px solid var(--line);min-width:0;position:relative}
+.xp-btn-lg{padding:8px 18px;font-size:13px}
+.xp-btn-lg.xp-btn-primary{font-size:13px}
+.xp-group{margin:0 0 10px}
+.xp-group>legend{font-size:12.5px}
+.xp-group h2{font-size:clamp(16px,2vw,20px);line-height:1.25;color:#0b2f73;margin:2px 0 6px}
+.big{font-size:12.5px;line-height:1.5;color:#2f2f2f;max-width:60em}
+.big b{color:#111}
+.tl{color:#0046d5;font-weight:700;text-decoration:underline}
+.tl:hover{color:#c43a00}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
+.note{margin-top:10px;font-size:11px;color:#4a483e}
 
 /* hero */
-.hero{padding-top:64px}
-.stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 72px;align-items:center}
-.hl h1{font-size:clamp(32px,3.8vw,56px);line-height:1.03;max-width:10.5em}
-.note{margin-top:14px;font-size:14.5px;color:var(--dim);max-width:34em}
-.friend{margin-top:20px;font-size:17px;line-height:1.45;color:var(--mut);max-width:36em}
-.friend b{color:var(--txt);font-weight:600}
-.proof{margin-top:16px;font-size:15.5px;line-height:1.5;color:var(--mut);max-width:30em}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 12px;align-items:start;margin-bottom:10px}
+.hl{background:linear-gradient(180deg,#fff 0%,#f4f2e8 100%);border:1px solid #b9b5a6;border-radius:4px;padding:12px 14px;box-shadow:inset 0 1px 0 #fff;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.hl h1{font-size:clamp(22px,2.6vw,29px);line-height:1.15;color:#0b2f73;letter-spacing:-.2px;margin-bottom:8px}
+.lede{font-size:13px;line-height:1.5;color:#2f2f2f}
+.lede b{color:#111}
+.hl .cta-row{margin-top:12px}
+.friend{margin-top:12px;padding:6px 8px;background:#ffffe1;border:1px solid #c9c389;border-radius:3px;font-size:12px;line-height:1.4;color:#363315;align-self:stretch}
+.proof{margin-top:8px;font-size:11.5px;line-height:1.4;color:#4a483e}
+.now{margin-top:8px;border:1px solid #96cb92;background:#e6f6e4;border-radius:2px;padding:4px 8px;align-self:stretch}
+.now li{font-size:11.5px;color:#165522}
 .pcwrap{min-width:0}
 .pcwrap .scr{--ar:16/9}
-.cap{margin-top:14px;font-size:14.5px;line-height:1.35;color:var(--mut)}
-.cap em{font-style:normal;color:var(--dim)}
-.devs{grid-column:1/-1;display:grid;grid-template-columns:.92fr 1.08fr 1.2fr;gap:56px;align-items:start;margin-top:104px}
+.cap{margin-top:6px;font-size:11px;line-height:1.35;color:#2f2f2f}
+.cap em{font-style:normal;color:#5b594f}
+.devs{grid-column:1/-1;display:grid;grid-template-columns:.92fr 1.08fr 1.2fr;gap:28px;align-items:start;margin-top:64px;padding:10px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
 .dev{display:flex;flex-direction:column;min-width:0}
 .cn{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5}
-.cn path.ln{fill:none;stroke-width:2;opacity:.75}
+.cn path.ln{fill:none;stroke-width:2;opacity:.8}
 .cn .pls{fill:none;stroke-width:4;opacity:0}
 .cn .pls.dn{stroke-width:4.5}
-.cn .pls.up{stroke:var(--p1);stroke-width:5;filter:drop-shadow(0 0 6px var(--p1))}
-.legend{grid-column:1/-1;margin-top:30px;font-size:14.5px;color:var(--mut)}
-/* wide screens: the headline runs across the top, and the diagram is the hero */
-@media (min-width:1101px){
-  .hero{padding-top:52px}
-  .stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:0}
-  .hl{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:72px;align-items:end}
-  .hl h1{grid-column:1;grid-row:1/span 5;font-size:clamp(48px,5vw,76px);max-width:none;align-self:center}
-  .hl>*:not(h1){grid-column:2}
-  .hl .lede{margin-top:0}
-  .pcwrap{grid-column:1/-1;justify-self:center;width:min(640px,100%);margin-top:48px}
-  .devs{margin-top:72px}
-}
-.legend b{color:var(--txt);font-weight:600}
-.now{margin-top:22px;border-left:3px solid var(--p3);padding:2px 0 2px 14px;max-width:30em}
-.now ul{display:grid;gap:4px}
-.now li{font-size:14.5px;color:var(--mut)}
-/* Luma's own stats pill, as the real app draws it, over the PC screen */
-.pill{position:absolute;left:12px;top:12px;z-index:3;display:flex;align-items:center;gap:0;padding:0 4px;height:28px;border-radius:14px;background:rgba(12,14,20,.82);color:#e9edf4;font:500 12.5px/1 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
-.pillcap{position:absolute;left:12px;top:46px;z-index:3;padding:5px 9px;background:rgba(12,14,20,.82);color:#e9edf4;font:500 12px/1.2 var(--sans);pointer-events:none}
-.pill span{padding:0 9px;border-left:1px solid rgba(233,237,244,.22)}
-.pill span:first-child{border-left:0;color:#3ddc84;font-weight:700;padding-left:8px}
-.pill span:first-child::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#3ddc84;margin-right:7px}
+.cn .pls.up{stroke:var(--p1);stroke-width:5;filter:drop-shadow(0 0 4px var(--p1))}
+.legend{grid-column:1/-1;margin-top:8px;font-size:11.5px;color:#2f2f2f}
+.legend b{color:#111}
+.pill{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;padding:0 3px;height:22px;border-radius:3px;background:rgba(12,14,20,.82);color:#e9edf4;font:11px/1 Tahoma,Verdana,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.pillcap{position:absolute;left:8px;top:36px;z-index:3;padding:3px 7px;border-radius:3px;background:rgba(12,14,20,.82);color:#e9edf4;font:10.5px/1.2 Tahoma,Verdana,sans-serif;pointer-events:none}
+.pill span{padding:0 7px;border-left:1px solid rgba(233,237,244,.22)}
+.pill span:first-child{border-left:0;color:#5cf08a;font-weight:700;padding-left:6px}
+.pill span:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#5cf08a;margin-right:5px}
+.chip{display:inline-block;font:700 10px/1 Tahoma,Verdana,sans-serif;padding:3px 5px;background:var(--c);color:#fff;margin-right:6px;border-radius:2px;transition:transform .1s,box-shadow .1s}
+.chip.on{transform:translateY(-2px);box-shadow:0 0 0 2px var(--c)}
+.chip.nb{background:#ece9d8;color:#4a483e;border:1px solid #aca899;padding:2px 4px}
+.ptags{position:absolute;right:0;top:0;z-index:3;display:flex}
+.ptags b{font:700 10px/1 Tahoma,Verdana,sans-serif;padding:6px 8px 4px;background:rgba(9,11,16,.9);color:#e9edf4;border-bottom:3px solid var(--c);transition:background .12s,color .12s}
+.ptags b.on{background:var(--c);color:#fff}
+.ptags b.open{color:#9aa6bb}
+/* device frames (hardware: they stay dark) */
+.scr{position:relative;aspect-ratio:var(--ar,4/3);background:#000;overflow:hidden}
+.scr.hit::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--c,#8cc8ff);z-index:4;pointer-events:none}
+.mon .bez{border:2px solid #3a4764;border-radius:6px;padding:8px;background:#05070b;box-shadow:0 2px 6px rgba(10,32,82,.35)}
+.mon .bez .scr{border-radius:2px}
+.mon .neck{width:11%;height:clamp(10px,1.8vw,22px);margin:0 auto;background:linear-gradient(90deg,#8a93a6,#c9cfdc,#8a93a6)}
+.mon .foot2{width:30%;height:8px;margin:0 auto;background:#8a93a6;border-radius:4px 4px 2px 2px}
+.phone{background:#05070b;border:2px solid #3a4764;border-radius:24px;padding:9px 16px;position:relative}
+.phone.s1{border-color:#2f6db8}.lid.s2{border-color:#a9604f}.tvb.s3{border-color:#6b7690}
+.phone::before{content:"";position:absolute;left:5px;top:50%;width:4px;height:26px;margin-top:-13px;background:#2a3550;border-radius:2px}
+.phone .scr{border-radius:10px;--ar:2.16;container-type:inline-size}
+.lid{border:2px solid #3a4764;border-bottom:0;border-radius:9px 9px 0 0;padding:8px 8px 6px;background:#05070b}
+.lid .scr{border-radius:2px}
+.deck{height:11px;margin:0 -4.5%;background:linear-gradient(#aab2c3,#7f889c);border-radius:0 0 12px 12px;position:relative}
+.deck::after{content:"";position:absolute;left:50%;top:0;width:15%;height:4px;margin-left:-7.5%;background:#4a5266;border-radius:0 0 6px 6px}
+.tvb{border:2px solid #3a4764;border-radius:4px;padding:5px;background:#05070b}
+.feet{display:flex;justify-content:space-between;width:56%;margin:0 auto}
+.feet i{display:block;width:16%;height:8px;background:#8a93a6}
+.feet i:first-child{transform:skewX(-28deg);transform-origin:top}
+.feet i:last-child{transform:skewX(28deg);transform-origin:top}
+.url{font:10px/1 'Lucida Console','Courier New',monospace;color:#c3cce0;background:#0b0f17;border:1px solid #232b3a;padding:4px 7px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.url::before{content:"\1F512\FE0E";margin-right:5px;font-size:9px;opacity:.7}
+.tc{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(transparent 55%,rgba(5,9,18,.5))}
+.tc i{position:absolute;display:grid;place-items:center;font:700 4.6cqw/1 Tahoma,Verdana,sans-serif;color:#e9edf4;font-style:normal}
+.tc .stk{left:4cqw;bottom:7cqw;width:23cqw;height:23cqw;border-radius:50%;background:rgba(233,237,244,.14);border:1.5px solid rgba(233,237,244,.55)}
+.tc .dpd{left:31cqw;bottom:6cqw;width:15cqw;height:15cqw}
+.tc .dpd::before,.tc .dpd::after{content:"";position:absolute;background:rgba(233,237,244,.4)}
+.tc .dpd::before{left:0;right:0;top:34%;height:32%}.tc .dpd::after{top:0;bottom:0;left:34%;width:32%}
+.tc .fb{width:11cqw;height:11cqw;border-radius:50%;border:1.5px solid var(--c);background:rgba(9,11,16,.35);transition:transform .08s,background .08s,color .08s}
+.tc .fb.y{--c:#e2b04a;right:11cqw;bottom:25cqw}
+.tc .fb.x{--c:#2f8cff;right:19cqw;bottom:16cqw}
+.tc .fb.b{--c:#e8765c;right:3cqw;bottom:16cqw}
+.tc .fb.a{--c:#4cc2a1;right:11cqw;bottom:7cqw}
+.tc .fb.down{background:var(--c);color:#07101f;transform:scale(.86)}
+.tc .fb.a.down{--c:#2f8cff;color:#fff;box-shadow:0 0 0 3px rgba(47,140,255,.45),0 0 14px #2f8cff}
 
-/* proof: plain prose */
-.proof2{padding-top:104px}
-.pf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 72px;align-items:start}
-.pf-n{grid-column:1/-1}
-.pf-s{font-size:clamp(22px,2.3vw,31px);line-height:1.34;font-weight:420;color:var(--mut);text-wrap:pretty}
-.pf-s b{color:var(--txt);font-weight:700}
-
-.pf-n{margin-top:30px;font-size:15px;color:var(--dim);max-width:46em}
-
-/* the gameplay wall: full width, dense, one moving clip */
-.wall{padding-top:104px}
-.wall-h{padding-bottom:40px}
-.wall-h h2{font-size:clamp(30px,3.7vw,54px);line-height:1.06;font-stretch:125%;letter-spacing:-.025em;max-width:15em}
-.wall-h .big{margin-top:18px;max-width:36em}
-.wall-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;grid-auto-flow:dense;max-width:1920px;margin:0 auto}
-.wt{position:relative;aspect-ratio:4/3;overflow:hidden;background:#000}
+/* games wall */
+.wall-h{padding-bottom:10px}
+.wall-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;grid-auto-flow:dense;padding:4px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
+.wt{position:relative;aspect-ratio:4/3;overflow:hidden;background:#000;border:1px solid #c9c5b6}
 .wt img,.wt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .wt.big{grid-column:3/5;grid-row:1/3;aspect-ratio:auto}
-.wt figcaption{position:absolute;left:0;right:0;bottom:0;max-width:none;padding:28px 12px 10px;font-size:13px;line-height:1.25;color:#fff;background:linear-gradient(transparent,rgba(5,8,14,.94) 65%)}
-.wt figcaption b{font-weight:600}.wt figcaption span{color:#b9c5d9}
-.wt.big figcaption{font-size:15px;padding:40px 18px 14px}
-.wall-n{margin-top:22px;font-size:15px;color:var(--dim);max-width:46em}
+.wt figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 6px;font-size:10.5px;line-height:1.25;color:#fff;background:linear-gradient(transparent,rgba(5,8,14,.94) 65%)}
+.wt figcaption b{font-weight:700;color:#fff}.wt figcaption span{color:#b9c5d9}
+.wt.big figcaption{font-size:12px;padding:30px 10px 8px}
+.wall-n{margin-top:8px;font-size:11.5px;color:#4a483e}
 
-/* what your friends see */
-.band{margin-top:96px;background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:80px 0 88px}
-.fr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px 56px;align-items:start}
-.fr-head{grid-column:1/-1;grid-row:1}
-.fr-head .big{margin-top:16px;max-width:26em}
-.fr-m{grid-column:1;grid-row:2}
-.f-pho{grid-column:2;grid-row:2;max-width:560px;align-self:center}
-.pv{position:relative;aspect-ratio:var(--ar,16/9);background:#000;border:1px solid var(--line2);overflow:hidden}
-figcaption{font-size:14.5px;line-height:1.4;color:var(--mut);max-width:34em}
-figcaption b{color:var(--txt);font-weight:600}
-.pv+figcaption,.f-pho figcaption{margin-top:12px}
+/* play log */
+.pf2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 18px;align-items:start}
+.pf-say{font-size:clamp(14px,1.5vw,17px);line-height:1.45;color:#2f2f2f}
+.pf-say b{color:#0b2f73}
+.pf-k{display:inline-block;font:700 1.7em/1 'Lucida Console','Courier New',monospace;color:#0a46a6;padding:0 .1em}
+.pf-k small{font-size:.45em;margin-left:.15em;color:#15731e}
+.pf-l{margin-top:8px;font-size:12px;color:#4a483e}
+.pf-t{width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
+.pf-t caption{caption-side:top;text-align:left;font-weight:700;color:#0b2f73;padding-bottom:4px;font-size:11.5px}
+.pf-t th,.pf-t td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceae2}
+.pf-t tr:last-child th,.pf-t tr:last-child td{border-bottom:0}
+.pf-t th{font-weight:700;color:#2b2b2b;width:44%;background:linear-gradient(180deg,#faf9f5,#ece9df);border-right:1px solid #ccc8ba}
+.pf-t td{color:#111}
+.pf-t td span{color:#5b594f}
+.pf-safe{grid-column:1/-1;padding:7px 9px;background:#e6f6e4;border:1px solid #96cb92;border-radius:3px;font-size:12px;color:#165522}
+.pf-safe b{color:#0d3d14}
+.pf-n{grid-column:1/-1;font-size:11px;color:#5b594f;max-width:60em}
+
+/* what a friend sees */
+.fr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px 18px;align-items:start}
+.fr-head{grid-column:1/-1}
+.fr-m,.f-pho{min-width:0}
+.f-pho{max-width:520px;align-self:center}
+.pv{position:relative;aspect-ratio:var(--ar,16/9);background:#000;border:1px solid #7f9db9;overflow:hidden}
+figcaption{font-size:11.5px;line-height:1.4;color:#2f2f2f}
+figcaption b{color:#0b2f73}
+.pv+figcaption,.f-pho figcaption{margin-top:6px}
 .f-pho .scr{position:relative}
 .swap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .swap img+img{animation:swp 9s ease-in-out infinite}
 @keyframes swp{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 
-/* comparison: a real table, Luma first so it is always on screen */
-.cmp h2{max-width:22em}
-.tw{margin-top:36px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+/* comparison */
+.cmp h2{max-width:34em}
+.tw{margin-top:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #7f9db9;background:#fff;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
 .tw:focus-visible{outline-offset:-2px}
-.vs{width:100%;min-width:900px;border-collapse:collapse;table-layout:fixed}
-.vs th,.vs td{text-align:left;vertical-align:top;padding:18px 22px 18px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.45;color:var(--mut);font-weight:400}
-.vs thead td{width:170px;border-bottom:1px solid var(--line2)}
-.vs thead th{font-size:15px;font-weight:600;color:var(--txt);padding-top:0;padding-bottom:14px;border-bottom:1px solid var(--line2);scroll-snap-align:start}
-.vs tbody th{font-weight:600;color:var(--txt);font-size:15px;width:170px;position:sticky;left:0;background:var(--bg);z-index:2;padding-right:16px}
-.vs .us+td,.vs .us+th{padding-left:22px}
-.vs .us{background:var(--bg2);color:var(--txt);padding-left:22px;border-left:3px solid var(--p1)}
-.vs thead .us{color:#fff;border-bottom-color:var(--p1)}
-.vs td.us b{font-weight:600}
-.vs td em{display:block;font-style:normal;font-size:14px;color:var(--dim);margin-top:4px}
+.vs{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed;font-size:11.5px}
+.vs th,.vs td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #eceae2;line-height:1.4;color:#2b2b2b;font-weight:400}
+.vs thead td,.vs thead th{background:linear-gradient(180deg,#faf9f5 0%,#ece9df 75%,#dad6c8 100%);border-bottom:1px solid #b5b1a3;border-right:1px solid #ccc8ba;font-weight:700;font-size:11px;color:#2b2b2b}
+.vs thead td{width:150px}
+.vs tbody th{font-weight:700;color:#10326e;width:150px;background:#f7f6f0}
+.vs .us{background:#e5f1ff;color:#0b2f73}
+.vs thead .us{background:linear-gradient(180deg,#d6e8ff,#b9d6fb);color:#0b2f73}
+.vs td.us b{font-weight:700}
 .cards{display:none}
-.cards details{margin-top:12px}
-.cards summary{cursor:pointer;padding:14px 0;font-weight:600;font-size:16px;color:var(--txt);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:6px;text-decoration-thickness:2px}
-.cards summary:hover{text-decoration-color:var(--bl)}
-.cards details[open] summary{margin-bottom:6px}
-.cards details .vc+.vc{margin-top:12px}
-.vc{border:1px solid var(--line);padding:18px 18px 6px}
-.vc.us{border-color:var(--line2);border-left:3px solid var(--p1);background:var(--bg2)}
-.vc h3{font-size:18px;margin-bottom:6px}
-.vc dl div{padding:11px 0;border-top:1px solid var(--line)}
-.vc dt{font-size:12.5px;color:var(--dim);margin-bottom:2px}
-.vc dd{font-size:15.5px;line-height:1.45;color:var(--mut)}
-.vc.us dd{color:var(--txt)}.vc dd b{font-weight:600}
-.cmp-n{margin-top:26px;max-width:46em;color:var(--mut);font-size:16.5px}
-.cmp-n b{color:var(--txt);font-weight:600}
+.cards details{margin-top:8px}
+.cards summary{cursor:pointer;padding:6px 0;font-weight:700;font-size:12px;color:#0046d5;text-decoration:underline}
+.vc{border:1px solid #a7a394;background:#fff;border-radius:3px;padding:8px 10px 2px}
+.cards details .vc{margin-top:8px}
+.vc.us{border-color:#316ac5;background:#eef5ff}
+.vc h3{font-size:13px;color:#0b2f73;margin-bottom:4px}
+.vc dl div{padding:5px 0;border-top:1px solid #eceae2}
+.vc dt{font-size:10.5px;color:#5b594f}
+.vc dd{font-size:12px;line-height:1.4;color:#2b2b2b}
+.vc dd b{font-weight:700}
+.cmp-n{margin-top:8px;font-size:12px;color:#2f2f2f;max-width:60em}
+.cmp-n b{color:#0b2f73}
 
-/* the one ending: three plain steps on a wire */
-/* proof: one number that matters, the rest as a ledger */
-.pf2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 72px;align-items:end}
-.pf-say{font-size:clamp(26px,2.9vw,40px);line-height:1.3;font-weight:450;color:var(--mut);text-wrap:pretty}
-.pf-say b{color:var(--txt);font-weight:700}
-.pf-k{display:inline-block;font-stretch:125%;font-weight:700;letter-spacing:-.04em;font-size:1.9em;line-height:.9;color:var(--txt);vertical-align:-.12em;padding:0 .08em;border-bottom:4px solid var(--p1)}
-.pf-k small{font-size:.28em;letter-spacing:0;margin-left:.15em;color:var(--p1)}
-.pf-l{margin-top:18px;font-size:19px;color:var(--mut);max-width:30em}
-.pf-l b{color:var(--txt)}
-.pf-t{width:100%;border-collapse:collapse;font-size:16px}
-.pf-t caption{text-align:left;font-weight:700;color:var(--txt);padding-bottom:10px;font-size:15px}
-.pf-t th,.pf-t td{text-align:left;padding:9px 0;border-top:1px solid var(--line)}
-.pf-t th{font-weight:500;color:var(--dim);width:48%}
-.pf-t td{color:var(--txt);font-variant-numeric:tabular-nums}
-.pf-t td span{color:var(--dim)}
-.pf-safe{grid-column:1/-1;padding:16px 0 0;border-top:1px solid var(--line);font-size:17px;color:var(--mut)}
-.pf-safe b{color:var(--txt)}
-.pf-safe a{color:var(--bl)}
-.pf2 .pf-n{grid-column:1/-1;margin-top:0;font-size:14px;color:var(--dim);max-width:52em}
-/* the ending: the product, then the three steps */
-.fin-m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;margin-top:36px;align-items:center}
-.fin-v .pv{border:1px solid var(--line2)}
-.fin-v figcaption{margin-top:10px;font-size:14px;color:var(--dim)}
-.fin-v figcaption b{color:var(--mut)}
+/* get started */
+.fin-m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;margin-top:6px;align-items:center}
+.fin-v figcaption{margin-top:6px;font-size:11px;color:#4a483e}
 .flow2{counter-reset:f}
-.flow2 li{counter-increment:f;position:relative;padding:0 0 22px 46px;color:var(--mut);font-size:16.5px}
-.flow2 li::before{content:counter(f);position:absolute;left:0;top:-2px;width:30px;height:30px;display:grid;place-items:center;border:1px solid var(--line2);color:var(--txt);font:600 14px/1 var(--mono)}
-.flow2 li b{color:var(--txt)}
-.flow2 a{color:var(--bl)}
-@media (max-width:900px){.pf2,.fin-m{grid-template-columns:1fr}}
+.flow2 li{counter-increment:f;position:relative;padding:0 0 10px 30px;color:#2f2f2f;font-size:12.5px;line-height:1.45}
+.flow2 li::before{content:counter(f);position:absolute;left:0;top:0;width:21px;height:21px;display:grid;place-items:center;border:1px solid #073387;border-radius:3px;background:linear-gradient(180deg,#5da4ff,#1056d1);color:#fff;font:700 12px/1 Tahoma,Verdana,sans-serif}
+.flow2 li b{color:#0b2f73}
+.flow2 a{color:#0046d5}
 
-/* every numbered thing is a seat chip, in player order: P1 blue, P2 coral, P3 green, P4 amber */
-.seq>:nth-child(4n+1){--k:var(--p1)}.seq>:nth-child(4n+2){--k:var(--p2)}.seq>:nth-child(4n+3){--k:var(--p3)}.seq>:nth-child(4n+4){--k:var(--p4)}
-.url{font:500 11px/1 var(--mono);color:var(--mut);background:#0b0f17;border:1px solid var(--line);padding:5px 8px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-ligatures:none}
-.url::before{content:"\1F512\FE0E";margin-right:6px;font-size:9px;opacity:.7}
-.final{padding-top:104px}
-.fin{border-top:1px solid var(--line2);padding:56px 0 0}
-.final h2{max-width:24em}
-.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 56px;margin-top:44px;position:relative}
-.flow::before{content:"";position:absolute;left:0;right:0;top:6px;height:2px;background:var(--line2)}
-.flow li{position:relative;padding-top:36px}
-.flow li::before{content:"";position:absolute;left:0;top:0;width:14px;height:14px;background:var(--c)}
-.flow b{display:block;font-size:23px;font-weight:650;font-stretch:108%;line-height:1.2;letter-spacing:-.015em}
-.flow p{margin-top:9px;font-size:16.5px;color:var(--mut);max-width:23em}
-.fin .cta-row{margin-top:44px}
-.fin .note{margin-top:16px}
+/* account panel */
+.notice{border:1px solid #c9c389;background:#ffffe1;padding:8px 10px;font-size:12px;line-height:1.45;color:#363315}
+.notice strong{display:block;color:#111;margin-bottom:2px}
+.notice p{margin:0 0 6px}
+.notice a{font-weight:700}
+#access{margin:0 0 10px}
+.win{background:#ece9d8;border:2px solid #2b6be0;border-top:0;border-radius:6px 6px 3px 3px;max-width:600px;min-width:0;overflow:hidden;box-shadow:0 2px 6px rgba(10,32,82,.2)}
+.win::before{content:"Account";display:block;padding:3px 8px;background:linear-gradient(180deg,#4b94f6 0%,#1864e2 50%,#0d4bc7 100%);color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 1px rgba(0,22,70,.75)}
+.abody{padding:12px 14px 14px}
+.abody h2{font-size:15px;color:#0b2f73;margin:0}
+.abody .lead{margin-top:4px;color:#2f2f2f;font-size:12px}
+.abody form label{display:grid;gap:3px;margin-top:10px;font-size:12px;font-weight:700}
+.abody .opt{font-weight:400;color:#5b594f}
+.abody .req{color:#b92812;font-weight:700}
+.abody input,.abody textarea{width:100%;background:#fff;color:#111;border:1px solid #7f9db9;border-radius:0;padding:4px 6px;font:12px/1.4 Tahoma,Verdana,sans-serif;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
+.abody textarea{min-height:80px;resize:vertical}
+.abody input:focus,.abody textarea:focus{outline:none;border-color:#316ac5;box-shadow:0 0 0 1px #7bb3ff}
+.count{justify-self:end;font:400 11px Tahoma,Verdana,sans-serif;color:#5b594f}
+.status{margin-top:8px;font-size:12px;line-height:1.45}
+.status.bad{color:#b92812;font-weight:700}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.row .xp-btn{flex:0 1 auto}
+.done{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid #96cb92;background:#e6f6e4;font-size:12px;line-height:1.45;color:#165522}
+.done strong{display:block;margin-bottom:2px}
+.done i{flex:none;width:8px;height:8px;margin-top:4px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#b4ff9f,#27c830 58%,#0e7a16)}
+.abody .acts{margin-top:10px;display:flex;gap:8px}
+.abody .notice{margin-top:10px}
+
+/* about */
+.foot{font-size:11.5px;line-height:1.7;color:#2f2f2f}
+.foot p{margin:0}
+.handle{border:0;padding:0;background:none;color:#0046d5;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
+.foot .kofi{font-weight:700}
 
 @media (max-width:1100px){
-  :root{--g:32px}
-  .stage{gap:0 40px}.devs{gap:28px}
-  .fr{gap:36px 44px}
+  .stage{gap:0 10px}
+  .devs{gap:16px}
+  .wall-g{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .wt.big{grid-column:2/4}
 }
 @media (max-width:900px){
-  .sec{padding-top:80px}.final{padding-top:80px}
-  .stage{grid-template-columns:1fr}
-  .pcwrap{margin-top:48px;max-width:560px}
-  .devs{margin-top:96px;gap:18px;grid-template-columns:.95fr 1.05fr 1.15fr}
-  .band{margin-top:80px;padding:60px 0 64px}
-  .fr{grid-template-columns:1fr;gap:30px 0}
-  .fr-head,.fr-m,.f-pho{grid-column:1;grid-row:auto}
+  .stage{grid-template-columns:1fr;gap:10px 0}
+  .pcwrap{max-width:560px;width:100%;justify-self:center}
+  .devs{margin-top:60px}
+  .fr,.pf2,.fin-m{grid-template-columns:1fr}
+  .f-pho{max-width:420px}
   .wall-g{grid-template-columns:repeat(3,minmax(0,1fr))}
   .wt.big{grid-column:1/3;grid-row:auto/span 2}
-  .wall,.proof2{padding-top:80px}
-  .pf{grid-template-columns:1fr;gap:22px 0}
 }
 @media (max-width:760px){
-  .devs{grid-template-columns:1fr;margin-top:84px}
+  .devs{grid-template-columns:1fr}
   #dLap,#dTv{display:none}
   .f-pho .phone{max-width:420px}
-  .flow{grid-template-columns:1fr;gap:30px 0}.flow::before{display:none}.flow li{padding-top:28px}
 }
-@media (max-width:700px){
-  :root{--g:20px}
-  .nav-in{flex-wrap:wrap;gap:4px 12px;padding-top:10px;padding-bottom:6px;min-height:0}
-  .nav-in::before{content:"";order:3;flex-basis:100%;height:0}
-  .brand{order:1;margin-right:auto}.nav .btn{order:2;height:34px;padding:0 12px;font-size:14px;margin-bottom:4px}.links{order:4;flex:1 1 auto;margin:0 0 0 -12px}.links a{padding:13px 12px;font-size:15px;line-height:18px}.signin{order:5;font-size:14px;padding:13px 0;line-height:18px}
+@media (max-width:620px){
   .xs{display:inline}.lg-only{display:none}
-  .hero{padding-top:30px}
-  .hl h1{font-size:clamp(30px,8.6vw,40px)}
-  .lede{font-size:16.5px;margin-top:16px}
-  .cta-row{margin-top:22px}
-  .cta-row .btn.lg{flex:1 1 100%;justify-content:flex-start}
-  .btn.dl.lg::before{margin-right:18px}
-  .friend{font-size:16px;margin-top:18px}
-  .proof{font-size:14px;margin-top:14px}
-  .pillcap{top:40px;font-size:11px;padding:4px 7px}
-  .wall-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+  .xp-group{padding:8px 8px 9px}
+  .hl{padding:10px}
+  .cta-row .xp-btn-lg{flex:1 1 100%}
+  .pillcap{top:32px;font-size:10px;padding:3px 6px}
+  .wall-g{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wt.big{grid-column:1/-1;grid-row:auto;aspect-ratio:10/7}
   .wt:last-child{display:none}
-  .wt figcaption{font-size:12px;padding:22px 8px 7px}
-  .pcwrap{margin-top:34px}
-  .pcwrap .scr{--ar:16/10}
-  .phone{padding:9px 14px;border-radius:24px}
-  .abody{padding:18px 16px 22px}
-  .sec{padding-top:72px}.final{padding-top:72px}
-  .fin{padding:40px 0 0}
-  .tw{display:none}.cards{display:grid;gap:12px;margin-top:28px}
+  .tw{display:none}.cards{display:block;margin-top:8px}
+  .devs{padding:8px}
+  .phone{padding:8px 12px;border-radius:22px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
-/* ---------- account panel (opened from the footer) ---------- */
-.notice{border:1px solid var(--line2);padding:14px 16px;font-size:15px;line-height:1.5;color:var(--mut)}
-.notice strong{display:block;color:var(--txt);font-weight:600;margin-bottom:3px}
-.notice p{margin:0 0 8px}
-.notice a{color:var(--bl);font-weight:600}
-#access .win{max-width:640px}
-.abody{padding:24px 24px 26px}
-.abody h2{font-size:clamp(24px,2.4vw,32px);line-height:1.1;letter-spacing:-.03em}
-.abody .lead{margin-top:10px;color:var(--mut);font-size:16px}
-.abody form label{display:grid;gap:6px;margin-top:16px;font-size:14.5px;font-weight:600}
-.abody .opt{font-weight:400;color:var(--dim)}
-.abody .req{color:#ff7b7b;font-weight:600}
-.abody input,.abody textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line2);border-radius:0;padding:11px 12px;font:400 16px/1.4 var(--sans)}
-.abody textarea{min-height:96px;resize:vertical}
-.abody input::placeholder,.abody textarea::placeholder{color:var(--dim)}
-.abody input:focus,.abody textarea:focus{outline:none;border-color:var(--bl);box-shadow:0 0 0 1px var(--bl)}
-.count{justify-self:end;font:400 12px var(--sans);color:var(--dim)}
-.status{margin-top:14px;font-size:14.5px;line-height:1.45}
-.status.bad{color:#ff8f86}
-.row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.row .btn{flex:1 1 140px}
-.done{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid rgba(61,220,132,.35);background:rgba(61,220,132,.07);font-size:15px;line-height:1.45}
-.done strong{display:block;margin-bottom:2px}
-.done i{flex:none;width:8px;height:8px;margin-top:7px;background:var(--live)}
-.abody .acts{margin-top:16px;display:flex;gap:10px}
-.abody .notice{margin-top:16px}
+
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="/"><img src="/stream/resources/luma-star-64.png" alt=""width="26" height="26">Luma Arcade</a>
-    <nav class="links" aria-label="Pages">
-      <a aria-current="page" href="/">Home</a>
-      <a href="/howitworks/">How it works</a>
-      <a href="/docs/">Setup guide</a>
-    </nav>
-    <a class="signin" href="/stream/">Have an account? <u>Sign in</u></a>
-    <a class="btn p" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
+<div class="xp-desktop">
+<div class="xp-stage">
+  <div class="xp-desktop-icons">
+    <div class="xp-desktop-crumbs">
+      <span class="xp-desk-chip"><img src="/stream/resources/luma-star-64.png" alt="">Luma Arcade {{VERSION}}</span>
+      <span class="xp-desk-chip">Free and open source</span>
+    </div>
+    <span class="xp-desk-chip">Windows 10 and 11 host</span>
   </div>
-</header>
-
+  <div class="xp-window">
+    <div class="xp-titlebar">
+      <div class="xp-title-left"><img class="xp-title-icon" src="/stream/resources/luma-star-64.png" alt=""><span class="xp-title-text">Luma Arcade - Welcome</span></div>
+      <div class="xp-title-controls" aria-hidden="true"><span class="xp-win-btn">_</span><span class="xp-win-btn">&#9633;</span><span class="xp-win-btn close">&times;</span></div>
+    </div>
+    <div class="xp-toolbar-row">
+      <nav class="xp-menubar" aria-label="Links">
+        <a class="xp-menu-item" href="https://github.com/Luma-exe/luma-arcade" target="_blank" rel="noopener">GitHub</a>
+        <a class="xp-menu-item" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener">Support</a>
+      </nav>
+      <div class="xp-toolbar-actions">
+        <a class="xp-btn xp-btn-sm" href="/stream/"><span class="lg-only">Have an account? </span>Sign in</a>
+        <a class="xp-btn xp-btn-sm xp-btn-blue" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
+      </div>
+    </div>
+    <div class="xp-tabs-wrap">
+      <nav class="xp-tab-strip" aria-label="Pages">
+        <a class="xp-tab active" aria-current="page" href="/">Home</a>
+        <a class="xp-tab" href="/docs/">Setup guide</a>
+        <a class="xp-tab" href="/howitworks/">How it works</a>
+      </nav>
+      <div class="xp-sheet">
 <main id="main">
-
-<!-- ================================ HOME ================================ -->
-  <div class="wrap hero">
-    <div class="stage" id="stage" role="group" aria-label="Diagram: a Rocket League match from Steam runs on your PC. When player 1 presses A on the phone, the press travels up the wire to the PC, and the frame travels back down to the phone, a laptop (player 2) and a TV that is only watching.">
+<div class="stage" id="stage" role="group" aria-label="Diagram: a Rocket League match from Steam runs on your PC. When player 1 presses A on the phone, the press travels up the wire to the PC, and the frame travels back down to the phone, a laptop (player 2) and a TV that is only watching.">
 
       <div class="hl">
-        <h1 class="disp">Your PC runs the game. Your friends open a link.</h1>
+        <h1>Your PC runs the game. Your friends open a link.</h1>
         <p class="lede">Luma Arcade turns a <b>gaming PC you already own</b> into an arcade for up to four players at once. They play from a phone, laptop or TV with nothing to install, and it <b>works over the internet too, no port forwarding</b>.</p>
         <div class="cta-row">
-          <a class="btn p lg dl" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
+          <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">&#11015; Download for Windows</a>
           <a class="tl" href="/howitworks/">See how it works</a>
         </div>
         <p class="friend"><b>Got a link from a friend?</b> Just open it. Nothing to download.</p>
@@ -462,14 +962,12 @@ figcaption b{color:var(--txt);font-weight:600}
       <p class="legend"><b>Rocket League, from Steam, running on the PC.</b> The pill is Luma's own stats overlay. The same picture goes out to every screen, at the arcade's address.</p>
       <svg class="cn" id="cn" aria-hidden="true"></svg>
     </div>
-  </div>
-
-  <section class="wall" aria-labelledby="h-wall">
-    <div class="wrap wall-h">
+<fieldset class="xp-group wall" aria-labelledby="h-wall"><legend>Games on this PC</legend>
+<div class="wall-h">
       <h2 id="h-wall">Whatever is installed on your PC shows up in the lobby</h2>
       <p class="big">Luma ships no games. Friends pick from what your PC already has: Steam and the other launchers, plus retro through ES-DE and emulators. Every frame below is real gameplay.</p>
-    </div>
-    <div class="wall-g">
+</div>
+<div class="wall-g">
       <figure class="wt big"><video class="v" id="sonicClip" data-src="/landing-media/clips/sonic.mp4" poster="/landing-media/shots/g-sonic.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Sonic the Hedgehog</b> <span>Mega Drive, moving</span></figcaption></figure>
       <figure class="wt"><img decoding="async" src="/landing-media/shots/g-rocket.jpg" alt="Rocket League gameplay" width="640" height="480" loading="lazy"><figcaption><b>Rocket League</b> <span>Steam</span></figcaption></figure>
       <figure class="wt"><img decoding="async" src="/landing-media/shots/g-halo3.jpg" alt="Halo 3 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Halo 3</b> <span>Xbox 360</span></figcaption></figure>
@@ -482,12 +980,11 @@ figcaption b{color:var(--txt);font-weight:600}
       <figure class="wt"><img decoding="async" src="/landing-media/shots/g-bloons.jpg" alt="Bloons TD 6 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Bloons TD 6</b> <span>Steam</span></figcaption></figure>
       <figure class="wt"><img decoding="async" src="/landing-media/shots/g-ctr.jpg" alt="Crash Team Racing gameplay" width="640" height="480" loading="lazy"><figcaption><b>Crash Team Racing</b> <span>PS1</span></figcaption></figure>
       <figure class="wt"><img decoding="async" src="/landing-media/shots/g-crash.jpg" alt="Crash Bandicoot gameplay" width="640" height="480" loading="lazy"><figcaption><b>Crash Bandicoot</b> <span>PS1</span></figcaption></figure>
-    </div>
-    <div class="wrap"><p class="wall-n">Steam, Epic, the Xbox app, EA, GOG and Ubisoft games show up as apps. Classic consoles run through emulators, for games you own.</p></div>
-  </section>
-
-  <section class="wrap proof2" aria-label="Usage from our own play log">
-    <div class="pf2">
+</div>
+<p class="wall-n">Steam, Epic, the Xbox app, EA, GOG and Ubisoft games show up as apps. Classic consoles run through emulators, for games you own.</p>
+</fieldset>
+<fieldset class="xp-group proof2" aria-label="Usage from our own play log"><legend>From our play log</legend>
+<div class="pf2">
       <div class="pf-big">
         <p class="pf-say">Friends playing on our arcade from <b>other houses</b> had a typical round trip of <span class="pf-k">22<small>ms</small></span> to the PC and back.</p>
         <p class="pf-l">From our own arcade's play log. At home it was under 1 ms.</p>
@@ -505,11 +1002,10 @@ figcaption b{color:var(--txt);font-weight:600}
       </table>
       <p class="pf-safe"><b>And it stays your PC.</b> Friends reach the games and nothing else: not your files, your desktop or your saved passwords. <a href="/howitworks/">How that works</a></p>
       <p class="pf-n">One gaming PC, aggregate numbers only. Round trip is the time for a packet to reach the browser and come back. It isn't input lag, which also includes the game and the screen.</p>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="h-see">
-    <div class="wrap fr">
+</div>
+</fieldset>
+<fieldset class="xp-group band" aria-labelledby="h-see"><legend>What friends see</legend>
+<div class="fr">
       <div class="fr-head">
         <h2 id="h-see">What a friend sees when they open your link</h2>
         <p class="big">The arcade opens in their browser. They pick a game, the picture from your PC arrives, and their phone becomes the controller. These are Luma's own screens, recorded from the real app.</p>
@@ -522,10 +1018,9 @@ figcaption b{color:var(--txt);font-weight:600}
         <div class="phone"><div class="scr swap"><img decoding="async" src="/landing-media/ui/touch-pad.png" alt="Luma's gamepad touch layout on a phone: sticks, D-pad, A B X Y and bumpers." width="722" height="334" loading="lazy"><img decoding="async" src="/landing-media/ui/touch-racing.png" alt="Luma's racing touch layout on a phone, with analog Gas and Brake pedals and tilt to steer." width="722" height="334" loading="lazy"></div></div>
         <figcaption><b>The phone is the controller.</b> The layout changes with the game: a gamepad, or analog Gas and Brake pedals with tilt to steer.</figcaption>
       </figure>
-    </div>
-  </section>
-
-  <section class="wrap sec cmp" aria-labelledby="h-why">
+</div>
+</fieldset>
+<fieldset class="xp-group cmp" aria-labelledby="h-why"><legend>Comparison - details view</legend>
     <h2 id="h-why">Moonlight, Steam Link and Remote Play need an app on each screen. Luma needs a browser.</h2>
     <div class="tw" tabindex="0" role="region" aria-label="Comparison table. Scrolls sideways on small screens.">
       <table class="vs">
@@ -563,10 +1058,8 @@ figcaption b{color:var(--txt);font-weight:600}
       </details>
     </div>
     <p class="cmp-n"><b>Native apps win on latency.</b> They are good tools, and if you are the only player, use one. Luma is for the group on your couch with a phone, a work laptop or a TV.</p>
-  </section>
-
-  <section class="wrap final" aria-labelledby="h-cta">
-    <div class="fin">
+</fieldset>
+<fieldset class="xp-group final" aria-labelledby="h-cta"><legend>Get started</legend>
       <h2 id="h-cta">Install it on your PC, then send your friends the address</h2>
       <div class="fin-m">
         <figure class="fin-v"><div class="pv" style="--ar:720/390"><img decoding="async" class="v" src="/landing-media/ui/friend-arrives.png" alt="ES-DE's game menu, streamed from the PC into a friend's browser" width="720" height="390" loading="lazy"></div><figcaption><b>What a friend gets:</b> the PC's game menu, in their browser. A frame from the real app.</figcaption></figure>
@@ -577,13 +1070,12 @@ figcaption b{color:var(--txt);font-weight:600}
         </ol>
       </div>
       <div class="cta-row">
-        <a class="btn p lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
+        <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
         <a class="tl" href="https://github.com/Luma-exe/luma-arcade">View on GitHub</a>
       </div>
       <p class="note">{{VERSION}} &middot; free and open source (GPL-3.0) &middot; Windows 10 and 11</p>
-    </div>
-  </section>
-<section class="wrap sec" id="access" aria-label="Account requests" hidden>
+</fieldset>
+<section id="access" aria-label="Account requests" hidden>
   <article class="win" id="request" aria-labelledby="request-title" hidden>
     <div class="abody">
       <h2 id="request-title">Request an account</h2>
@@ -593,7 +1085,7 @@ figcaption b{color:var(--txt);font-weight:600}
         <label><span>How can an admin reach you? <span class="opt">(Discord username, or any contact)</span></span><input id="contact" name="contact" maxlength="40" autocomplete="off" placeholder="Discord username or other contact"></label>
         <label><span>Message <span class="opt">(optional)</span></span><textarea id="message" name="message" maxlength="500" placeholder="Who you are, what you'd like to play..."></textarea><span class="count" id="count" aria-live="polite">0 / 500</span></label>
         <p class="status bad" id="form-error" role="alert" hidden></p>
-        <div class="row"><button class="btn" type="button" id="cancel-request">Back</button><button class="btn p" type="submit" id="send-request">Send request</button></div>
+        <div class="row"><button class="xp-btn" type="button" id="cancel-request">Back</button><button class="xp-btn xp-btn-primary" type="submit" id="send-request">Send request</button></div>
       </form>
     </div>
   </article>
@@ -601,7 +1093,7 @@ figcaption b{color:var(--txt);font-weight:600}
   <article class="win" id="requested" aria-live="polite" hidden>
     <div class="abody">
       <div class="done"><i aria-hidden="true"></i><div><strong id="requested-title">Request sent</strong><span id="requested-text">An admin will get back to you. Once you have an account, come back here and sign in.</span></div></div>
-      <div class="acts"><a class="btn" href="/stream/">Sign in</a></div>
+      <div class="acts"><a class="xp-btn" href="/stream/">Sign in</a></div>
     </div>
   </article>
 
@@ -614,7 +1106,7 @@ figcaption b{color:var(--txt);font-weight:600}
         <label><span>Your Discord <span class="opt">(so an admin can send you the new one)</span></span><input id="reset-contact" name="contact" maxlength="40" autocomplete="off" placeholder="Your Discord username"></label>
         <label><span>Message <span class="opt">(optional)</span></span><textarea id="reset-message" name="message" maxlength="500" placeholder="Anything an admin should know..."></textarea><span class="count" id="reset-count" aria-live="polite">0 / 500</span></label>
         <p class="status bad" id="reset-error" role="alert" hidden></p>
-        <div class="row"><button class="btn" type="button" id="cancel-reset">Back</button><button class="btn p" type="submit" id="send-reset">Send request</button></div>
+        <div class="row"><button class="xp-btn" type="button" id="cancel-reset">Back</button><button class="xp-btn xp-btn-primary" type="submit" id="send-reset">Send request</button></div>
       </form>
     </div>
   </article>
@@ -626,27 +1118,41 @@ figcaption b{color:var(--txt);font-weight:600}
       <div class="notice"><strong>Want an arcade of your own?</strong>
         <p>Luma Arcade is free and open source. Set it up on your own gaming PC and you decide who plays.</p>
         <a href="https://github.com/Luma-exe/luma-arcade" target="_blank" rel="noopener">Set up your own Luma Arcade <span aria-hidden="true">&rarr;</span></a></div>
-      <div class="row"><button class="btn" type="button" id="cancel-reset-private">Back</button></div>
+      <div class="row"><button class="xp-btn" type="button" id="cancel-reset-private">Back</button></div>
     </div>
   </article>
 
   <article class="win" id="reset-sent" aria-live="polite" hidden>
     <div class="abody">
       <div class="done"><i aria-hidden="true"></i><div><strong id="reset-sent-title">Request sent</strong><span id="reset-sent-text">An admin will send you a new password. Then sign in with it here.</span></div></div>
-      <div class="acts"><a class="btn" href="/stream/">Sign in</a></div>
+      <div class="acts"><a class="xp-btn" href="/stream/">Sign in</a></div>
     </div>
   </article>
 </section>
 </main>
-
-<footer class="wrap foot">
+<fieldset class="xp-group foot"><legend>About</legend>
   <p>Luma Arcade is made by luma_exe. Free and open source: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
   <p id="foot-access">Invited to a friend's arcade? <button class="handle req-open" type="button" aria-controls="access">Request an account</button></p>
   <p id="private-note" hidden>arcade.lumaplayground.com is our own private arcade. Want one? <a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download Luma Arcade</a>.</p>
   <p>Questions? Message <button class="handle" type="button" id="copy-handle" title="Copy" aria-label="Copy luma_exe to clipboard">luma_exe</button> on Discord. <span id="copied" aria-live="polite"></span></p>
   <p>Enjoying Luma Arcade? <a class="kofi" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener">Support it on Ko-fi</a></p>
-</footer>
-
+</fieldset>
+      </div>
+    </div>
+    <div class="xp-statusbar">
+      <span class="xp-status-cell"><span class="led green"></span>Ready. For Windows 10 and 11. Friends need only a browser.</span>
+      <span class="xp-status-cell xp-mono">{{VERSION}}</span>
+    </div>
+  </div>
+</div>
+<div class="xp-taskbar" role="contentinfo">
+  <div class="xp-taskbar-left">
+    <a class="xp-start-btn" href="/" title="Luma Arcade home"><img src="/stream/resources/luma-star-64.png" alt=""><span>start</span></a>
+    <div class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt=""><span>Luma Arcade - Welcome</span></div>
+  </div>
+  <div class="xp-systray"><span class="tray-hide-sm">Free and open source</span><span class="tray-sep tray-hide-sm"></span><span id="xpClock" aria-label="Your local time"></span></div>
+</div>
+</div>
 <script>
 (function(){
 'use strict';
@@ -723,7 +1229,7 @@ solo($('#sonicClip'));
   function jump(){try{v.currentTime=2.6}catch(e){}}
   if(v.readyState>=1)jump();else v.addEventListener('loadedmetadata',jump,{once:true});
   v.addEventListener('ended',function(){jump();v.play().catch(function(){})})})();
-var CSS=getComputedStyle(D.documentElement),SEAT=[CSS.getPropertyValue('--p1').trim()||'#2f8cff',CSS.getPropertyValue('--p2').trim()||'#e8765c','#a9b4c8'];
+var CSS=getComputedStyle(D.documentElement),SEAT=[CSS.getPropertyValue('--p1').trim()||'#2f8cff',CSS.getPropertyValue('--p2').trim()||'#e8765c','#6b7690'];
 var cn=$('#cn'),paths=[],aBtn=$('#aBtn');
 var devScr=[$('#dPhone .scr'),$('#dLap .scr')],devTag=[$('#dPhone .chip')],pcChips=$$('#pcTags b');
 function rounded(p,r){var d='M'+p[0][0]+' '+p[0][1],i;
@@ -970,6 +1476,13 @@ still();
   });
 })();
 
+</script>
+
+
+<script>
+(function(){var c=document.getElementById('xpClock');if(!c)return;
+function t(){try{c.textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}catch(e){}}
+t();setInterval(t,15000)})();
 </script>
 </body>
 </html>
