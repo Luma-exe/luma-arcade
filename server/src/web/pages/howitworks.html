@@ -345,7 +345,7 @@ figcaption b{color:var(--txt);font-weight:600}
   :root{--g:20px}
   .nav-in{flex-wrap:wrap;gap:4px 12px;padding-top:10px;padding-bottom:6px;min-height:0}
   .nav-in::before{content:"";order:3;flex-basis:100%;height:0}
-  .brand{order:1;margin-right:auto}.nav .btn{order:2;height:34px;padding:0 12px;font-size:14px;margin-bottom:4px}.links{order:4;flex:1 1 auto;margin:0 0 0 -12px}.signin{order:5;font-size:12.5px;padding:6px 0}
+  .brand{order:1;margin-right:auto}.nav .btn{order:2;height:34px;padding:0 12px;font-size:14px;margin-bottom:4px}.links{order:4;flex:1 1 auto;margin:0 0 0 -12px}.links a{padding:13px 12px;font-size:15px;line-height:18px}.signin{order:5;font-size:14px;padding:13px 0;line-height:18px}
   .lg-only{display:none}.xs{display:inline}
   .how-h{padding-top:36px}
   .how-h p{font-size:17px}
@@ -399,11 +399,11 @@ figcaption b{color:var(--txt);font-weight:600}
     <div role="img" aria-label="Animation: a frame leaves your PC through the GPU encoder, the front door and the network to a phone, adding up to about 5 milliseconds of stream delay on a home network: host encode 3.1, server 0.7, network 0.5, decode 0.4. The player on the phone presses A, the press travels back to the PC, and a new frame travels out to the phone.">
       <div class="rt" id="rt">
         <svg id="rtSvg" aria-hidden="true"><path class="ln0" id="rtLn"/><path class="lit" id="rtLit"/></svg>
-        <div class="nd big" data-i="0"><div class="mon"><div class="bez"><div class="scr" id="rtPcScr"><video class="v rv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="auto"></video></div></div><div class="neck"></div><div class="foot2"></div></div><div class="nl">your PC</div></div>
+        <div class="nd big" data-i="0"><div class="mon"><div class="bez"><div class="scr" id="rtPcScr"><video class="v rv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="metadata"></video></div></div><div class="neck"></div><div class="foot2"></div></div><div class="nl">your PC</div></div>
         <div class="nd sm" data-i="1" data-v="3.1"><b>Encode</b><small>H.265 on the GPU</small><em class="ms">3.1 ms</em></div>
         <div class="nd sm" data-i="2" data-v="0.7"><b>Front door</b><small>sign-in, turns</small><em class="ms">0.7 ms</em></div>
         <div class="nd sm" data-i="3" data-v="0.5"><b>Network</b><small>direct UDP, WebRTC</small><em class="ms">0.5 ms</em></div>
-        <div class="nd ph" data-i="4" data-v="0.4"><div class="phone"><div class="scr" id="rtPhScr"><video class="v rv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="auto"></video><div class="tc"><i class="dpd"></i><i class="fb a" id="rtA">A</i></div></div></div><div class="nl">phone<em>decode 0.4 ms</em><span class="st" id="rtSt">frame out</span></div></div>
+        <div class="nd ph" data-i="4" data-v="0.4"><div class="phone"><div class="scr" id="rtPhScr"><video class="v rv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="metadata"></video><div class="tc"><i class="dpd"></i><i class="fb a" id="rtA">A</i></div></div></div><div class="nl">phone<em>decode 0.4 ms</em><span class="st" id="rtSt">frame out</span></div></div>
         <i class="pdot" id="rtP"></i>
       </div>
       <div class="read"><span class="tot"><b id="rtMs">&asymp;5 ms</b>stream delay, home network<small>One real session, read from Luma's stats panel: the frame's trip from the encoder to the browser's screen buffer (3.1 + 0.7 + 0.5 + 0.4 ms). It is not total input lag. A friend in another house adds their own trip across the internet: 22 ms there and back, typically, in our play log.</small></span></div>
@@ -418,7 +418,7 @@ figcaption b{color:var(--txt);font-weight:600}
         <p class="dlg-h">The dialog a friend sees while the PC gets ready</p>
         <ol class="dlg"><li>Reaching your PC</li><li>Setting up the connection</li><li>Starting ES-DE</li><li>Getting the picture ready</li></ol>
       </div>
-      <figure class="pp-v"><div class="pv" style="--ar:720/390"><video class="v" id="joinClip" src="/landing-media/ui/friend-arrives.mp4" poster="/landing-media/ui/friend-arrives.png" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>ES-DE arriving.</b> A friend picks ES-DE in the lobby; a few seconds later its menu is on their screen. Recorded from the real app.</figcaption></figure>
+      <figure class="pp-v"><div class="pv" style="--ar:720/390"><video class="v" id="joinClip" data-src="/landing-media/ui/friend-arrives.mp4" poster="/landing-media/ui/friend-arrives.png" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>ES-DE arriving.</b> A friend picks ES-DE in the lobby; a few seconds later its menu is on their screen. Recorded from the real app.</figcaption></figure>
     </div>
     <div class="play2 wait" id="play2" role="img" aria-label="Animation: six steps tick off in order, from sign-in to the game coming up, then leaving.">
       <ol class="steps" id="d2">
@@ -450,7 +450,7 @@ figcaption b{color:var(--txt);font-weight:600}
 
   <section class="wrap sec" aria-labelledby="t3">
     <div class="q3">
-      <div class="d3-pic" id="d3"><video class="solo" id="v3" src="/landing-media/clips/forza.mp4" poster="/landing-media/shots/forza.jpg" autoplay muted loop playsinline preload="metadata"></video><canvas id="gQ" aria-label="The same clip at the current quality level"></canvas><span class="lv" id="d3lv">HIGH</span></div>
+      <div class="d3-pic" id="d3"><video class="solo" id="v3" data-src="/landing-media/clips/forza.mp4" poster="/landing-media/shots/forza.jpg" autoplay muted loop playsinline preload="metadata"></video><canvas id="gQ" aria-label="The same clip at the current quality level"></canvas><span class="lv" id="d3lv">HIGH</span></div>
       <div class="q3-t">
         <h2 id="t3">The picture steps up and down</h2>
         <p class="big">Every 2 seconds Luma checks the connection and steps the picture up or down. A blocky moment beats a frozen one, and the game keeps running.</p>
@@ -522,7 +522,7 @@ figcaption b{color:var(--txt);font-weight:600}
           <a class="btn p lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
           <a class="tl" href="/docs/">Read the setup guide</a>
         </div>
-        <p class="note">v1.4.0 &middot; Windows 10/11 or Windows Server &middot; GPL-3.0 &middot; free and open source</p>
+        <p class="note">{{VERSION}} &middot; Windows 10/11 or Windows Server &middot; GPL-3.0 &middot; free and open source</p>
       </div>
     </div>
   </section>
@@ -597,6 +597,12 @@ if(RM){
 var rt=$('#rt'),rtSvg=$('#rtSvg'),rtLn=$('#rtLn'),rtLit=$('#rtLit'),rtP=$('#rtP'),rtA=$('#rtA'),rtMs=$('#rtMs'),rtTotEl=$('.read .tot'),rtSt=$('#rtSt');
 var rtNodes=$$('.nd',rt),rtPts=[],rtCum=[],rtTot=1,rtPc=$('#rtPcScr'),rtPh=$('#rtPhScr');
 var rtV=rtNodes.map(function(n){return parseFloat(n.getAttribute('data-v'))||0});
+/* below-the-fold clips only fetch once they get near the screen */
+(function(){var lz=$$('video[data-src]');
+  function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');v.src=u;v.load();if(!RM)v.play().catch(function(){})}
+  if(!('IntersectionObserver' in window)){lz.forEach(load);return}
+  var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);load(e.target)}})},{rootMargin:'200px 0px'});
+  lz.forEach(function(v){o.observe(v)})})();
 group($$('.rv'),rt);
 solo($('#joinClip'));
 function rtBuild(){

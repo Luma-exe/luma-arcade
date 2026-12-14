@@ -4,12 +4,13 @@ import { fileURLToPath } from "node:url";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { timingSafeEqual } from "node:crypto";
 import { checkUpdates, jobStatus, listInstalled, startUpdate, updatesKey, type Mode } from "../../updates/index.js";
+import { pageOf, sendPage, type Page } from "../htmlEtag.js";
 import { isLocalRequest } from "../requestOrigin.js";
 import { requireAdmin } from "../streamUser.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PAGE = path.join(__dirname, "..", "pages", "updates.html");
-let page: string | null = null;
+let page: Page | null = null;
 
 const ID = /^[a-z0-9-]{1,32}$/;
 const CHECK_WAIT_MS = 20_000;
@@ -40,9 +41,9 @@ function modeOf(v: unknown): Mode {
 
 export async function registerUpdatesRoutes(app: FastifyInstance) {
   app.get("/updates", async (_request, reply) => reply.redirect("/updates/"));
-  app.get("/updates/", async (_request, reply) => {
-    page ??= readFileSync(PAGE, "utf-8");
-    reply.header("Cache-Control", "no-store").type("text/html; charset=utf-8").send(page);
+  app.get("/updates/", async (request, reply) => {
+    page ??= pageOf(readFileSync(PAGE, "utf-8"));
+    return sendPage(request, reply, page, "no-store");
   });
 
   app.get("/api/updates", { preHandler: guard }, async (request) => {

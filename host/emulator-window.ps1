@@ -140,6 +140,11 @@ public static class LumaEmuWindow {
 }
 "@
 
+# One watcher per emulator process: a second one for the same process exits.
+$createdNew = $false
+$script:WatchMutex = New-Object System.Threading.Mutex($true, "Global\LumaEmuWindow-$Process", [ref]$createdNew)
+if (-not $createdNew) { exit 0 }
+
 # The emulator may take a few seconds to start after ES-DE's event scripts.
 $emu = $null
 for ($i = 0; $i -lt 60 -and -not $emu; $i++) {

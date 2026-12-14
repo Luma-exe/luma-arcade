@@ -103,3 +103,17 @@ describe("update rows", () => {
     assert.equal(countUpdates(null), 0);
   });
 });
+
+describe("updates window page caching", () => {
+  it("answers 304 when the browser already has this version", async () => {
+    const first = await app.inject({ method: "GET", url: "/updates/" });
+    const etag = String(first.headers.etag);
+    assert.match(etag, /^"[0-9a-f]{40}"$/);
+    const again = await app.inject({ method: "GET", url: "/updates/", headers: { "if-none-match": etag } });
+    assert.equal(again.statusCode, 304);
+    assert.equal(again.body, "");
+    assert.equal(again.headers["cache-control"], "no-store");
+    const other = await app.inject({ method: "GET", url: "/updates/", headers: { "if-none-match": '"nope"' } });
+    assert.equal(other.statusCode, 200);
+  });
+});

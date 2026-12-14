@@ -17,6 +17,10 @@ function pairedClient(): { key: string; cert: string } | null {
   return null;
 }
 
+/** However slowly it comes, a request is given up after this long. */
+const MAX_REQUEST_MS = 6000;
+const MAX_BODY = 2 * 1024 * 1024;
+
 export type SunshineAnswer = { status: "ok"; code: number; body: string } | { status: "hung" } | { status: "unpaired" };
 
 /** GET a Sunshine HTTPS path. "hung" when the handshake or reply never comes.
@@ -26,6 +30,19 @@ export function sunshineGet(path: string, timeoutMs = 5000, host = "127.0.0.1"):
   const client = pairedClient();
   if (!client) return Promise.resolve({ status: "unpaired" });
   return new Promise((resolve) => {
+    let done = false;
+    const finish = (answer: SunshineAnswer) => {
+      if (done) return;
+      done = true;
+      clearTimeout(deadline);
+      resolve(answer);
+    };
+    // Overall limit: `timeout` below is only for silence, so a trickle could go on forever.
+    const deadline = setTimeout(() => {
+      req.destroy();
+      finish({ status: "hung" });
+    }, MAX_REQUEST_MS);
+    deadline.unref();
     const req = httpsRequest(
       {
         host,
@@ -40,16 +57,23 @@ export function sunshineGet(path: string, timeoutMs = 5000, host = "127.0.0.1"):
       (res) => {
         let body = "";
         res.setEncoding("utf8");
-        res.on("data", (c: string) => (body += c));
-        res.on("end", () => resolve({ status: "ok", code: res.statusCode ?? 0, body }));
-        res.on("error", () => resolve({ status: "hung" }));
+        res.on("data", (c: string) => {
+          body += c;
+          // Sunshine's answers are small; a huge one is something wrong.
+          if (body.length > MAX_BODY) {
+            req.destroy();
+            finish({ status: "hung" });
+          }
+        });
+        res.on("end", () => finish({ status: "ok", code: res.statusCode ?? 0, body }));
+        res.on("error", () => finish({ status: "hung" }));
       }
     );
     req.on("timeout", () => {
       req.destroy();
-      resolve({ status: "hung" });
+      finish({ status: "hung" });
     });
-    req.on("error", () => resolve({ status: "hung" }));
+    req.on("error", () => finish({ status: "hung" }));
     req.end();
   });
 }
@@ -118,6 +142,15 @@ async function refreshAppList(missing: boolean): Promise<void> {
 export async function sunshineAppName(appId: number): Promise<string | null> {
   await refreshAppList(!appNames?.names.has(appId));
   return appNames?.names.get(appId) ?? null;
+}
+
+/** The id from the last app list, without waiting on Sunshine: a list that is
+ * old or missing the app is fetched in the background for next time. */
+export function sunshineAppIdCached(name: string): number | null {
+  let found: number | null = null;
+  for (const [id, n] of appNames?.names ?? []) if (n === name) found = id;
+  refreshAppList(found === null).catch(() => {});
+  return found;
 }
 
 /** The id of the Sunshine app with this name (e.g. "ES-DE"). */

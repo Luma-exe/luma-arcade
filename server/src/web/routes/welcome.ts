@@ -8,7 +8,9 @@ import { dataPath } from "../../platform.js";
 import { MOONLIGHT_PATH_PREFIX } from "../../remote/moonlightWebStream.js";
 import { notify } from "../notify.js";
 import { clientIp } from "../requestOrigin.js";
-import { PITCH, SLOGAN, withPreview } from "../linkPreview.js";
+import { memoPage, sendPage } from "../htmlEtag.js";
+import { PITCH, SLOGAN, siteOrigin, withPreview } from "../linkPreview.js";
+import { appVersion } from "../../remote/updateCheck.js";
 import { requireAdmin, streamUser } from "../streamUser.js";
 
 // arcade.lumaplayground.com's front page: what this is, Sign in, and for
@@ -80,7 +82,12 @@ const PRIVATE_ERROR = "This arcade is private. Luma Arcade is free: set up your 
 
 /** The welcome page, marked private (body class) when the arcade is. */
 export function welcomePage(html: string, isPrivate: boolean): string {
-  return isPrivate ? html.replace('<body class="checking">', '<body class="checking private-server">') : html;
+  return withVersion(isPrivate ? html.replace("<body>", '<body class="private-server">') : html);
+}
+
+/** The footer's "v1.5.0": this build's version, so it never goes stale. */
+export function withVersion(html: string): string {
+  return html.replaceAll("{{VERSION}}", `v${appVersion()}`);
 }
 
 /** One line of text as typed, trimmed to `max`. */
@@ -114,10 +121,11 @@ export async function registerWelcomeRoutes(app: FastifyInstance) {
     } catch {
       return reply.redirect(`${MOONLIGHT_PATH_PREFIX}/`);
     }
-    return reply
-      .header("cache-control", "no-cache")
-      .type("text/html; charset=utf-8")
-      .send(withPreview(welcomePage(page, getSetting("privateServer")), request, `Luma Arcade - ${SLOGAN}`, PITCH));
+    const isPrivate = getSetting("privateServer");
+    const built = memoPage(`welcome|${isPrivate}|${siteOrigin(request)}`, () =>
+      withPreview(welcomePage(page!, isPrivate), request, `Luma Arcade - ${SLOGAN}`, PITCH)
+    );
+    return sendPage(request, reply, built, "no-cache");
   });
 
   // Public, like the welcome page: no sign-in needed to read it.
@@ -128,10 +136,10 @@ export async function registerWelcomeRoutes(app: FastifyInstance) {
     } catch {
       return reply.redirect("/");
     }
-    return reply
-      .header("cache-control", "no-cache")
-      .type("text/html; charset=utf-8")
-      .send(withPreview(howPage, request, "How Luma Arcade works", `${SLOGAN} How it streams a real gaming PC to your browser, and everything it does for the people playing.`));
+    const built = memoPage(`how|${siteOrigin(request)}`, () =>
+      withPreview(withVersion(howPage!), request, "How Luma Arcade works", `${SLOGAN} How it streams a real gaming PC to your browser, and everything it does for the people playing.`)
+    );
+    return sendPage(request, reply, built, "no-cache");
   });
 
   // /docs/: the setup guide. Its pictures (installer pages, sign-in, touch
@@ -143,10 +151,10 @@ export async function registerWelcomeRoutes(app: FastifyInstance) {
     } catch {
       return reply.redirect("/");
     }
-    return reply
-      .header("cache-control", "no-cache")
-      .type("text/html; charset=utf-8")
-      .send(withPreview(docsPage, request, "Set up Luma Arcade", "Step by step: what your PC needs, every Setup page, signing in, adding games and inviting friends."));
+    const built = memoPage(`docs|${siteOrigin(request)}`, () =>
+      withPreview(docsPage!, request, "Set up Luma Arcade", "Step by step: what your PC needs, every Setup page, signing in, adding games and inviting friends.")
+    );
+    return sendPage(request, reply, built, "no-cache");
   });
   app.get<{ Params: { file: string } }>("/docs/img/:file", async (request, reply) => {
     const { file } = request.params;

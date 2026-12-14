@@ -14,6 +14,7 @@ import { getActiveInput } from "./input.js";
 import { diagnosticsReport, redact } from "../diagnostics.js";
 import { IMPORT_PC_GAMES, checkPcGames, importPcGames } from "../pcGames.js";
 import { IS_WINDOWS, dataPath } from "../../platform.js";
+import { clearAllMemos, memoAsync } from "../memoAsync.js";
 import { LINUX_DISKS, LINUX_SUNSHINE_CONFIG_DIR, earlyTestingCheck, encoderCheckLinux, restartSunshineLinux, sunshineRunningLinux, uinputCheck } from "../linuxHost.js";
 
 const run = promisify(execFile);
@@ -269,16 +270,21 @@ function parseClientModes(source: string): string[] {
   return modes;
 }
 
+// Get-PnpDevice is slow, so its answer is kept for a minute.
+const vddStatus = memoAsync(60_000, () =>
+  output("powershell.exe", [
+    "-NoProfile",
+    "-Command",
+    "Get-PnpDevice -FriendlyName '*VDD by MTT*' -ErrorAction SilentlyContinue | ForEach-Object Status",
+  ])
+);
+
 /** The virtual display Sunshine captures: its monitor has to be plugged in
  * (a bad vdd_settings.xml makes the driver drop it, leaving nothing to
  * stream), and it has to offer every size the stream client can ask for. */
 async function checkVirtualDisplay(): Promise<HealthCheck> {
   const label = "Virtual display";
-  const ps = await output("powershell.exe", [
-    "-NoProfile",
-    "-Command",
-    "Get-PnpDevice -FriendlyName '*VDD by MTT*' -ErrorAction SilentlyContinue | ForEach-Object Status",
-  ]);
+  const ps = await vddStatus();
   const statuses = ps.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   if (statuses.length === 0) {
     return { id: "vdd", label, status: "error", detail: "Virtual Display Driver isn't installed" };
@@ -325,7 +331,10 @@ async function checkVirtualDisplay(): Promise<HealthCheck> {
 /** Runs moonlight-web-stream's ICE server script exactly as it does at
  * stream start, and reports whether it hands out a TURN relay (needed on
  * networks that block direct connections) or only STUN. */
-async function checkTurn(): Promise<HealthCheck> {
+// The relay rarely changes and the script is slow, so keep the answer for 5 minutes.
+const checkTurn = memoAsync(300_000, checkTurnNow);
+
+async function checkTurnNow(): Promise<HealthCheck> {
   const exe = getSetting("moonlightWebStreamPath");
   const script = exe && path.join(path.dirname(exe), "server", "turn_ice_script.bat");
   if (!script || !existsSync(script)) {
@@ -529,7 +538,9 @@ const BACKUP_TASK = "Game Save Backup";
 const TASK_NEVER_RAN = 267011;
 
 /** The scheduled task's own "Last Result" (0 = success). */
-async function backupTaskResult(): Promise<{ exists: boolean; code: number | null }> {
+const backupTaskResult = memoAsync(60_000, backupTaskResultNow);
+
+async function backupTaskResultNow(): Promise<{ exists: boolean; code: number | null }> {
   const out = await output("schtasks.exe", ["/query", "/tn", BACKUP_TASK, "/v", "/fo", "LIST"]);
   if (!/TaskName:/i.test(out)) return { exists: false, code: null };
   const m = /Last Result:\s*(-?\d+)/i.exec(out);
@@ -713,12 +724,13 @@ export function cachedHostChecks(maxAgeMs: number, compute = hostChecks, now = D
 export function invalidateHostChecks(): void {
   hostCache = null;
   hostInflight = null;
+  clearAllMemos();
   hostCacheGen++;
   forgetAppListMisses();
 }
 
 const PLAYER_CHECKS_MS = 30_000;
-const ADMIN_CHECKS_MS = 3_000;
+const ADMIN_CHECKS_MS = 12_000;
 
 /** What a player sees on Host health: admins get it all, everyone else gets
  * the checks with names and addresses taken out (like Copy diagnostics). */

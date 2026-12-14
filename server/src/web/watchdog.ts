@@ -113,10 +113,14 @@ async function maybeSendWeekly(now = new Date()): Promise<void> {
 // --- running it
 
 let timer: NodeJS.Timeout | null = null;
+/** A slow check (Sunshine hanging) must not pile up with the next tick. */
+let checking = false;
 
 export function startWatchdog(log: FastifyBaseLogger): void {
   if (timer) return;
   timer = setInterval(() => {
+    if (checking) return;
+    checking = true;
     void (async () => {
       const outcome = await watchSunshine(
         async () => ({ hung: await sunshineHung() }),
@@ -134,7 +138,11 @@ export function startWatchdog(log: FastifyBaseLogger): void {
         await alertOnChange(checkDiskSpace());
         await maybeSendWeekly();
       }
-    })().catch((err: Error) => log.warn({ err }, "watchdog check failed"));
+    })()
+      .catch((err: Error) => log.warn({ err }, "watchdog check failed"))
+      .finally(() => {
+        checking = false;
+      });
   }, CHECK_MS);
   timer.unref();
 }

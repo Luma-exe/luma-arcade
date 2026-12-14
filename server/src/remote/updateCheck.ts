@@ -42,6 +42,11 @@ function readLocalVersion(): LocalVersion {
   };
 }
 
+/** This build's version ("1.5.0"), for pages that show it. */
+export function appVersion(): string {
+  return readLocalVersion().version;
+}
+
 /** "v1.4.0" / "1.4.0-beta.1" as [major, minor, patch, prerelease], or null if it isn't a version. */
 function parseVersion(text: string): [number, number, number, string] | null {
   const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/.exec(text.trim());

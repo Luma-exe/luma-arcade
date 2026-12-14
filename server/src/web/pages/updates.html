@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Luma Arcade · Updates</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%232f8cff' d='M8 0l1.8 6.2L16 8l-6.2 1.8L8 16l-1.8-6.2L0 8l6.2-1.8z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,7 +11,7 @@
 <style>
 :root{
   --bg:#070d18; --panel:#0c1526; --panel-2:#101b30; --line:#1b2a44; --line-2:#24375a;
-  --text:#e8eefa; --muted:#8193b2; --dim:#5a6b8a;
+  --text:#e8eefa; --muted:#8193b2; --dim:#7a8dad;
   --blue:#2f8cff; --blue-d:#1f6fd1; --blue-soft:rgba(47,140,255,.12);
   --ok:#3ccf8e; --warn:#f2b441; --err:#ff6b6b;
   --sans:"Schibsted Grotesk",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
@@ -65,7 +66,7 @@ section{padding:4px 24px}
 .s-idle .dot{background:var(--dim)} .s-idle{color:var(--dim)}
 .s-err .dot{background:var(--err)} .s-err{color:#ffb3b3}
 .s-wait .dot{background:var(--warn)} .s-wait{color:#f5d593}
-.sub-note{color:var(--dim);font-size:11.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-note{color:var(--dim);font-size:11.5px;margin-top:3px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 .act{text-align:right}
 .prog{height:3px;background:var(--line);margin-top:6px;position:relative;overflow:hidden}
 .prog i{position:absolute;top:0;bottom:0;width:35%;background:var(--blue);animation:slide 1.1s ease-in-out infinite}
@@ -152,11 +153,18 @@ footer .sum b{color:var(--text)}
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   async function api(method, url, body) {
-    const res = await fetch(url, {
-      method,
-      headers: { ...(key ? { "X-Updates-Key": key } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-    });
+    let res;
+    try {
+      res = await fetch(url, {
+        method,
+        headers: { ...(key ? { "X-Updates-Key": key } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (err) {
+      const ne = new Error(err && err.message ? err.message : "Network error");
+      ne.network = true;
+      throw ne;
+    }
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       const e = new Error(json.error || `HTTP ${res.status}`);
@@ -213,7 +221,9 @@ footer .sum b{color:var(--text)}
       if (!g) groups.push((g = { title: r.group, rows: [] }));
       g.rows.push(r);
     }
-    $("list").innerHTML = !data ? `<div class="empty">Loading…</div>` : !rows.length ? `<div class="empty">Nothing to show.</div>` :
+    $("list").innerHTML = !data ? (stalled || error
+        ? `<div class="empty">${stalled && !error ? "Still waiting for Luma Arcade…" : "Couldn't load the list."}<div style="margin-top:12px"><button class="btn" type="button" data-retry>Retry</button></div></div>`
+        : `<div class="empty">Loading…</div>`) : !rows.length ? `<div class="empty">Nothing to show.</div>` :
       groups.map((g) => {
         const n = g.rows.filter((r) => r.state === "new").length;
         return `<section><div class="sh"><h2>${esc(g.title)}</h2><span class="count">${n ? `${n} update${n > 1 ? "s" : ""}` : ""}</span><span class="line"></span></div>` +
@@ -254,32 +264,52 @@ footer .sum b{color:var(--text)}
     $("notices").innerHTML = notes.join("");
     $("modeHint").textContent = HINT[mode];
     document.querySelectorAll("[data-mode]").forEach((b) => { b.classList.toggle("on", b.dataset.mode === mode); b.setAttribute("aria-pressed", b.dataset.mode === mode); });
-    if (job && job.log) $("log").textContent = job.log.join("\n") || "Nothing yet.";
+    const logLines = [...(job && job.log ? job.log : []), ...rawErrors];
+    if (logLines.length) $("log").textContent = logLines.join("\n");
+    else if (job) $("log").textContent = "Nothing yet.";
   }
 
+  const rawErrors = [];      // technical details, shown only in the log panel
+  const UNREACHABLE = "Couldn't reach Luma Arcade. It may be restarting. Try again in a minute.";
+
   function showError(e) {
-    error = e.status === 401 || e.status === 403
-      ? "Open this window from the tray: right-click the Luma Arcade icon, then Check for updates…"
-      : `Something went wrong: ${e.message}`;
+    rawErrors.push(`${new Date().toLocaleTimeString()}  ${e.network ? "Network error: " : e.status ? `HTTP ${e.status}: ` : ""}${e.message}`);
+    if (e.status === 401 || e.status === 403) error = "Open this window from the tray: right-click the Luma Arcade icon, then Check for updates…";
+    else if (e.timeout) error = e.message;
+    else if (e.network || e.status === 524 || e.status >= 500) error = UNREACHABLE;
+    else error = `Something went wrong: ${e.message}`;
     render();
   }
 
+  let stalled = false;       // the first load hasn't answered in 15 s
   async function load() {
+    stalled = false;
+    const stallTimer = setTimeout(() => { if (!data) { stalled = true; render(); } }, 15000);
     try {
       data = await api("GET", `/api/updates?mode=${mode}`);
+      stalled = false;
       error = data.error || "";
       render();
       if (data.checking) { checkingAll = true; render(); await waitForCheck(); checkingAll = false; render(); }
       else if (!data.checkedAt || data.mode !== mode) await checkAll();
-    } catch (e) { showError(e); }
+    } catch (e) { checkingAll = false; showError(e); }
+    finally { clearTimeout(stallTimer); }
   }
 
   // A long check answers "still checking"; ask again until it's done.
+  // Gives up after 3 failed polls in a row or about 3 minutes.
   async function waitForCheck() {
     const m = mode;
-    for (let i = 0; i < 200 && data && data.checking && m === mode; i++) {
+    const start = Date.now();
+    let fails = 0;
+    while (data && data.checking && m === mode) {
+      if (Date.now() - start > 180000) { const t = new Error("Check took too long. Try again."); t.timeout = true; throw t; }
       await new Promise((r) => setTimeout(r, 2500));
-      try { data = await api("GET", `/api/updates?mode=${m}`); } catch (e) { if (i > 20) throw e; }
+      try { data = await api("GET", `/api/updates?mode=${m}`); fails = 0; }
+      catch (e) {
+        rawErrors.push(`${new Date().toLocaleTimeString()}  Poll failed: ${e.message}`);
+        if (++fails >= 3) { const t = new Error("Check took too long. Try again."); t.timeout = true; throw t; }
+      }
     }
     if (data && data.error) error = data.error;
   }
@@ -336,6 +366,7 @@ footer .sum b{color:var(--text)}
     const c = e.target.closest("[data-chk]");
     const u = e.target.closest("[data-upd]");
     const m = e.target.closest("[data-mode]");
+    if (e.target.closest("[data-retry]")) { error = ""; render(); load(); return; }
     if (c) checkOne(c.dataset.chk);
     if (u) update([u.dataset.upd]);
     if (m && m.dataset.mode !== mode) {

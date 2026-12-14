@@ -158,7 +158,6 @@ video.gone,img.gone{display:none!important}
 .xs{display:none}
 :root{--live:#3ddc84}
 .win{background:var(--win);border:1px solid var(--line);min-width:0;position:relative}
-body.checking main{visibility:hidden}
 
 /* hero */
 .hero{padding-top:64px}
@@ -346,7 +345,7 @@ figcaption b{color:var(--txt);font-weight:600}
   :root{--g:20px}
   .nav-in{flex-wrap:wrap;gap:4px 12px;padding-top:10px;padding-bottom:6px;min-height:0}
   .nav-in::before{content:"";order:3;flex-basis:100%;height:0}
-  .brand{order:1;margin-right:auto}.nav .btn{order:2;height:34px;padding:0 12px;font-size:14px;margin-bottom:4px}.links{order:4;flex:1 1 auto;margin:0 0 0 -12px}.signin{order:5;font-size:12.5px;padding:6px 0}
+  .brand{order:1;margin-right:auto}.nav .btn{order:2;height:34px;padding:0 12px;font-size:14px;margin-bottom:4px}.links{order:4;flex:1 1 auto;margin:0 0 0 -12px}.links a{padding:13px 12px;font-size:15px;line-height:18px}.signin{order:5;font-size:14px;padding:13px 0;line-height:18px}
   .xs{display:inline}.lg-only{display:none}
   .hero{padding-top:30px}
   .hl h1{font-size:clamp(30px,8.6vw,40px)}
@@ -374,7 +373,6 @@ figcaption b{color:var(--txt);font-weight:600}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
 /* ---------- account panel (opened from the footer) ---------- */
-body.checking main{visibility:hidden}
 .notice{border:1px solid var(--line2);padding:14px 16px;font-size:15px;line-height:1.5;color:var(--mut)}
 .notice strong{display:block;color:var(--txt);font-weight:600;margin-bottom:3px}
 .notice p{margin:0 0 8px}
@@ -385,6 +383,7 @@ body.checking main{visibility:hidden}
 .abody .lead{margin-top:10px;color:var(--mut);font-size:16px}
 .abody form label{display:grid;gap:6px;margin-top:16px;font-size:14.5px;font-weight:600}
 .abody .opt{font-weight:400;color:var(--dim)}
+.abody .req{color:#ff7b7b;font-weight:600}
 .abody input,.abody textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line2);border-radius:0;padding:11px 12px;font:400 16px/1.4 var(--sans)}
 .abody textarea{min-height:96px;resize:vertical}
 .abody input::placeholder,.abody textarea::placeholder{color:var(--dim)}
@@ -401,12 +400,12 @@ body.checking main{visibility:hidden}
 .abody .notice{margin-top:16px}
 </style>
 </head>
-<body class="checking">
+<body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="/"><img src="/stream/resources/luma-star-192.png" alt="" width="26" height="26">Luma Arcade</a>
+    <a class="brand" href="/"><img src="/stream/resources/luma-star-192.png" alt=""width="26" height="26">Luma Arcade</a>
     <nav class="links" aria-label="Pages">
       <a aria-current="page" href="/">Home</a>
       <a href="/howitworks/">How it works</a>
@@ -436,7 +435,7 @@ body.checking main{visibility:hidden}
       </div>
 
       <div class="pcwrap mon" id="pcWin">
-        <div class="bez"><div class="scr"><video class="v hv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="auto"></video>
+        <div class="bez"><div class="scr"><video class="v hv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="metadata"></video>
           <div class="pill" aria-label="Luma's stats pill: Great, 62 frames per second, 22 milliseconds network round trip, 8.8 megabits per second"><span>Great</span><span>62 fps</span><span>22 ms</span><span>8.8 Mbps</span></div><div class="pillcap">a typical guest over the internet</div>
           <div class="ptags" id="pcTags" aria-hidden="true"><b style="--c:var(--p1)">P1</b><b style="--c:var(--p2)">P2</b><b class="open" style="--c:var(--p3)">P3</b><b class="open" style="--c:var(--p4)">P4</b></div></div></div>
         <div class="neck"></div><div class="foot2"></div>
@@ -444,7 +443,7 @@ body.checking main{visibility:hidden}
 
       <div class="devs" id="devs">
         <div class="dev" id="dPhone">
-          <div class="phone s1"><div class="scr" style="--c:var(--p1)"><video class="v hv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="auto"></video>
+          <div class="phone s1"><div class="scr" style="--c:var(--p1)"><video class="v hv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="metadata"></video>
             <div class="tc"><i class="stk">L</i><i class="dpd"></i><i class="fb y">Y</i><i class="fb x">X</i><i class="fb b">B</i><i class="fb a" id="aBtn">A</i></div></div></div>
           <p class="cap"><span class="chip" style="--c:var(--p1)">P1</span>phone <em>&middot; on-screen touch controls</em></p>
         </div>
@@ -470,7 +469,7 @@ body.checking main{visibility:hidden}
       <p class="big">Luma ships no games. Friends pick from what your PC already has: Steam and the other launchers, plus retro through ES-DE and emulators. Every frame below is real gameplay.</p>
     </div>
     <div class="wall-g">
-      <figure class="wt big"><video class="v" id="sonicClip" src="/landing-media/clips/sonic.mp4" poster="/landing-media/shots/g-sonic.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Sonic the Hedgehog</b> <span>Mega Drive, moving</span></figcaption></figure>
+      <figure class="wt big"><video class="v" id="sonicClip" data-src="/landing-media/clips/sonic.mp4" poster="/landing-media/shots/g-sonic.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Sonic the Hedgehog</b> <span>Mega Drive, moving</span></figcaption></figure>
       <figure class="wt"><img src="/landing-media/shots/g-rocket.jpg" alt="Rocket League gameplay" width="640" height="480" loading="lazy"><figcaption><b>Rocket League</b> <span>Steam</span></figcaption></figure>
       <figure class="wt"><img src="/landing-media/shots/g-halo3.jpg" alt="Halo 3 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Halo 3</b> <span>Xbox 360</span></figcaption></figure>
       <figure class="wt"><img src="/landing-media/shots/g-gt4.jpg" alt="Gran Turismo 4 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Gran Turismo 4</b> <span>PS2</span></figcaption></figure>
@@ -515,7 +514,7 @@ body.checking main{visibility:hidden}
         <p class="big">The arcade opens in their browser. They pick a game, the picture from your PC arrives, and their phone becomes the controller. These are Luma's own screens, recorded from the real app.</p>
       </div>
       <figure class="fr-m">
-        <div class="pv" style="--ar:720/406"><video class="v" id="sessClip" src="/landing-media/ui/session.mp4" poster="/landing-media/ui/session-poster.png" autoplay muted loop playsinline preload="metadata"></video></div>
+        <div class="pv" style="--ar:720/406"><video class="v" id="sessClip" data-src="/landing-media/ui/session.mp4" poster="/landing-media/ui/session-poster.png" autoplay muted loop playsinline preload="metadata"></video></div>
         <figcaption><b>In the game.</b> Forza Horizon 2 on the host PC, with Luma's quick controls open, then the Play together dialog: invite a friend as a player, or just to watch, or send a link.</figcaption>
       </figure>
       <figure class="f-pho">
@@ -580,7 +579,7 @@ body.checking main{visibility:hidden}
         <a class="btn p lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
         <a class="tl" href="https://github.com/Luma-exe/luma-arcade">View on GitHub</a>
       </div>
-      <p class="note">v1.4.0 &middot; free and open source (GPL-3.0) &middot; Windows 10 and 11</p>
+      <p class="note">{{VERSION}} &middot; free and open source (GPL-3.0) &middot; Windows 10 and 11</p>
     </div>
   </section>
 <section class="wrap sec" id="access" aria-label="Account requests" hidden>
@@ -589,8 +588,8 @@ body.checking main{visibility:hidden}
       <h2 id="request-title">Request an account</h2>
       <p class="lead">An admin gets your request on Discord and sets you up. You can only send one, so say who you are.</p>
       <form id="request-form" novalidate>
-        <label><span>Your name</span><input id="name" name="name" maxlength="40" autocomplete="name" required></label>
-        <label><span>Your Discord <span class="opt">(so an admin can reach you)</span></span><input id="contact" name="contact" maxlength="40" autocomplete="off" placeholder="Your Discord username"></label>
+        <label><span>Your name <span class="req" aria-hidden="true">*</span> <span class="vh">(required)</span></span><input id="name" name="name" maxlength="40" autocomplete="name" required></label>
+        <label><span>How can an admin reach you? <span class="opt">(Discord username, or any contact)</span></span><input id="contact" name="contact" maxlength="40" autocomplete="off" placeholder="Discord username or other contact"></label>
         <label><span>Message <span class="opt">(optional)</span></span><textarea id="message" name="message" maxlength="500" placeholder="Who you are, what you'd like to play..."></textarea><span class="count" id="count" aria-live="polite">0 / 500</span></label>
         <p class="status bad" id="form-error" role="alert" hidden></p>
         <div class="row"><button class="btn" type="button" id="cancel-request">Back</button><button class="btn p" type="submit" id="send-request">Send request</button></div>
@@ -643,7 +642,7 @@ body.checking main{visibility:hidden}
   <p>Luma Arcade is made by luma_exe. Free and open source: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
   <p id="foot-access">Invited to a friend's arcade? <button class="handle req-open" type="button" aria-controls="access">Request an account</button></p>
   <p id="private-note" hidden>arcade.lumaplayground.com is our own private arcade. Want one? <a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download Luma Arcade</a>.</p>
-  <p>Questions? Message <button class="handle" type="button" id="copy-handle" title="Copy">luma_exe</button> on Discord. <span id="copied" aria-live="polite"></span></p>
+  <p>Questions? Message <button class="handle" type="button" id="copy-handle" title="Copy" aria-label="Copy luma_exe to clipboard">luma_exe</button> on Discord. <span id="copied" aria-live="polite"></span></p>
   <p>Enjoying Luma Arcade? <a class="kofi" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener">Support it on Ko-fi</a></p>
 </footer>
 
@@ -707,6 +706,12 @@ if(RM){
 
 
 /* ---------- HERO: a button press, travelling ---------- */
+/* below-the-fold clips only fetch once they get near the screen */
+(function(){var lz=$$('video[data-src]');
+  function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');v.src=u;v.load();if(!RM)v.play().catch(function(){})}
+  if(!('IntersectionObserver' in window)){lz.forEach(load);return}
+  var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);load(e.target)}})},{rootMargin:'200px 0px'});
+  lz.forEach(function(v){o.observe(v)})})();
 var hv=$$('.hv'),stage=$('#stage'),mirs=$$('.mir');
 group(hv,stage);
 solo($('#sessClip'));
@@ -819,11 +824,8 @@ still();
   // Signed in already? Then this page is only in the way.
   const signedIn = fetch("/stream/luma-api/me", { credentials: "same-origin", cache: "no-store" })
     .then((r) => r.ok).catch(() => false);
-  const timeout = new Promise((r) => setTimeout(() => r(false), 2500));
-  Promise.race([signedIn, timeout]).then((yes) => {
-    if (yes) { location.replace("/stream/"); return; }
-    document.body.classList.remove("checking");
-  });
+  // The page shows straight away; if the check says signed in, redirect when it returns.
+  signedIn.then((yes) => { if (yes) location.replace("/stream/"); });
 
   // Asked before (this browser, or this address)?
   if (!PRIVATE) {
@@ -940,11 +942,21 @@ still();
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshNow(); });
 
   $("copy-handle").addEventListener("click", async () => {
+    const say = (t) => { $("copied").textContent = t; setTimeout(() => ($("copied").textContent = ""), 2500); };
     try {
       await navigator.clipboard.writeText("luma_exe");
-      $("copied").textContent = "Copied";
-      setTimeout(() => ($("copied").textContent = ""), 2000);
+      say("Copied");
+      return;
     } catch {}
+    let ok = false;
+    const ta = document.createElement("textarea");
+    ta.value = "luma_exe";
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+    document.body.appendChild(ta);
+    try { ta.select(); ta.setSelectionRange(0, ta.value.length); ok = document.execCommand("copy"); } catch {}
+    document.body.removeChild(ta);
+    say(ok ? "Copied" : "Select and copy: luma_exe");
   });
 })();
 

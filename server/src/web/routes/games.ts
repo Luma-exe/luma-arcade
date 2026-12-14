@@ -8,7 +8,7 @@ import { playSummary } from "../playLog.js";
 import { requireAuth } from "../session.js";
 import { currentPlayer, isPlayingNow, nowStreaming } from "../sessions.js";
 import { requireAdmin, streamUser, type StreamUser } from "../streamUser.js";
-import { sunshineAppId } from "../sunshine.js";
+import { sunshineAppId, sunshineAppIdCached } from "../sunshine.js";
 import { runHome } from "./home.js";
 
 // "Continue playing": the home screen offers what you played last; the
@@ -45,6 +45,12 @@ export const gameStreams = {
     const appId = await sunshineAppId(game.app).catch(() => null);
     return hostId !== null && appId !== null ? { hostId, appId } : null;
   },
+  /** Same, but never waits on Sunshine: for polling (the app id may be missing until its list is fetched). */
+  findCached(game: Pick<GamePlay, "app">): { hostId: number; appId: number } | null {
+    const hostId = localHostId();
+    const appId = sunshineAppIdCached(game.app);
+    return hostId !== null && appId !== null ? { hostId, appId } : null;
+  },
 };
 
 /** What this person can continue, and the stream to start it in (also a part of /api/poll). */
@@ -53,7 +59,7 @@ export async function continueFor(user: StreamUser) {
   if (!game) return { game: null, stream: null };
   return {
     game: { title: game.title, system: game.system, playedAt: game.startedAt, coverId: coverFile(game) ? game.id : null },
-    stream: await gameStreams.find(game),
+    stream: gameStreams.findCached(game),
   };
 }
 

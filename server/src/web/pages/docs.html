@@ -101,6 +101,16 @@ kbd{background:var(--win2);border:1px solid var(--line2);border-bottom-width:3px
 .toc a:hover{color:var(--txt)}
 .toc a.on{color:var(--txt);border-left-color:var(--b)}
 .toc a.sub{padding-left:24px;font-size:13px}
+.mtoc{display:none;border:1px solid var(--line);background:var(--bg2);margin:0 0 28px}
+.mtoc summary{cursor:pointer;list-style:none;padding:13px 16px;font-size:15px;font-weight:700;color:var(--txt);display:flex;align-items:center;justify-content:space-between;min-height:44px;box-sizing:border-box}
+.mtoc summary::-webkit-details-marker{display:none}
+.mtoc summary::after{content:"+";color:var(--b);font-size:20px;line-height:1}
+.mtoc[open] summary::after{content:"\2212"}
+.mtoc[open] summary{border-bottom:1px solid var(--line)}
+.mtoc nav{padding:6px 0}
+.mtoc a{display:block;padding:11px 16px;font-size:15px;color:var(--mut);text-decoration:none;border-left:2px solid transparent}
+.mtoc a:hover,.mtoc a:focus-visible{color:var(--txt);border-left-color:var(--b)}
+.mtoc a.sub{padding-left:30px;font-size:14px}
 
 section.part{padding-bottom:72px;margin-bottom:72px;border-bottom:1px solid var(--line)}
 section.part:last-of-type{border-bottom:0}
@@ -300,6 +310,7 @@ details .body b{color:var(--txt)}
 @media (max-width:1100px){
   .doc{grid-template-columns:1fr;gap:0}
   .toc{display:none}
+  .mtoc{display:block}
   .step{grid-template-columns:1fr;gap:22px}
   .shot{max-width:585px}
 }
@@ -314,7 +325,7 @@ details .body b{color:var(--txt)}
   :root{--g:20px}
   .nav-in{flex-wrap:wrap;gap:4px 12px;padding-top:10px;padding-bottom:6px;min-height:0}
   .nav-in::before{content:"";order:3;flex-basis:100%;height:0}
-  .brand{order:1;margin-right:auto}.nav .btn{order:2;height:34px;padding:0 12px;font-size:14px;margin-bottom:4px}.links{order:4;flex:1 1 auto;margin:0 0 0 -12px}.signin{order:5;padding:6px 0}
+  .brand{order:1;margin-right:auto}.nav .btn{order:2;height:34px;padding:0 12px;font-size:14px;margin-bottom:4px}.links{order:4;flex:1 1 auto;margin:0 0 0 -12px}.links a{padding:13px 12px;font-size:15px;line-height:18px}.signin{order:5;font-size:14px;padding:13px 0;line-height:18px}
   .lg-only{display:none}.xs{display:inline}
   .head{padding-top:36px}
   .route{grid-template-columns:1fr}
@@ -363,6 +374,23 @@ details .body b{color:var(--txt)}
   </div>
 
   <div class="doc">
+    <details class="mtoc" id="mtoc">
+      <summary>On this page</summary>
+      <nav aria-label="On this page">
+        <a href="#before">1. Check your PC</a>
+        <a href="#setup">2. Run Setup</a>
+        <a class="sub" href="#s-download">Download and open</a>
+        <a class="sub" href="#s-pages">The Setup pages</a>
+        <a href="#signin">3. Sign in</a>
+        <a href="#games">4. Add games</a>
+        <a href="#play">5. Play from anywhere</a>
+        <a class="sub" href="#p-home">At home</a>
+        <a class="sub" href="#p-away">Away from home</a>
+        <a href="#invite">6. Invite friends</a>
+        <a href="#after">7. Updates and extras</a>
+        <a href="#help">8. If something's wrong</a>
+      </nav>
+    </details>
     <aside class="toc" aria-label="On this page">
       <p>On this page</p>
       <a href="#before">1. Check your PC</a>
@@ -784,6 +812,9 @@ details .body b{color:var(--txt)}
 </footer>
 
 <script>
+/* Mobile "On this page" menu closes once a link is picked. */
+(function(){var m=document.getElementById("mtoc");if(!m)return;
+  m.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))m.open=false})})();
 /* The contents rail follows the reader. */
 (function(){
   var links=[].slice.call(document.querySelectorAll(".toc a"));

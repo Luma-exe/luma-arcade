@@ -141,7 +141,22 @@ async function linuxFacts(): Promise<PcFacts> {
   };
 }
 
-async function pcFacts(): Promise<PcFacts> {
+// OS, graphics and Sunshine version rarely change, so keep the answer for 10 minutes.
+const PC_FACTS_MS = 600_000;
+let pcFactsMemo: { at: number; promise: Promise<PcFacts> } | null = null;
+
+function pcFacts(): Promise<PcFacts> {
+  if (pcFactsMemo && Date.now() - pcFactsMemo.at < PC_FACTS_MS) return pcFactsMemo.promise;
+  const promise = readPcFacts();
+  pcFactsMemo = { at: Date.now(), promise };
+  // a failed run is not worth keeping
+  promise.catch(() => {
+    if (pcFactsMemo?.promise === promise) pcFactsMemo = null;
+  });
+  return promise;
+}
+
+async function readPcFacts(): Promise<PcFacts> {
   if (!IS_WINDOWS) return linuxFacts();
   const [windows, graphics, sunshine] = await Promise.all([
     powershell(

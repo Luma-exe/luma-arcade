@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { copyFileSync, existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { getSetting } from "../config/settings.js";
 import { moonlightProcess, syncMoonlightWithSettings } from "./moonlightWebStream.js";
@@ -39,8 +39,17 @@ export function dataPath(): string {
   return path.join(path.dirname(getSetting("moonlightWebStreamPath")), "server", "data.json");
 }
 
+let dataMemo: { file: string; mtime: number; size: number; data: MoonlightData } | null = null;
+
+/** data.json, parsed. Kept until the file changes, so treat it as read-only
+ * (editData gets its own copy to change). */
 export function readData(): MoonlightData {
-  return JSON.parse(readFileSync(dataPath(), "utf8")) as MoonlightData;
+  const file = dataPath();
+  const { mtimeMs, size } = statSync(file);
+  if (dataMemo && dataMemo.file === file && dataMemo.mtime === mtimeMs && dataMemo.size === size) return dataMemo.data;
+  const data = JSON.parse(readFileSync(file, "utf8")) as MoonlightData;
+  dataMemo = { file, mtime: mtimeMs, size, data };
+  return data;
 }
 
 export function listDevices(data = readData()): DeviceInfo[] {
@@ -82,13 +91,15 @@ export function editData<T>(change: (data: MoonlightData) => T): Promise<T> {
     await moonlightProcess.stopAndWait();
     const file = dataPath();
     try {
-      const data = readData();
+      // a fresh copy: the one readData shares must not be changed
+      const data = JSON.parse(readFileSync(file, "utf8")) as MoonlightData;
       const result = change(data);
       const backup = `${file}.bak-luma`;
       if (existsSync(file)) copyFileSync(file, backup);
       const tmp = `${file}.tmp`;
       writeFileSync(tmp, JSON.stringify(data, null, 2));
       renameSync(tmp, file);
+      dataMemo = null;
       return result;
     } finally {
       syncMoonlightWithSettings();

@@ -75,9 +75,16 @@ function Get-ExeVersion($File) {
 # fail on locked files, or pull the floor out from under a player.
 function Get-BusyIn([string]$Dir) {
     if (-not $Dir) { return @() }
+    # One snapshot per run (Get-Process + .Path per component is slow, and
+    # access-denied per process in the service's session 0).
+    if ($null -eq $script:ProcSnapshot) {
+        $script:ProcSnapshot = @(Get-CimInstance Win32_Process -Property ProcessId, Name, ExecutablePath -ErrorAction SilentlyContinue |
+            Where-Object { $_.ExecutablePath } |
+            ForEach-Object { [pscustomobject]@{ Path = $_.ExecutablePath; Name = [IO.Path]::GetFileNameWithoutExtension($_.Name) } })
+    }
     $prefix = $Dir.TrimEnd('\') + '\'
-    @(Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) } |
-        Select-Object -ExpandProperty ProcessName -Unique)
+    @($script:ProcSnapshot | Where-Object { $_.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) } |
+        Select-Object -ExpandProperty Name -Unique)
 }
 
 # --- versions
@@ -142,7 +149,10 @@ function Get-Components {
         if (-not $ver) { $ver = (Get-UninstallEntry '^cloudflared').DisplayVersion }
         Add-Component 'cloudflared' 'Cloudflare Tunnel' 'Lets friends outside your house in' 'Streaming' $ver $null $null -Admin -Note 'Guests outside reconnect'
     }
-    if (Get-CimInstance Win32_PnPEntity -Filter "PNPDeviceID LIKE 'ROOT\\DISPLAY\\%'" -ErrorAction SilentlyContinue | Where-Object { $_.HardwareID -contains 'Root\MttVDD' }) {
+    # The virtual display's device sits under ROOT\DISPLAY with its hardware id.
+    $vddFound = @(Get-ChildItem 'HKLM:\SYSTEM\CurrentControlSet\Enum\ROOT\DISPLAY' -ErrorAction SilentlyContinue |
+        Where-Object { @((Get-ItemProperty -LiteralPath $_.PSPath -Name HardwareID -ErrorAction SilentlyContinue).HardwareID) -contains 'Root\MttVDD' }).Count
+    if ($vddFound) {
         Add-Component 'vdd' 'Virtual Display Driver' 'The screen Sunshine streams' 'Streaming' $null $null $null -Admin -Note 'The screen blinks once'
     }
     $vigem = Get-UninstallEntry '^ViGEm Bus'
@@ -185,7 +195,7 @@ function Use-TestedList {
 }
 
 function Get-LumaRelease {
-    $release = Invoke-RestMethod "https://api.github.com/repos/$LumaRepo/releases/latest" -Headers (Get-GitHubApiHeaders) -TimeoutSec 20
+    $release = Invoke-RestMethod "https://api.github.com/repos/$LumaRepo/releases/latest" -Headers (Get-GitHubApiHeaders) -TimeoutSec 30
     $asset = $release.assets | Where-Object name -eq 'LumaArcadeSetup.exe' | Select-Object -First 1
     if (-not $asset) { throw "Release $($release.tag_name) has no LumaArcadeSetup.exe" }
     $sums = $release.assets | Where-Object name -eq 'SHA256SUMS.txt' | Select-Object -First 1
@@ -240,13 +250,12 @@ function Update-Luma {
     Set-UpdateState 'luma' 'updating' 'Downloading'
     $rel = Get-LumaRelease
     $file = Save-Download $rel $null
-    if ($rel.SumsUrl) {
-        Set-UpdateState 'luma' 'updating' 'Checking file'
-        $sums = (Invoke-WebRequest -Uri $rel.SumsUrl -UseBasicParsing -Headers $script:UserAgent).Content
-        $want = ([regex]::Match($sums, '(?im)^([0-9a-f]{64})\s+\*?LumaArcadeSetup\.exe\s*$')).Groups[1].Value
-        if (-not $want) { throw "SHA256SUMS.txt doesn't list LumaArcadeSetup.exe" }
-        if ((Get-FileHash -Algorithm SHA256 $file).Hash -ne $want.ToUpperInvariant()) { Remove-Item -Force $file; throw "LumaArcadeSetup.exe doesn't match its checksum - not running it" }
-    }
+    if (-not $rel.SumsUrl) { Remove-Item -Force $file -ErrorAction SilentlyContinue; throw "Release $($rel.Version) has no SHA256SUMS.txt, so LumaArcadeSetup.exe can't be verified - not running it" }
+    Set-UpdateState 'luma' 'updating' 'Checking file'
+    $sums = (Invoke-WebRequest -Uri $rel.SumsUrl -UseBasicParsing -Headers $script:UserAgent -TimeoutSec 30).Content
+    $want = ([regex]::Match($sums, '(?im)^([0-9a-f]{64})\s+\*?LumaArcadeSetup\.exe\s*$')).Groups[1].Value
+    if (-not $want) { Remove-Item -Force $file -ErrorAction SilentlyContinue; throw "SHA256SUMS.txt doesn't list LumaArcadeSetup.exe - not running it" }
+    if ((Get-FileHash -Algorithm SHA256 $file).Hash -ne $want.ToUpperInvariant()) { Remove-Item -Force $file; throw "LumaArcadeSetup.exe doesn't match its checksum - not running it" }
     # Setup stops Luma Arcade (and this window's server with it), upgrades
     # with the same choices as last time, and starts it again. Nothing to wait for here.
     Set-UpdateState 'luma' 'restarting' 'Installing' 'Luma Arcade restarts; this window reconnects by itself' $rel.Version
@@ -266,13 +275,33 @@ function Update-One([string]$Id, $Component) {
             $p = Start-Process msiexec.exe -ArgumentList '/i', "`"$file`"", '/qn', '/norestart' -Wait -PassThru
             Remove-Item -Force $file
             if ($p.ExitCode -notin 0, 3010) { throw "Sunshine's installer failed (exit code $($p.ExitCode))" }
-            Start-Service SunshineService -ErrorAction SilentlyContinue
+            try { Start-Service SunshineService -ErrorAction Stop } catch { Write-Warn "Couldn't start SunshineService after the update: $($_.Exception.Message)" }
         }
         'cloudflared' {
             $svc = Get-CimInstance Win32_Service -Filter "Name='Cloudflared'"
             $exe = ($svc.PathName -replace '^"([^"]+)".*', '$1' -replace '^(\S+\.exe).*', '$1')
+            # Stage next to the old one first, so the swap while stopped is just renames.
+            $new = "$exe.new"; $bak = "$exe.bak"
+            Copy-Item -Force $file $new
             Stop-Service Cloudflared -Force
-            try { Copy-Item -Force $file $exe } finally { Start-Service Cloudflared }
+            $swapped = $false
+            try {
+                if (Test-Path -LiteralPath $bak) { Remove-Item -Force -LiteralPath $bak }
+                Move-Item -Force -LiteralPath $exe -Destination $bak
+                $swapped = $true
+                Move-Item -Force -LiteralPath $new -Destination $exe
+                Start-Service Cloudflared
+                $swapped = $false
+            } catch {
+                if ($swapped -and (Test-Path -LiteralPath $bak)) {
+                    if (Test-Path -LiteralPath $exe) { Remove-Item -Force -LiteralPath $exe -ErrorAction SilentlyContinue }
+                    Move-Item -Force -LiteralPath $bak -Destination $exe
+                }
+                Remove-Item -Force -LiteralPath $new -ErrorAction SilentlyContinue
+                try { Start-Service Cloudflared -ErrorAction Stop } catch { Write-Warn "Couldn't restart Cloudflared: $($_.Exception.Message)" }
+                throw
+            }
+            Remove-Item -Force -LiteralPath $bak -ErrorAction SilentlyContinue
             Remove-Item -Force $file
         }
         'vigembus' {

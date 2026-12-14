@@ -13,7 +13,7 @@ $Catalog = [ordered]@{
                      Source = { $tag = (Get-LatestRelease 'libretro/RetroArch').tag_name.TrimStart('v')
                                 @{ Url = "https://buildbot.libretro.com/stable/$tag/windows/x86_64/RetroArch.7z"; Name = 'RetroArch.7z'; Version = $tag } } }
     dolphin     = @{ Name = 'Dolphin (GameCube, Wii)'; Folder = 'Dolphin-x64'; Exe = 'Dolphin.exe'; Portable = @('portable.txt')
-                     Source = { $tags = Invoke-RestMethod 'https://api.github.com/repos/dolphin-emu/dolphin/tags?per_page=30' -Headers (Get-GitHubApiHeaders)
+                     Source = { $tags = Invoke-RestMethod 'https://api.github.com/repos/dolphin-emu/dolphin/tags?per_page=30' -Headers (Get-GitHubApiHeaders) -TimeoutSec 30
                                 $tag = ($tags | Where-Object { $_.name -match '^\d{4}$' } | Sort-Object { [int]$_.name } -Descending | Select-Object -First 1).name
                                 @{ Url = "https://dl.dolphin-emu.org/releases/$tag/dolphin-$tag-x64.7z"; Name = "dolphin-$tag-x64.7z"; Version = $tag } } }
     pcsx2       = @{ Name = 'PCSX2 (PlayStation 2)'; Folder = 'PCSX2-Qt'; Exe = 'pcsx2-qt.exe'; Portable = @('portable.ini'); Repo = 'PCSX2/pcsx2'; Pattern = '-windows-x64-Qt\.7z$' }
@@ -46,14 +46,14 @@ $OtherDownloads = [ordered]@{
                            Source = { $tag = (Get-LatestRelease 'libretro/RetroArch').tag_name.TrimStart('v')
                                       @{ Url = "https://buildbot.libretro.com/stable/$tag/windows/x86_64/RetroArch_cores.7z"; Name = 'RetroArch_cores.7z'; Version = $tag } } }
     esde              = @{ Name = 'ES-DE'; Check = 'ES-DE.exe'
-                           Source = { $release = (Invoke-RestMethod 'https://gitlab.com/api/v4/projects/es-de%2Femulationstation-de/releases?per_page=1' -Headers $script:UserAgent)[0]
+                           Source = { $release = (Invoke-RestMethod 'https://gitlab.com/api/v4/projects/es-de%2Femulationstation-de/releases?per_page=1' -Headers $script:UserAgent -TimeoutSec 30)[0]
                                       $link = $release.assets.links | Where-Object { $_.name -match 'x64_Portable\.zip$' } | Select-Object -First 1
                                       if (-not $link) { throw "No Windows portable download in ES-DE $($release.tag_name)" }
                                       @{ Url = $link.url; Name = 'ES-DE-portable.zip'; Version = $release.tag_name } } }
     # ES-DE's Iconic theme (the one the arcade uses): GitHub's archive of
     # its newest commit, about 190 MB.
     iconic            = @{ Name = 'Iconic theme for ES-DE'; Check = 'theme.xml'
-                           Source = { $sha = (Invoke-RestMethod 'https://api.github.com/repos/Siddy212/iconic-es-de/commits?per_page=1' -Headers (Get-GitHubApiHeaders))[0].sha
+                           Source = { $sha = (Invoke-RestMethod 'https://api.github.com/repos/Siddy212/iconic-es-de/commits?per_page=1' -Headers (Get-GitHubApiHeaders) -TimeoutSec 30)[0].sha
                                       @{ Url = "https://codeload.github.com/Siddy212/iconic-es-de/zip/$sha"; Name = "iconic-es-de-$($sha.Substring(0, 7)).zip"; Version = $sha.Substring(0, 7) } } }
     sunshine          = @{ Name = 'Sunshine'; Check = 'msi'; Repo = 'LizardByte/Sunshine'; Pattern = 'Windows-AMD64-installer\.msi$' }
     cloudflared       = @{ Name = 'cloudflared (Cloudflare Tunnel)'; Check = 'exe'; Repo = 'cloudflare/cloudflared'; Pattern = '^cloudflared-windows-amd64\.exe$' }
@@ -71,7 +71,7 @@ $OtherDownloads = [ordered]@{
     # a partitioned graphics card only offers Direct3D inside a virtual machine.
     mesa              = @{ Name = 'Mesa (OpenGL/Vulkan over Direct3D 12, for extra seats)'; Check = 'x64\opengl32.dll'; Repo = 'pal1000/mesa-dist-win'; Pattern = '^mesa3d-[\d.]+-release-msvc\.7z$' }
     '7zr'             = @{ Name = '7-Zip extractor'; Check = 'exe'
-                           Source = { $page = Invoke-WebRequest 'https://www.7-zip.org/download.html' -UseBasicParsing -Headers $script:UserAgent
+                           Source = { $page = Invoke-WebRequest 'https://www.7-zip.org/download.html' -UseBasicParsing -Headers $script:UserAgent -TimeoutSec 30
                                       $ver = [regex]::Match($page.Content, 'Download 7-Zip ([\d.]+)').Groups[1].Value
                                       @{ Url = 'https://www.7-zip.org/a/7zr.exe'; Name = '7zr.exe'; Version = $ver } } }
 }

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { promisify } from "node:util";
 import type { HealthCheck } from "./routes/health.js";
 import { dataPath } from "../platform.js";
+import { memoAsync } from "./memoAsync.js";
 
 // This PC's games in ES-DE (Steam, Epic, and the Xbox app, EA app, GOG and
 // Ubisoft Connect under "Microsoft Windows"): host/sync-pc-games.ps1 does the
@@ -67,13 +68,18 @@ export function pcGamesCheck(status: PcGamesStatus | null, hasTask: boolean, now
   return { ...base, status: "ok", detail: `${counts}, checked${when}${changes.length ? `: ${changes.join("; ")}` : ""}` };
 }
 
-export async function checkPcGames(): Promise<HealthCheck> {
-  let hasTask = false;
+// schtasks is slow, so whether the task exists is kept for a minute.
+const pcGamesTaskExists = memoAsync(60_000, async () => {
   try {
     const { stdout } = await run("schtasks.exe", ["/query", "/tn", PC_GAMES_TASK, "/fo", "LIST"], { windowsHide: true, timeout: 5000 });
-    hasTask = /TaskName:/i.test(stdout);
-  } catch {}
-  return pcGamesCheck(readPcGamesStatus(), hasTask);
+    return /TaskName:/i.test(stdout);
+  } catch {
+    return false;
+  }
+});
+
+export async function checkPcGames(): Promise<HealthCheck> {
+  return pcGamesCheck(readPcGamesStatus(), await pcGamesTaskExists());
 }
 
 /** "Import now": runs the task on the games desktop. */

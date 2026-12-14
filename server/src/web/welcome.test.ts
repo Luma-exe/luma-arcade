@@ -198,13 +198,15 @@ describe("a private arcade", () => {
 
   it("shows the sign-up forms when turned off", async () => {
     const page = await app.inject({ method: "GET", url: "/" });
-    assert.match(page.body, /<body class="checking">/);
+    assert.match(page.body, /<body>/);
+    assert.doesNotMatch(page.body, /\{\{VERSION\}\}/);
+    assert.match(page.body, /v\d+\.\d+\.\d+ &middot;/);
   });
 
   it("marks the page private and turns both forms away", async () => {
     setSetting("privateServer", true);
     const page = await app.inject({ method: "GET", url: "/" });
-    assert.match(page.body, /<body class="checking private-server">/);
+    assert.match(page.body, /<body class="private-server">/);
     assert.match(page.body, /Set up your own Luma Arcade/);
     const account = await ask("203.0.113.40", { name: "Sam" });
     assert.equal(account.statusCode, 403);

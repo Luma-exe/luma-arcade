@@ -4,7 +4,10 @@
 $ErrorActionPreference = 'Stop'
 # Invoke-WebRequest is many times slower while it draws a progress bar.
 $ProgressPreference = 'SilentlyContinue'
-[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+# Tls12 always; Tls13 as well where this Windows has it.
+$script:Tls = [Net.SecurityProtocolType]::Tls12
+if ([Enum]::GetNames([Net.SecurityProtocolType]) -contains 'Tls13') { $script:Tls = $script:Tls -bor [Net.SecurityProtocolType]'Tls13' }
+[Net.ServicePointManager]::SecurityProtocol = $script:Tls
 
 $script:UserAgent = @{ 'User-Agent' = 'LumaArcade-Setup' }
 $script:DownloadDir = Join-Path $env:TEMP 'LumaArcadeSetup'
@@ -38,7 +41,7 @@ function Get-GitHubApiHeaders {
 }
 
 function Get-LatestRelease([string]$Repo) {
-    Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers (Get-GitHubApiHeaders)
+    Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" -Headers (Get-GitHubApiHeaders) -TimeoutSec 30
 }
 
 # The newest release's download whose name matches $Pattern.
@@ -71,7 +74,7 @@ function Save-InstalledVersion([string]$Key, [string]$Version) {
         $all | Add-Member -NotePropertyName $Key -NotePropertyValue ([pscustomobject]@{ version = $Version; at = (Get-Date).ToString('s') }) -Force
         New-Item -ItemType Directory -Force (Split-Path $script:InstalledFile) | Out-Null
         $all | ConvertTo-Json -Depth 4 | Set-Content -Path $script:InstalledFile -Encoding UTF8
-    } catch { Write-Host "    couldn't note the version of ${Key}: $($_.Exception.Message)" }
+    } catch { Write-Warn "Couldn't note the version of ${Key}: $($_.Exception.Message)" }
 }
 
 function Get-PinnedVersions {
@@ -112,7 +115,20 @@ function Save-Download($Source, $Entry) {
     New-Item -ItemType Directory -Force $script:DownloadDir | Out-Null
     $file = Join-Path $script:DownloadDir $Source.Name
     try {
-        Invoke-WebRequest -Uri $Source.Url -OutFile $file -UseBasicParsing -Headers $script:UserAgent
+        $part = "$file.part"
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                if (Test-Path -LiteralPath $part) { Remove-Item -Force -LiteralPath $part }
+                Invoke-WebRequest -Uri $Source.Url -OutFile $part -UseBasicParsing -Headers $script:UserAgent -TimeoutSec 600
+                Move-Item -Force -LiteralPath $part -Destination $file
+                break
+            } catch {
+                if (Test-Path -LiteralPath $part) { Remove-Item -Force -LiteralPath $part -ErrorAction SilentlyContinue }
+                if ($attempt -ge 3) { throw }
+                Write-Host "    Download of $($Source.Name) failed ($($_.Exception.Message)); trying again"
+                Start-Sleep -Seconds (2 * $attempt)
+            }
+        }
     } catch {
         if (-not ($Source.Pinned -and $Entry)) { throw }
         Write-Host "    The tested version ($($Source.Version)) can't be downloaded any more ($($_.Exception.Message)); using the newest one"
