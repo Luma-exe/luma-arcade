@@ -12,7 +12,8 @@
 <meta name="theme-color" content="#090b10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <!--
   arcade.lumaplayground.com's front page (LumaArcade web/routes/welcome.ts). Signed in already: straight on to the arcade. Otherwise Sign in, or ask for an account (sent to the admins on Discord, once per visitor).
   Gameplay clips, covers and stills come from <data dir>/landing-media/ (served
@@ -405,7 +406,7 @@ figcaption b{color:var(--txt);font-weight:600}
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="/"><img src="/stream/resources/luma-star-192.png" alt=""width="26" height="26">Luma Arcade</a>
+    <a class="brand" href="/"><img src="/stream/resources/luma-star-64.png" alt=""width="26" height="26">Luma Arcade</a>
     <nav class="links" aria-label="Pages">
       <a aria-current="page" href="/">Home</a>
       <a href="/howitworks/">How it works</a>
@@ -443,7 +444,7 @@ figcaption b{color:var(--txt);font-weight:600}
 
       <div class="devs" id="devs">
         <div class="dev" id="dPhone">
-          <div class="phone s1"><div class="scr" style="--c:var(--p1)"><video class="v hv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="metadata"></video>
+          <div class="phone s1"><div class="scr" style="--c:var(--p1)"><canvas class="v mir" aria-hidden="true" style="background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat"></canvas>
             <div class="tc"><i class="stk">L</i><i class="dpd"></i><i class="fb y">Y</i><i class="fb x">X</i><i class="fb b">B</i><i class="fb a" id="aBtn">A</i></div></div></div>
           <p class="cap"><span class="chip" style="--c:var(--p1)">P1</span>phone <em>&middot; on-screen touch controls</em></p>
         </div>
@@ -470,17 +471,17 @@ figcaption b{color:var(--txt);font-weight:600}
     </div>
     <div class="wall-g">
       <figure class="wt big"><video class="v" id="sonicClip" data-src="/landing-media/clips/sonic.mp4" poster="/landing-media/shots/g-sonic.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Sonic the Hedgehog</b> <span>Mega Drive, moving</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-rocket.jpg" alt="Rocket League gameplay" width="640" height="480" loading="lazy"><figcaption><b>Rocket League</b> <span>Steam</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-halo3.jpg" alt="Halo 3 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Halo 3</b> <span>Xbox 360</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-gt4.jpg" alt="Gran Turismo 4 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Gran Turismo 4</b> <span>PS2</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-fifa23.jpg" alt="FIFA 23 gameplay" width="640" height="480" loading="lazy"><figcaption><b>FIFA 23</b> <span>Steam</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-sotn.jpg" alt="Castlevania: Symphony of the Night gameplay" width="640" height="480" loading="lazy"><figcaption><b>Castlevania: Symphony of the Night</b> <span>PS1</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-skate3.jpg" alt="skate 3 gameplay" width="640" height="480" loading="lazy"><figcaption><b>skate 3</b> <span>Xbox 360</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-sor.jpg" alt="Streets of Rage gameplay" width="640" height="480" loading="lazy"><figcaption><b>Streets of Rage</b> <span>Mega Drive</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-gtasa.jpg" alt="GTA: San Andreas gameplay" width="640" height="480" loading="lazy"><figcaption><b>GTA: San Andreas</b> <span>PS2</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-bloons.jpg" alt="Bloons TD 6 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Bloons TD 6</b> <span>Steam</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-ctr.jpg" alt="Crash Team Racing gameplay" width="640" height="480" loading="lazy"><figcaption><b>Crash Team Racing</b> <span>PS1</span></figcaption></figure>
-      <figure class="wt"><img src="/landing-media/shots/g-crash.jpg" alt="Crash Bandicoot gameplay" width="640" height="480" loading="lazy"><figcaption><b>Crash Bandicoot</b> <span>PS1</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-rocket.jpg" alt="Rocket League gameplay" width="640" height="480" loading="lazy"><figcaption><b>Rocket League</b> <span>Steam</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-halo3.jpg" alt="Halo 3 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Halo 3</b> <span>Xbox 360</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-gt4.jpg" alt="Gran Turismo 4 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Gran Turismo 4</b> <span>PS2</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-fifa23.jpg" alt="FIFA 23 gameplay" width="640" height="480" loading="lazy"><figcaption><b>FIFA 23</b> <span>Steam</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-sotn.jpg" alt="Castlevania: Symphony of the Night gameplay" width="640" height="480" loading="lazy"><figcaption><b>Castlevania: Symphony of the Night</b> <span>PS1</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-skate3.jpg" alt="skate 3 gameplay" width="640" height="480" loading="lazy"><figcaption><b>skate 3</b> <span>Xbox 360</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-sor.jpg" alt="Streets of Rage gameplay" width="640" height="480" loading="lazy"><figcaption><b>Streets of Rage</b> <span>Mega Drive</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-gtasa.jpg" alt="GTA: San Andreas gameplay" width="640" height="480" loading="lazy"><figcaption><b>GTA: San Andreas</b> <span>PS2</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-bloons.jpg" alt="Bloons TD 6 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Bloons TD 6</b> <span>Steam</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-ctr.jpg" alt="Crash Team Racing gameplay" width="640" height="480" loading="lazy"><figcaption><b>Crash Team Racing</b> <span>PS1</span></figcaption></figure>
+      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-crash.jpg" alt="Crash Bandicoot gameplay" width="640" height="480" loading="lazy"><figcaption><b>Crash Bandicoot</b> <span>PS1</span></figcaption></figure>
     </div>
     <div class="wrap"><p class="wall-n">Steam, Epic, the Xbox app, EA, GOG and Ubisoft games show up as apps. Classic consoles run through emulators, for games you own.</p></div>
   </section>
@@ -518,7 +519,7 @@ figcaption b{color:var(--txt);font-weight:600}
         <figcaption><b>In the game.</b> Forza Horizon 2 on the host PC, with Luma's quick controls open, then the Play together dialog: invite a friend as a player, or just to watch, or send a link.</figcaption>
       </figure>
       <figure class="f-pho">
-        <div class="phone"><div class="scr swap"><img src="/landing-media/ui/touch-pad.png" alt="Luma's gamepad touch layout on a phone: sticks, D-pad, A B X Y and bumpers." width="722" height="334" loading="lazy"><img src="/landing-media/ui/touch-racing.png" alt="Luma's racing touch layout on a phone, with analog Gas and Brake pedals and tilt to steer." width="722" height="334" loading="lazy"></div></div>
+        <div class="phone"><div class="scr swap"><img decoding="async" src="/landing-media/ui/touch-pad.png" alt="Luma's gamepad touch layout on a phone: sticks, D-pad, A B X Y and bumpers." width="722" height="334" loading="lazy"><img decoding="async" src="/landing-media/ui/touch-racing.png" alt="Luma's racing touch layout on a phone, with analog Gas and Brake pedals and tilt to steer." width="722" height="334" loading="lazy"></div></div>
         <figcaption><b>The phone is the controller.</b> The layout changes with the game: a gamepad, or analog Gas and Brake pedals with tilt to steer.</figcaption>
       </figure>
     </div>
@@ -568,7 +569,7 @@ figcaption b{color:var(--txt);font-weight:600}
     <div class="fin">
       <h2 id="h-cta">Install it on your PC, then send your friends the address</h2>
       <div class="fin-m">
-        <figure class="fin-v"><div class="pv" style="--ar:720/390"><img class="v" src="/landing-media/ui/friend-arrives.png" alt="ES-DE's game menu, streamed from the PC into a friend's browser" width="720" height="390" loading="lazy"></div><figcaption><b>What a friend gets:</b> the PC's game menu, in their browser. A frame from the real app.</figcaption></figure>
+        <figure class="fin-v"><div class="pv" style="--ar:720/390"><img decoding="async" class="v" src="/landing-media/ui/friend-arrives.png" alt="ES-DE's game menu, streamed from the PC into a friend's browser" width="720" height="390" loading="lazy"></div><figcaption><b>What a friend gets:</b> the PC's game menu, in their browser. A frame from the real app.</figcaption></figure>
         <ol class="flow2">
           <li><b>Install it on the gaming PC.</b> One installer, about 20 minutes, mostly downloads. The <a href="/docs/">setup guide</a> pictures every page.</li>
           <li><b>Pick the address.</b> At home it's your PC's name. For friends anywhere, add a free Cloudflare Tunnel and a domain you own. No router settings.</li>
@@ -693,6 +694,7 @@ if(RM){
     if(v.readyState>=1)seek();else v.addEventListener('loadedmetadata',seek,{once:true});
     v.addEventListener('play',function(){v.pause()})});
 }else setInterval(function(){
+  if(D.hidden)return;
   groups.forEach(function(g){var on=shown(g.m)&&VIS.get(g.node)!==false;
     if(!on){if(g.on){g.vs.forEach(function(v){v.pause()});g.on=false}return}
     if(!g.on){g.on=true;g.restart();return}
@@ -776,13 +778,21 @@ reg(stage,frame,4.5);
 if('ResizeObserver' in window)new ResizeObserver(function(){heroBuild();if(RM)still()}).observe(stage);
 
 
-/* the laptop and the TV show the one decoded picture from the PC's video, so every screen is on the same frame */
-function drawMir(){var m=hv[0];if(!m||m.readyState<2||!m.videoWidth)return;
+/* the phone, the laptop and the TV show the one decoded picture from the PC's video (one decode, not two), so every screen is on the same frame */
+/* a screen's pixel size, kept from its ResizeObserver instead of read every frame */
+function mirSize(c){var dpr=Math.min(devicePixelRatio||1,2);c._w=Math.round(c.clientWidth*dpr);c._h=Math.round(c.clientHeight*dpr)}
+var mirRO='ResizeObserver' in window?new ResizeObserver(function(es){es.forEach(function(e){mirSize(e.target)})}):null;
+mirs.forEach(function(c){mirSize(c);if(mirRO)mirRO.observe(c)});
+function drawMir(){var m=hv[0];if(!m||m.readyState<2||!m.videoWidth||D.hidden)return;
+  var t=m.currentTime;
   mirs.forEach(function(c){if(!shown(c))return;
-    var dpr=Math.min(devicePixelRatio||1,2),w=Math.round(c.clientWidth*dpr),h=Math.round(c.clientHeight*dpr);if(!w||!h)return;
+    if(!mirRO)mirSize(c);
+    var w=c._w,h=c._h;if(!w||!h)return;
+    /* nothing to do while the picture and the size are the same as last time */
+    if(c._t===t&&c.width===w&&c.height===h)return;
     if(c.width!==w||c.height!==h){c.width=w;c.height=h}
     var vw=m.videoWidth,vh=m.videoHeight,k=Math.max(w/vw,h/vh),sw=w/k,sh=h/k;
-    try{c.getContext('2d').drawImage(m,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h)}catch(e){}})}
+    try{c.getContext('2d').drawImage(m,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h);c._t=t}catch(e){}})}
 reg(stage,drawMir,0);
 if(hv[0]){['seeked','loadeddata','playing'].forEach(function(n){hv[0].addEventListener(n,drawMir)})}
 requestAnimationFrame(function(){heroBuild();still()});

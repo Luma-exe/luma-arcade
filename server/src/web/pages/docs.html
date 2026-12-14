@@ -12,7 +12,8 @@
 <meta name="theme-color" content="#090b10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <!--
   arcade.lumaplayground.com/docs/ (LumaArcade web/routes/welcome.ts): the setup guide.
   Screenshots are Luma Arcade's own (installer pages, sign-in, touch controls) and
@@ -342,7 +343,7 @@ details .body b{color:var(--txt)}
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="/"><img src="/stream/resources/luma-star-192.png" alt="" width="26" height="26">Luma Arcade</a>
+    <a class="brand" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="26" height="26">Luma Arcade</a>
     <nav class="links" aria-label="Pages">
       <a href="/">Home</a>
       <a href="/howitworks/">How it works</a>
@@ -483,16 +484,16 @@ details .body b{color:var(--txt)}
   <div class="nextrow" aria-label="Pages where you just click Next">
     <p><b>Four pages need nothing from you.</b> Welcome (page 1), License (2), the Luma Arcade folder (12) and You're all set (14). Click <b>Next</b>, <b>I Agree</b>, <b>Next</b> and <b>Finish</b>.</p>
     <div class="thumbs">
-      <a href="/docs/img/setup-01-welcome.png"><img src="/docs/img/setup-01-welcome.png" alt="Page 1, Welcome" width="585" height="445" loading="lazy"><span>1 &middot; Next</span></a>
-      <a href="/docs/img/setup-02-license.png"><img src="/docs/img/setup-02-license.png" alt="Page 2, License" width="585" height="445" loading="lazy"><span>2 &middot; I Agree</span></a>
-      <a href="/docs/img/setup-12-folder.png"><img src="/docs/img/setup-12-folder.png" alt="Page 12, Luma Arcade folder" width="585" height="445" loading="lazy"><span>12 &middot; Next</span></a>
-      <a href="/docs/img/setup-14-done.png"><img src="/docs/img/setup-14-done.png" alt="Page 14, You're all set" width="585" height="445" loading="lazy"><span>14 &middot; Finish</span></a>
+      <a href="/docs/img/setup-01-welcome.png"><img decoding="async" src="/docs/img/setup-01-welcome.png" alt="Page 1, Welcome" width="585" height="445" loading="lazy"><span>1 &middot; Next</span></a>
+      <a href="/docs/img/setup-02-license.png"><img decoding="async" src="/docs/img/setup-02-license.png" alt="Page 2, License" width="585" height="445" loading="lazy"><span>2 &middot; I Agree</span></a>
+      <a href="/docs/img/setup-12-folder.png"><img decoding="async" src="/docs/img/setup-12-folder.png" alt="Page 12, Luma Arcade folder" width="585" height="445" loading="lazy"><span>12 &middot; Next</span></a>
+      <a href="/docs/img/setup-14-done.png"><img decoding="async" src="/docs/img/setup-14-done.png" alt="Page 14, You're all set" width="585" height="445" loading="lazy"><span>14 &middot; Finish</span></a>
     </div>
     <p class="tip" style="margin-top:12px">After Finish: if you made a separate games account, <b>restart the PC</b> (or sign in to that account once), and keep your own account signed out while people play.</p>
   </div>
 
   <div class="step">
-    <figure class="shot"><img src="/docs/img/setup-03-type.png" alt="What do you want to install? Everything is selected" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:27.2%">1</span></figure>
+    <figure class="shot"><img decoding="async" src="/docs/img/setup-03-type.png" alt="What do you want to install? Everything is selected" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:27.2%">1</span></figure>
     <div class="say"><p class="page">Page 3 of 14</p><h3>What do you want to install?</h3>
       <div class="pick"><b>Everything: stream games to a web browser</b>. That's the arcade.</div>
       <p class="mut" style="margin-top:12px">The other two are for other uses: <b style="color:var(--txt)">ES-DE and emulators</b> plays on this PC only (a TV and controller, no streaming), and <b style="color:var(--txt)">Just the emulators</b> is for people who already use another game menu.</p>
@@ -500,7 +501,7 @@ details .body b{color:var(--txt)}
   </div>
 
   <div class="step">
-    <figure class="shot"><img src="/docs/img/setup-04-components.png" alt="Choose Components: Luma Arcade, ES-DE, Iconic theme, Emulators and Sunshine all ticked" width="585" height="445" loading="lazy"><span class="pin" style="--x:38.5%;--y:56.2%">1</span></figure>
+    <figure class="shot"><img decoding="async" src="/docs/img/setup-04-components.png" alt="Choose Components: Luma Arcade, ES-DE, Iconic theme, Emulators and Sunshine all ticked" width="585" height="445" loading="lazy"><span class="pin" style="--x:38.5%;--y:56.2%">1</span></figure>
     <div class="say"><p class="page">Page 4 of 14</p><h3>Choose components</h3><p class="mut">The parts that make up the arcade:</p>
       <ul class="plain"><li><b>Luma Arcade</b>: the website your friends open.</li><li><b>Sunshine</b>: turns the PC's screen into a video stream using the graphics card.</li><li><b>ES-DE</b> and its <b>Iconic theme</b>: the console-style game menu.</li><li><span class="mk">1</span><b>Emulators</b>: click the <kbd>+</kbd> to pick consoles. RetroArch covers NES, SNES, Mega Drive, Game Boy, N64 and more; there are separate ones for PlayStation 1 to 3, PSP and Vita, GameCube and Wii, Wii U, DS and 3DS, Dreamcast, and Xbox.</li></ul>
       <div class="pick">Leave everything ticked unless you know you don't want something.</div>
@@ -508,12 +509,12 @@ details .body b{color:var(--txt)}
   </div>
 
   <div class="step">
-    <figure class="shot"><img src="/docs/img/setup-05-windows-home.png" alt="Which Windows is this? Windows 10 or 11 is detected and selected" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:27.2%">1</span></figure>
+    <figure class="shot"><img decoding="async" src="/docs/img/setup-05-windows-home.png" alt="Which Windows is this? Windows 10 or 11 is detected and selected" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:27.2%">1</span></figure>
     <div class="say"><p class="page">Page 5 of 14</p><h3>Which Windows is this?</h3><p class="mut">Setup detects it and marks it "(detected)".</p><div class="pick">Keep the detected one.</div><p class="tip">On <b>Windows Server</b>, Setup also turns the sound on and offers the fixes Server needs. Some anti-cheat and Microsoft Store games won't run on Server.</p></div>
   </div>
 
   <div class="step">
-    <figure class="shot"><img src="/docs/img/setup-06-hardware.png" alt="This PC's hardware: the graphics card found, and the virtual display option" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:26%">1</span><span class="pin g" style="--x:-2.6%;--y:41.6%">2</span></figure>
+    <figure class="shot"><img decoding="async" src="/docs/img/setup-06-hardware.png" alt="This PC's hardware: the graphics card found, and the virtual display option" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:26%">1</span><span class="pin g" style="--x:-2.6%;--y:41.6%">2</span></figure>
     <div class="say"><p class="page">Page 6 of 14</p><h3>This PC's hardware</h3>
       <ol><li>The <b>graphics card</b> Setup found. Sunshine uses it to encode the video, so streaming barely touches the processor.</li><li><b>Virtual display</b>: Sunshine can only stream a screen that's switched on. If the PC has no monitor plugged in (or it's often off), tick this.</li></ol>
       <div class="pick">Tick <b>Virtual display</b> if there's no monitor. Otherwise Next.</div>
@@ -521,7 +522,7 @@ details .body b{color:var(--txt)}
   </div>
 
   <div class="step">
-    <figure class="shot"><img src="/docs/img/setup-07-controllers.png" alt="Controllers: Xbox 360 controllers recommended, with the controller drivers below" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:36.4%">1</span><span class="pin g" style="--x:-2.6%;--y:67.4%">2</span></figure>
+    <figure class="shot"><img decoding="async" src="/docs/img/setup-07-controllers.png" alt="Controllers: Xbox 360 controllers recommended, with the controller drivers below" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:36.4%">1</span><span class="pin g" style="--x:-2.6%;--y:67.4%">2</span></figure>
     <div class="say"><p class="page">Page 7 of 14</p><h3>Controllers</h3><p class="mut">Each friend's controller (or their phone's on-screen buttons) shows up on your PC as if it were plugged in.</p>
       <ol><li><b>Xbox 360 controllers</b> work in nearly every PC game and emulator.</li><li>The <b>drivers</b> below make that possible. Keep them ticked.</li></ol>
       <div class="pick"><b>Xbox 360 controllers</b> (recommended).</div>
@@ -529,7 +530,7 @@ details .body b{color:var(--txt)}
   </div>
 
   <div class="step">
-    <figure class="shot"><img src="/docs/img/setup-08-account.png" alt="Which Windows account should run the games: a separate account named Arcade with a password" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:46%">1</span><span class="pin g" style="--x:-2.6%;--y:57.2%">2</span><span class="pin g" style="--x:-2.6%;--y:69%">3</span></figure>
+    <figure class="shot"><img decoding="async" src="/docs/img/setup-08-account.png" alt="Which Windows account should run the games: a separate account named Arcade with a password" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:46%">1</span><span class="pin g" style="--x:-2.6%;--y:57.2%">2</span><span class="pin g" style="--x:-2.6%;--y:69%">3</span></figure>
     <div class="say"><p class="page" id="pg8">Page 8 of 14</p><h3>Which Windows account runs the games?</h3><p class="mut">Whoever is streaming sees and controls that account's desktop. A separate account keeps your files, browser and saved passwords out of reach.</p>
       <ol><li><b>A separate account just for games</b>. Setup makes it for you, named "Arcade".</li><li>Give it a <b>password</b> (twice). You won't type it day to day.</li><li><b>Sign in automatically</b> lets the arcade come back on its own after a restart.</li></ol>
       <div class="pick">The defaults: a separate account, signing in automatically.</div>
@@ -537,7 +538,7 @@ details .body b{color:var(--txt)}
   </div>
 
   <div class="step">
-    <figure class="shot"><img src="/docs/img/setup-09-admin.png" alt="Your admin account: name, password and again, with an example filled in" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:48.6%">1</span><span class="pin g" style="--x:-2.6%;--y:69.6%">2</span></figure>
+    <figure class="shot"><img decoding="async" src="/docs/img/setup-09-admin.png" alt="Your admin account: name, password and again, with an example filled in" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:48.6%">1</span><span class="pin g" style="--x:-2.6%;--y:69.6%">2</span></figure>
     <div class="say"><p class="page" id="pg9">Page 9 of 14</p><h3>Your admin account</h3>
       <ol><li>The <b>name and password you'll sign in to Luma Arcade with</b>. At least 8 characters; make it strong if the arcade will be on the internet.</li><li>Keep this ticked: Setup gives Sunshine the same sign-in and links the two, which saves three fiddly steps later.</li></ol>
       <div class="pick">Choose a name and password, and <b>write them down</b>.</div>
@@ -545,7 +546,7 @@ details .body b{color:var(--txt)}
   </div>
 
   <div class="step">
-    <figure class="shot"><img src="/docs/img/setup-10-network.png" alt="Playing from other devices: HTTPS on the home network, and an optional tunnel token" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:27%">1</span><span class="pin" style="--x:21%;--y:69%">2</span></figure>
+    <figure class="shot"><img decoding="async" src="/docs/img/setup-10-network.png" alt="Playing from other devices: HTTPS on the home network, and an optional tunnel token" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:27%">1</span><span class="pin" style="--x:21%;--y:69%">2</span></figure>
     <div class="say"><p class="page" id="pg10">Page 10 of 14</p><h3>Playing from other devices</h3>
       <ol><li><b>HTTPS on the home network</b>. Browsers only allow controllers and full screen on secure pages, so keep it ticked.</li><li><b>Tunnel token</b> for playing away from home. Leave it empty for now if you like. <a href="#p-away">Getting a token</a> is explained below.</li></ol>
       <div class="pick">Keep HTTPS on. Paste a token only if you have one.</div>
@@ -553,14 +554,14 @@ details .body b{color:var(--txt)}
   </div>
 
   <div class="step">
-    <figure class="shot"><img src="/docs/img/setup-11-seats.png" alt="Extra seats, unticked" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:27%">1</span></figure>
+    <figure class="shot"><img decoding="async" src="/docs/img/setup-11-seats.png" alt="Extra seats, unticked" width="585" height="445" loading="lazy"><span class="pin g" style="--x:-2.6%;--y:27%">1</span></figure>
     <div class="say"><p class="page">Page 11 of 14</p><h3>Extra seats</h3><p class="mut">For several people playing <i>different</i> games at once, each on their own Windows inside the PC. It needs a powerful PC, a Windows .iso and about an hour per seat.</p><div class="pick">Leave it <b>off</b> to start with. You can add seats any time in Settings.</div></div>
   </div>
 
   
 
   <div class="step">
-    <figure class="shot"><img src="/docs/img/setup-13-games-folder.png" alt="Games folder: C:\Games, with the Install button" width="585" height="445" loading="lazy"><span class="pin" style="--x:39%;--y:63%">1</span></figure>
+    <figure class="shot"><img decoding="async" src="/docs/img/setup-13-games-folder.png" alt="Games folder: C:\Games, with the Install button" width="585" height="445" loading="lazy"><span class="pin" style="--x:39%;--y:63%">1</span></figure>
     <div class="say"><p class="page">Page 13 of 14</p><h3>Games folder</h3><p class="mut">ES-DE, the emulators and your retro games live here, so pick a drive with plenty of space. Every account on the PC can use it.</p><div class="pick"><code>C:\Games</code>, or a bigger drive like <code>D:\Games</code>. Then <b>Install</b>.</div><p class="tip">Installing takes a while: most of it is downloading. Leave the PC on and let it finish.</p></div>
   </div>
 
@@ -572,7 +573,7 @@ details .body b{color:var(--txt)}
   <div class="part-h"><span class="n">3</span><h2>Sign in on the PC</h2></div>
   <p class="intro">Open a browser on the gaming PC and go to <code>http://localhost:7777</code>. Sign in with the admin name and password from page 9.</p>
   <div class="two">
-    <figure><img class="ui" src="/docs/img/signin.png" alt="Luma Arcade's sign-in page" width="1100" height="700" loading="lazy"><figcaption class="cap"><b>The sign-in page.</b> Your friends see this too, at your arcade's address.</figcaption></figure>
+    <figure><img decoding="async" class="ui" src="/docs/img/signin.png" alt="Luma Arcade's sign-in page" width="1100" height="700" loading="lazy"><figcaption class="cap"><b>The sign-in page.</b> Your friends see this too, at your arcade's address.</figcaption></figure>
     <div>
       <h3 style="margin-bottom:12px">What's already done for you</h3>
       <ol class="steps">
@@ -739,13 +740,13 @@ details .body b{color:var(--txt)}
       <li><h3>Once in a while: send a guest link</h3><p>No account needed. It works for the time you choose and ends by itself. You can see who's using one, message them, or switch it off.</p></li>
       <li><h3>Right now: invite them into your game</h3><p>While playing, open <b>People</b> and invite someone straight in. Up to four players; their controller becomes the next player. Or make a link right there.</p></li>
     </ul>
-    <figure><img class="ui" src="/landing-media/ui/invite.png" alt="The Play together dialog: invite friends by name as a player or to watch, or make a link" width="720" height="406" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption class="cap"><b>Play together</b>, inside a game: invite by name, to play or to watch, or make a link.</figcaption></figure>
+    <figure><img decoding="async" class="ui" src="/landing-media/ui/invite.png" alt="The Play together dialog: invite friends by name as a player or to watch, or make a link" width="720" height="406" loading="lazy" onerror="this.closest('figure').hidden=true"><figcaption class="cap"><b>Play together</b>, inside a game: invite by name, to play or to watch, or make a link.</figcaption></figure>
   </div>
 
   <h3 style="margin:44px 0 14px">On a phone, the screen is the controller</h3>
   <div class="two">
-    <figure><img class="ui" src="/docs/img/touch-pad.png" alt="Phone screen with on-screen gamepad: sticks, D-pad, face buttons and shoulder buttons" width="722" height="334" loading="lazy"><figcaption class="cap"><b>Standard pad.</b> Sticks, D-pad, face buttons, bumpers and triggers.</figcaption></figure>
-    <figure><img class="ui" src="/docs/img/touch-racing.png" alt="Phone screen with the racing layout: analog gas and brake pedals" width="722" height="334" loading="lazy"><figcaption class="cap"><b>Racing layout.</b> Analog gas and brake pedals; tilt the phone to steer.</figcaption></figure>
+    <figure><img decoding="async" class="ui" src="/docs/img/touch-pad.png" alt="Phone screen with on-screen gamepad: sticks, D-pad, face buttons and shoulder buttons" width="722" height="334" loading="lazy"><figcaption class="cap"><b>Standard pad.</b> Sticks, D-pad, face buttons, bumpers and triggers.</figcaption></figure>
+    <figure><img decoding="async" class="ui" src="/docs/img/touch-racing.png" alt="Phone screen with the racing layout: analog gas and brake pedals" width="722" height="334" loading="lazy"><figcaption class="cap"><b>Racing layout.</b> Analog gas and brake pedals; tilt the phone to steer.</figcaption></figure>
   </div>
   <p class="tip" style="margin-top:22px">Bluetooth and USB gamepads work in the browser too. Turn the phone sideways for the full picture.</p>
 </section>

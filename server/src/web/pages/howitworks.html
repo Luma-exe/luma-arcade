@@ -12,7 +12,8 @@
 <meta name="theme-color" content="#090b10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <!--
   arcade.lumaplayground.com/howitworks/ (LumaArcade web/routes/welcome.ts): what happens between a button press and the game, and every feature, for visitors. Linked from the welcome page ("/") and back.
   Gameplay clips, covers and stills come from <data dir>/landing-media/ (served
@@ -49,6 +50,7 @@ h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
 ul,ol{padding:0;list-style:none}
 a{color:inherit}
 canvas,video{display:block}
+canvas.v{object-fit:fill}
 img{display:block}
 ::selection{background:var(--b);color:#fff}
 :focus-visible{outline:2px solid var(--bl);outline-offset:3px}
@@ -375,7 +377,7 @@ figcaption b{color:var(--txt);font-weight:600}
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="/"><img src="/stream/resources/luma-star-192.png" alt="" width="26" height="26">Luma Arcade</a>
+    <a class="brand" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="26" height="26">Luma Arcade</a>
     <nav class="links" aria-label="Pages">
       <a class="back" href="/">Home</a>
       <a aria-current="page" href="/howitworks/">How it works</a>
@@ -403,7 +405,7 @@ figcaption b{color:var(--txt);font-weight:600}
         <div class="nd sm" data-i="1" data-v="3.1"><b>Encode</b><small>H.265 on the GPU</small><em class="ms">3.1 ms</em></div>
         <div class="nd sm" data-i="2" data-v="0.7"><b>Front door</b><small>sign-in, turns</small><em class="ms">0.7 ms</em></div>
         <div class="nd sm" data-i="3" data-v="0.5"><b>Network</b><small>direct UDP, WebRTC</small><em class="ms">0.5 ms</em></div>
-        <div class="nd ph" data-i="4" data-v="0.4"><div class="phone"><div class="scr" id="rtPhScr"><video class="v rv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="metadata"></video><div class="tc"><i class="dpd"></i><i class="fb a" id="rtA">A</i></div></div></div><div class="nl">phone<em>decode 0.4 ms</em><span class="st" id="rtSt">frame out</span></div></div>
+        <div class="nd ph" data-i="4" data-v="0.4"><div class="phone"><div class="scr" id="rtPhScr"><canvas class="v mir" aria-hidden="true" style="background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat"></canvas><div class="tc"><i class="dpd"></i><i class="fb a" id="rtA">A</i></div></div></div><div class="nl">phone<em>decode 0.4 ms</em><span class="st" id="rtSt">frame out</span></div></div>
         <i class="pdot" id="rtP"></i>
       </div>
       <div class="read"><span class="tot"><b id="rtMs">&asymp;5 ms</b>stream delay, home network<small>One real session, read from Luma's stats panel: the frame's trip from the encoder to the browser's screen buffer (3.1 + 0.7 + 0.5 + 0.4 ms). It is not total input lag. A friend in another house adds their own trip across the internet: 22 ms there and back, typically, in our play log.</small></span></div>
@@ -479,7 +481,7 @@ figcaption b{color:var(--txt);font-weight:600}
   <section class="wrap sec" aria-labelledby="h-need">
     <div class="needs">
       <figure class="sp-m">
-        <img class="shotimg" src="/landing-media/ui/stats.png" alt="Luma's in-stream quick controls: Fullscreen, Stats, Alt+Tab, Keyboard, Send keys, Windows key, Exit, a volume slider and the list of players, over Forza Horizon 2." width="720" height="406" loading="lazy">
+        <img decoding="async" class="shotimg" src="/landing-media/ui/stats.png" alt="Luma's in-stream quick controls: Fullscreen, Stats, Alt+Tab, Keyboard, Send keys, Windows key, Exit, a volume slider and the list of players, over Forza Horizon 2." width="720" height="406" loading="lazy">
         <figcaption><b>Quick controls and the stats panel.</b> Luma shows how the connection is doing over a running game, so you can check the numbers above yourself.</figcaption>
       </figure>
       <div>
@@ -581,6 +583,7 @@ if(RM){
     if(v.readyState>=1)seek();else v.addEventListener('loadedmetadata',seek,{once:true});
     v.addEventListener('play',function(){v.pause()})});
 }else setInterval(function(){
+  if(D.hidden)return;
   groups.forEach(function(g){var on=shown(g.m)&&VIS.get(g.node)!==false;
     if(!on){if(g.on){g.vs.forEach(function(v){v.pause()});g.on=false}return}
     if(!g.on){g.on=true;g.restart();return}
@@ -603,7 +606,25 @@ var rtV=rtNodes.map(function(n){return parseFloat(n.getAttribute('data-v'))||0})
   if(!('IntersectionObserver' in window)){lz.forEach(load);return}
   var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);load(e.target)}})},{rootMargin:'200px 0px'});
   lz.forEach(function(v){o.observe(v)})})();
-group($$('.rv'),rt);
+var rv=$$('.rv'),mirs=$$('.mir');
+group(rv,rt);
+/* the phone shows the PC's one decoded picture (one decode, not two) */
+/* a screen's pixel size, kept from its ResizeObserver instead of read every frame */
+function mirSize(c){var dpr=Math.min(devicePixelRatio||1,2);c._w=Math.round(c.clientWidth*dpr);c._h=Math.round(c.clientHeight*dpr)}
+var mirRO='ResizeObserver' in window?new ResizeObserver(function(es){es.forEach(function(e){mirSize(e.target)})}):null;
+mirs.forEach(function(c){mirSize(c);if(mirRO)mirRO.observe(c)});
+function drawMir(){var m=rv[0];if(!m||m.readyState<2||!m.videoWidth||D.hidden)return;
+  var t=m.currentTime;
+  mirs.forEach(function(c){if(!shown(c))return;
+    if(!mirRO)mirSize(c);
+    var w=c._w,h=c._h;if(!w||!h)return;
+    /* nothing to do while the picture and the size are the same as last time */
+    if(c._t===t&&c.width===w&&c.height===h)return;
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    var vw=m.videoWidth,vh=m.videoHeight,k=Math.max(w/vw,h/vh),sw=w/k,sh=h/k;
+    try{c.getContext('2d').drawImage(m,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h);c._t=t}catch(e){}})}
+reg(rt,drawMir,0);
+if(rv[0]){['seeked','loadeddata','playing'].forEach(function(n){rv[0].addEventListener(n,drawMir)})}
 solo($('#joinClip'));
 function rtBuild(){
   if(!shown(rt))return;
