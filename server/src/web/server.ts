@@ -23,6 +23,7 @@ import { MOONLIGHT_PATH_PREFIX } from "../remote/moonlightWebStream.js";
 import { TRUSTED_PROXIES, httpsUpgradeUrl, isViaTunnel } from "./requestOrigin.js";
 import { registerHttpsRoutes, startHttps } from "./https.js";
 import { problemLogHook } from "./diagnostics.js";
+import { chooseEncoding, compressAsync, withVaryEncoding } from "./encoding.js";
 import { createServerLogStream } from "../process/logFile.js";
 
 function securityHeaders(request: FastifyRequest, reply: FastifyReply): void {
@@ -60,6 +61,29 @@ export function isCrossSiteWrite(request: FastifyRequest): boolean {
   return !(isLoopbackHost(originHost) && isLoopbackHost(host));
 }
 
+/** Smaller JSON answers aren't worth the work. */
+const MIN_JSON_COMPRESS = 1024;
+
+/** A big JSON answer (a string or buffer, not a stream) compressed for a
+ * browser that takes it. Anything already encoded, not a plain 200, or the
+ * speed test (which measures raw bytes) is left alone. */
+export function compressJson(request: FastifyRequest, reply: FastifyReply, payload: unknown): unknown | Promise<unknown> {
+  if (typeof payload !== "string" && !Buffer.isBuffer(payload)) return payload;
+  if (reply.statusCode !== 200 || payload.length < MIN_JSON_COMPRESS) return payload;
+  if (reply.getHeader("content-encoding") || reply.getHeader("etag")) return payload;
+  if (!String(reply.getHeader("content-type") ?? "").toLowerCase().startsWith("application/json")) return payload;
+  if (request.url.split("?")[0].startsWith("/api/speedtest")) return payload;
+  const encoding = chooseEncoding(request.headers["accept-encoding"]);
+  if (!encoding) {
+    reply.header("vary", withVaryEncoding(reply.getHeader("vary")));
+    return payload;
+  }
+  return compressAsync(encoding, payload).then((body) => {
+    reply.header("content-encoding", encoding).header("vary", withVaryEncoding(reply.getHeader("vary"))).header("content-length", body.length);
+    return body;
+  });
+}
+
 /** Hooks every request goes through. */
 export function registerRequestHooks(app: FastifyInstance): void {
   // From the internet it's https only (requestOrigin.ts: Safari on http://
@@ -74,9 +98,18 @@ export function registerRequestHooks(app: FastifyInstance): void {
 
   // The proxied /stream replies carry moonlight-web-stream's own headers,
   // which are copied over the ones set above: set ours again on the way out.
-  app.addHook("onSend", async (request, reply, payload) => {
+  // (A callback hook, not an async one: for every reply that isn't big JSON
+  // this adds no waiting at all, so a hook that answered early, like the
+  // proxy's path gate, is never overtaken by its own handler.)
+  app.addHook("onSend", (request, reply, payload, done) => {
     securityHeaders(request, reply);
-    return payload;
+    try {
+      const result = compressJson(request, reply, payload);
+      if (result instanceof Promise) result.then((p) => done(null, p as string), (err) => done(err));
+      else done(null, result as string);
+    } catch (err) {
+      done(err as Error);
+    }
   });
 }
 

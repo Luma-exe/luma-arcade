@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { createReadStream, readFileSync, statSync } from "node:fs";
+import { createReadStream, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getSetting } from "../../config/settings.js";
@@ -8,6 +8,7 @@ import { dataPath } from "../../platform.js";
 import { MOONLIGHT_PATH_PREFIX } from "../../remote/moonlightWebStream.js";
 import { notify } from "../notify.js";
 import { clientIp } from "../requestOrigin.js";
+import { etagMatches, fileInfo } from "../fileEtag.js";
 import { memoPage, sendPage } from "../htmlEtag.js";
 import { PITCH, SLOGAN, siteOrigin, withPreview } from "../linkPreview.js";
 import { appVersion } from "../../remote/updateCheck.js";
@@ -160,18 +161,13 @@ export async function registerWelcomeRoutes(app: FastifyInstance) {
     const { file } = request.params;
     if (!DOCS_IMG.test(file)) return reply.code(404).send({ error: "Not found" });
     const full = path.join(PAGES, "docs-img", file);
-    let size: number;
-    try {
-      const st = statSync(full);
-      if (!st.isFile()) throw new Error("not a file");
-      size = st.size;
-    } catch {
-      return reply.code(404).send({ error: "Not found" });
-    }
+    const info = await fileInfo(full);
+    if (!info) return reply.code(404).send({ error: "Not found" });
+    reply.header("cache-control", "public, max-age=86400").header("etag", info.etag);
+    if (etagMatches(request.headers["if-none-match"], info.etag)) return reply.code(304).send();
     return reply
       .header("content-type", MEDIA_TYPES[file.slice(file.lastIndexOf(".") + 1)])
-      .header("cache-control", "public, max-age=86400")
-      .header("content-length", size)
+      .header("content-length", info.size)
       .send(createReadStream(full));
   });
 
@@ -179,20 +175,17 @@ export async function registerWelcomeRoutes(app: FastifyInstance) {
   app.get<{ Params: { dir: string; file: string } }>("/landing-media/:dir/:file", async (request, reply) => {
     const { dir, file } = request.params;
     if (!MEDIA_DIRS.has(dir) || !MEDIA_FILE.test(file)) return reply.code(404).send({ error: "Not found" });
-    let size: number;
     const full = mediaFile(dir, file);
-    try {
-      const st = statSync(full);
-      if (!st.isFile()) throw new Error("not a file");
-      size = st.size;
-    } catch {
-      return reply.code(404).send({ error: "Not found" });
-    }
+    const info = await fileInfo(full);
+    if (!info) return reply.code(404).send({ error: "Not found" });
+    const size = info.size;
     reply
       .header("content-type", MEDIA_TYPES[file.slice(file.lastIndexOf(".") + 1)])
       .header("cache-control", "public, max-age=86400")
+      .header("etag", info.etag)
       .header("accept-ranges", "bytes");
     const range = request.headers.range;
+    if (!range && etagMatches(request.headers["if-none-match"], info.etag)) return reply.code(304).send();
     if (range && file.endsWith(".mp4")) {
       const r = parseRange(range, size);
       if (!r) return reply.code(416).header("content-range", `bytes */${size}`).send();

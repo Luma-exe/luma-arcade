@@ -128,6 +128,12 @@ export async function registerMoonlightRoutes(app: FastifyInstance) {
             return;
           }
         }
+        // A game's cover art changes only on a forced refresh: let the browser
+        // keep it for an hour instead of fetching every cover on every visit.
+        if (appImageCacheable(req.method, proxyPath(req), req.url, reply.statusCode)) {
+          reply.header("cache-control", APP_IMAGE_CACHE_CONTROL).removeHeader("pragma");
+          reply.removeHeader("expires");
+        }
         if (isAppListRequest(req, PROXY_PREFIX)) {
           void filterAppList(req, reply as never, res as unknown as { stream: Readable });
         } else {
@@ -184,6 +190,15 @@ function isStopSessionRequest(request: FastifyRequest): boolean {
 
 function isLoginRequest(request: FastifyRequest): boolean {
   return request.method === "POST" && proxyPath(request)?.toLowerCase() === `${PROXY_PREFIX}/api/login`;
+}
+
+export const APP_IMAGE_CACHE_CONTROL = "private, max-age=3600";
+
+/** True for a successful game-cover answer that wasn't asked to refresh. */
+export function appImageCacheable(method: string, path: string | null, url: string | undefined, status: number): boolean {
+  if (method !== "GET" || status !== 200 || path?.toLowerCase() !== `${PROXY_PREFIX}/api/app/image`) return false;
+  const query = new URLSearchParams((url ?? "").split("#")[0].split("?")[1] ?? "");
+  return !query.getAll("force_refresh").some((v) => v.toLowerCase() === "true");
 }
 
 /** The URL's path as sent (query stripped), to tell if normalizing changed it. */

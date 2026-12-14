@@ -4,6 +4,7 @@ import { createReadStream, statSync } from "node:fs";
 import path from "node:path";
 import { getDb } from "../../db/index.js";
 import { coverFile, currentGame, gamesByUser, lastGameFor, launchableGames, playById, takeQueuedLaunch, type GamePlay } from "../games.js";
+import { etagMatches, fileInfo } from "../fileEtag.js";
 import { playSummary } from "../playLog.js";
 import { requireAuth } from "../session.js";
 import { currentPlayer, isPlayingNow, nowStreaming } from "../sessions.js";
@@ -91,9 +92,13 @@ export async function registerGameRoutes(app: FastifyInstance) {
     const play = playById(Number(request.params.id));
     const file = play ? coverFile(play) : null;
     if (!file) return reply.code(404).send({ error: "No cover" });
+    const info = await fileInfo(file);
+    if (!info) return reply.code(404).send({ error: "No cover" });
+    reply.header("cache-control", "private, max-age=86400").header("etag", info.etag);
+    if (etagMatches(request.headers["if-none-match"], info.etag)) return reply.code(304).send();
     return reply
-      .header("cache-control", "private, max-age=86400")
       .type(IMAGE_TYPES[path.extname(file).toLowerCase()] ?? "application/octet-stream")
+      .header("content-length", info.size)
       .send(createReadStream(file));
   });
 
