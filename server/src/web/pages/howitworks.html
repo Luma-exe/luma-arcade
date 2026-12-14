@@ -9,11 +9,7 @@
 <link rel="icon" href="/stream/resources/luma-star-64.png" sizes="64x64" type="image/png">
 <link rel="icon" href="/stream/resources/luma-star-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/stream/resources/luma-star-apple-180.png">
-<meta name="theme-color" content="#090b10">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
+<meta name="theme-color" content="#0054e3">
 <!--
   arcade.lumaplayground.com/howitworks/ (LumaArcade web/routes/welcome.ts): what happens between a button press and the game, and every feature, for visitors. Linked from the welcome page ("/") and back.
   Gameplay clips, covers and stills come from <data dir>/landing-media/ (served
@@ -34,18 +30,608 @@
 })();
 </script>
 <style>
-:root{
-  --bg:#090b10; --bg2:#0e131d; --win:#11151d; --win2:#171c27; --line:#232b3a; --line2:#3a4764;
-  --txt:#e9edf4; --mut:#b4bece; --dim:#97a4b9;
-  --b:#2f8cff; --b2:#1f6fd1; --b3:#1a5fb8; --bl:#8cc8ff;
-  --p1:#2f8cff; --p2:#e8765c; --p3:#4cc2a1; --p4:#e2b04a; --ink:#07101f;
-  --sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
-  --max:1344px; --g:48px;
-}
-*{box-sizing:border-box}
-html{background:var(--bg);scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+/* xp-shell: shared with welcome/docs/howitworks */
+  html, body { margin: 0; padding: 0; background: #2b6dd8; }
+  .xp-desktop, .xp-desktop * { box-sizing: border-box; }
+  .xp-desktop {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    font-family: Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif;
+    font-size: 12px; line-height: 1.38; color: #111111;
+    background:
+      radial-gradient(ellipse 95% 42% at 22% 96%, #56a825 0%, #3d8e1a 52%, transparent 53%),
+      radial-gradient(ellipse 110% 48% at 78% 100%, #70be31 0%, #4b9c1f 55%, transparent 56%),
+      radial-gradient(ellipse 46% 18% at 76% 14%, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.16) 58%, transparent 72%),
+      radial-gradient(ellipse 32% 14% at 24% 11%, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.12) 60%, transparent 74%),
+      linear-gradient(180deg, #2b6dd8 0%, #589af2 42%, #97c7fb 74%, #6db33f 75%, #469020 100%);
+    background-attachment: fixed;
+  }
+  .xp-desktop a { color: #0046d5; }
+  .xp-stage { flex: 1 1 auto; width: 100%; max-width: 1180px; margin: 0 auto; padding: 14px 12px 18px; }
+  .xp-desktop-icons { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 8px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0,20,60,0.85); }
+  .xp-desktop-crumbs { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .xp-desk-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; background: rgba(13,47,114,0.45); border: 1px solid rgba(255,255,255,0.28); border-radius: 3px; font-size: 10.5px; color: #eef6ff; text-decoration: none; }
+  .xp-desk-chip img { width: 13px; height: 13px; display: block; }
+  .xp-desktop a.xp-desk-chip { color: #eef6ff; }
+  .xp-mono { font-family: 'Lucida Console', 'Courier New', monospace; }
+  .xp-window {
+    width: 100%;
+    border-radius: 8px 8px 3px 3px;
+    border: 3px solid #0054e3;
+    border-top: 0;
+    background: #ece9d8;
+    box-shadow:
+      0 6px 18px rgba(4, 24, 68, 0.48),
+      inset 0 0 0 1px #7fb2ff;
+    overflow: hidden;
+  }
+  .xp-titlebar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 7px 5px 8px;
+    background: linear-gradient(
+      180deg,
+      #3f8cf3 0%,
+      #2773eb 10%,
+      #0058ee 24%,
+      #1b6ef3 48%,
+      #3593ff 52%,
+      #0c5ce6 82%,
+      #0042c7 96%,
+      #0036a8 100%
+    );
+    border-bottom: 1px solid #002e8a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.52);
+    user-select: none;
+  }
+
+  .xp-title-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .xp-title-icon {
+    width: 16px;
+    height: 16px;
+    display: block;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+  }
+
+  .xp-title-text {
+    font-weight: 700;
+    font-size: 12.5px;
+    color: #ffffff;
+    text-shadow: 1px 1px 1px rgba(0, 24, 78, 0.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.1px;
+  }
+
+  .xp-title-controls {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .xp-win-btn {
+    width: 21px;
+    height: 21px;
+    border-radius: 3px;
+    border: 1px solid #ffffff;
+    box-shadow: inset 0 -1px 2px rgba(0, 32, 100, 0.55), 0 1px 1px rgba(0, 22, 70, 0.45);
+    background: linear-gradient(180deg, #62a5ff 0%, #2b75ec 45%, #1659d1 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 11px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .xp-win-btn:hover {
+    filter: brightness(1.1);
+  }
+
+  .xp-win-btn.close {
+    background: linear-gradient(180deg, #f29a85 0%, #df5034 48%, #b92812 100%);
+  }
+  .xp-toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    background: linear-gradient(180deg, #f8f7f2 0%, #ece9d8 60%, #e1ddcb 100%);
+    border-bottom: 1px solid #aca899;
+    flex-wrap: wrap;
+  }
+
+  .xp-menubar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .xp-menu-item {
+    padding: 2px 7px;
+    font-size: 11.5px;
+    color: #1f1f1f;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    cursor: pointer;
+    background: transparent;
+    font-family: inherit;
+  }
+
+  .xp-menu-item:hover,
+  .xp-menu-item.active {
+    background: #316ac5;
+    color: #ffffff;
+    border-color: #204d94;
+  }
+
+  .xp-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  /* Classic XP Beveled 3D Push-Buttons */
+  .xp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 4px 10px;
+    font-family: Tahoma, 'Segoe UI', Geneva, sans-serif;
+    font-size: 11.5px;
+    color: #111111;
+    background: linear-gradient(180deg, #ffffff 0%, #f5f4ee 48%, #e5e2d7 88%, #d6d2c4 100%);
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 0 #ffffff, inset 0 -1px 0 #c9c4b4;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .xp-btn:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #f9f8f3 48%, #ece8db 88%, #dcd7c6 100%);
+    box-shadow: inset 0 0 0 1px #f3c469, inset 0 1px 0 #ffffff;
+  }
+
+  .xp-btn:active {
+    background: linear-gradient(180deg, #dcd9cc 0%, #eae7dc 100%);
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  .xp-btn-sm {
+    padding: 2px 8px;
+    font-size: 11px;
+  }
+
+  .xp-btn-primary {
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 1px rgba(0, 42, 16, 0.72);
+    background: linear-gradient(180deg, #6bd25c 0%, #44b137 46%, #2f9624 52%, #247e1c 100%);
+    border: 1px solid #155c10;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.65),
+      inset 0 -1px 0 rgba(0, 50, 0, 0.35),
+      0 0 0 2px #78b3ff;
+  }
+
+  .xp-btn-primary:hover {
+    background: linear-gradient(180deg, #7be06b 0%, #4ec240 46%, #36a62a 52%, #298e20 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      0 0 0 2px #3b8ef3;
+  }
+
+  .xp-btn-blue {
+    font-weight: 700;
+    color: #ffffff;
+    text-shadow: 0 1px 1px rgba(0, 26, 80, 0.75);
+    background: linear-gradient(180deg, #5da4ff 0%, #2773eb 48%, #1056d1 52%, #0c47b8 100%);
+    border: 1px solid #073387;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+
+  .xp-btn-blue:hover {
+    filter: brightness(1.07);
+  }
+  .xp-tabs-wrap {
+    padding: 8px 10px 0 10px;
+    background: #ece9d8;
+  }
+
+  .xp-tab-strip {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    position: relative;
+    z-index: 2;
+    padding-left: 2px;
+    flex-wrap: wrap;
+  }
+
+  .xp-tab {
+    appearance: none;
+    font-family: Tahoma, 'Segoe UI', Geneva, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: #262626;
+    padding: 5px 13px 5px 11px;
+    background: linear-gradient(180deg, #ffffff 0%, #f1efe7 55%, #e2dfd2 100%);
+    border: 1px solid #919b9c;
+    border-bottom: 1px solid #919b9c;
+    border-radius: 4px 4px 0 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    top: 1px;
+  }
+
+  .xp-tab:hover:not(.active) {
+    background: linear-gradient(180deg, #ffffff 0%, #faf8f2 60%, #ece9dc 100%);
+    border-top: 2px solid #f0b557;
+    padding-top: 4px;
+  }
+
+  .xp-tab.active {
+    font-weight: 700;
+    color: #0b2c68;
+    background: linear-gradient(180deg, #ffffff 0%, #faf9f5 45%, #f7f6f0 100%);
+    border-color: #919b9c;
+    border-bottom-color: #f7f6f0;
+    border-top: 3px solid #e68b2c;
+    padding-top: 4px;
+    padding-bottom: 6px;
+    z-index: 3;
+  }
+
+  .xp-tab-badge {
+    font-size: 10px;
+    padding: 0 5px;
+    border-radius: 2px;
+    background: #e1ebf9;
+    color: #164899;
+    border: 1px solid #a8c4ec;
+    font-weight: 700;
+  }
+
+  .xp-tab.active .xp-tab-badge {
+    background: #dcebff;
+    color: #0b3c8a;
+  }
+
+  .xp-sheet {
+    background: #f7f6f0;
+    border: 1px solid #919b9c;
+    border-radius: 0 3px 3px 3px;
+    padding: 10px;
+    box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 rgba(255, 255, 255, 0.7);
+    margin-bottom: 8px;
+  }
+
+  .xp-panel {
+    display: none;
+  }
+
+  .xp-panel.active {
+    display: block;
+  }
+
+  /* Classic XP Groupbox (<fieldset> style) */
+  .xp-group {
+    border: 1px solid #aca899;
+    border-radius: 4px;
+    padding: 9px 10px 10px 10px;
+    margin: 0;
+    min-width: 0;
+    background: #f7f6f0;
+    box-shadow: inset 0 1px 0 #ffffff;
+  }
+
+  .xp-group + .xp-group {
+    margin-top: 10px;
+  }
+
+  .xp-group legend {
+    padding: 0 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #0046d5;
+    letter-spacing: 0.1px;
+  }
+  .led {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 0, 0, 0.35);
+    flex-shrink: 0;
+  }
+
+  .led.green {
+    background: radial-gradient(circle at 32% 30%, #b4ff9f, #27c830 58%, #0e7a16 100%);
+    box-shadow: 0 0 4px rgba(39, 200, 48, 0.75);
+  }
+
+  .led.amber {
+    background: radial-gradient(circle at 32% 30%, #fff0a8, #f2a91d 58%, #a66900 100%);
+    box-shadow: 0 0 4px rgba(242, 169, 29, 0.7);
+  }
+
+  .led.blue {
+    background: radial-gradient(circle at 32% 30%, #bce3ff, #2684ff 58%, #0a46a6 100%);
+  }
+  .info-i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #5da4ff 0%, #1c62d8 100%);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 10px;
+    font-style: italic;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  /* Classic Sunken XP ListView Table */
+  .xp-listview-wrap {
+    border: 1px solid #7f9db9;
+    background: #ffffff;
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.12);
+    overflow-x: auto;
+  }
+
+  .xp-listview {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+  }
+
+  .xp-listview th {
+    text-align: left;
+    font-weight: 700;
+    font-size: 11px;
+    color: #2b2b2b;
+    padding: 5px 8px;
+    background: linear-gradient(180deg, #faf9f5 0%, #ece9df 75%, #dad6c8 100%);
+    border-bottom: 1px solid #b5b1a3;
+    border-right: 1px solid #ccc8ba;
+    white-space: nowrap;
+  }
+
+  .xp-listview th:last-child {
+    border-right: 0;
+  }
+
+  .xp-listview td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #eceae2;
+    white-space: nowrap;
+  }
+
+  .xp-listview tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .xp-listview tr.highlight {
+    background: #e5f1ff;
+    font-weight: 700;
+    color: #0b2f73;
+  }
+
+  .tag-ok {
+    color: #146c1c;
+    font-weight: 700;
+  }
+
+  .tag-mid {
+    color: #8a5600;
+  }
+
+  .tag-no {
+    color: #9e2a1c;
+  }
+  .xp-meter-track {
+    height: 11px;
+    background: #ffffff;
+    border: 1px solid #7f9db9;
+    border-radius: 2px;
+    padding: 1px;
+    display: flex;
+    gap: 2px;
+  }
+
+  .xp-meter-chunk {
+    flex: 1;
+    background: linear-gradient(180deg, #8df17c 0%, #38bf2c 55%, #249b1a 100%);
+    border-radius: 1px;
+  }
+
+  .xp-meter-chunk.dim {
+    background: #ebe9df;
+  }
+
+  .stats-foot {
+    font-size: 10.5px;
+    color: #4a483e;
+    white-space: nowrap;
+  }
+  .xp-statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 3px 8px;
+    background: #ece9d8;
+    border-top: 1px solid #aca899;
+    font-size: 10.5px;
+    color: #3c3a32;
+    flex-wrap: wrap;
+  }
+
+  .xp-status-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* Classic Windows XP Luna Bottom Taskbar */
+  .xp-taskbar {
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    min-height: 31px;
+    background: linear-gradient(
+      180deg,
+      #3f8cf3 0%,
+      #256ce2 16%,
+      #235dda 55%,
+      #1949b8 92%,
+      #153d9c 100%
+    );
+    border-top: 1px solid #66aaff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    user-select: none;
+  }
+  /* taskbar sticks to the bottom of the viewport like a real desktop */
+  .xp-taskbar { position: sticky; bottom: 0; z-index: 50; }
+  .xp-taskbar-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .xp-start-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px 0 10px;
+    height: 31px;
+    border: 0;
+    border-right: 1px solid #1e5e18;
+    border-radius: 0 11px 11px 0;
+    background: linear-gradient(
+      180deg,
+      #6cc95d 0%,
+      #49ae3c 18%,
+      #3a9b2f 55%,
+      #2a7f20 90%,
+      #206918 100%
+    );
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 1px 0 3px rgba(0, 22, 65, 0.45);
+    color: #ffffff;
+    font-family: Tahoma, 'Segoe UI', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    font-style: italic;
+    text-shadow: 1px 1px 2px rgba(0, 42, 0, 0.8);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .xp-start-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .xp-start-btn img {
+    width: 15px;
+    height: 15px;
+    display: block;
+  }
+
+  .xp-task-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    height: 23px;
+    background: linear-gradient(180deg, #1b4aa6 0%, #173f94 100%);
+    border: 1px solid #0f2f75;
+    box-shadow: inset 1px 1px 2px rgba(0, 14, 48, 0.55);
+    border-radius: 3px;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .xp-task-pill img {
+    width: 13px;
+    height: 13px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .xp-systray {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    background: linear-gradient(180deg, #1699f4 0%, #1085e2 48%, #0c6ec4 100%);
+    border-left: 1px solid #0a4f94;
+    box-shadow: inset 1px 0 0 rgba(135, 214, 255, 0.45);
+    color: #ffffff;
+    font-size: 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .tray-sep {
+    width: 1px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.32);
+  }
+  .xp-desktop a.xp-tab, .xp-desktop a.xp-menu-item, .xp-desktop a.xp-btn, .xp-desktop a.xp-start-btn { text-decoration: none; }
+  .xp-desktop a.xp-tab { color: #262626; }
+  .xp-desktop a.xp-tab.active { color: #0b2c68; }
+  .xp-desktop a.xp-btn { color: #111; }
+  .xp-desktop a.xp-btn-primary, .xp-desktop a.xp-btn-blue, .xp-desktop a.xp-start-btn { color: #fff; }
+  .xp-desktop a.xp-menu-item { color: #1f1f1f; }
+  .xp-desktop a.xp-menu-item:hover, .xp-desktop a.xp-menu-item.active { color: #fff; }
+  .xp-tab-strip { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
+  .xp-tab { white-space: nowrap; flex-shrink: 0; }
+  .xp-task-pill { max-width: 40vw; }
+  .xp-win-btn { cursor: default; }
+  @media (max-width: 620px) {
+    .xp-stage { padding: 0 0 0; max-width: none; }
+    .xp-desktop-icons { display: none; }
+    .xp-window { border-radius: 0; border-left-width: 0; border-right-width: 0; }
+    .xp-tabs-wrap { padding: 6px 6px 0; }
+    .xp-sheet { padding: 8px; }
+    .xp-tab { padding: 5px 8px; font-size: 11px; gap: 4px; }
+    .xp-tab-badge { display: none; }
+    .tray-hide-sm { display: none; }
+    .xp-start-btn { padding: 0 10px 0 8px; }
+    .xp-listview-wrap { max-width: 100%; }
+    .xp-toolbar-actions { width: 100%; }
+    .xp-toolbar-actions .xp-btn { flex: 1 1 auto; }
+  }
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
 ul,ol{padding:0;list-style:none}
 a{color:inherit}
@@ -54,41 +640,12 @@ canvas.v{object-fit:fill}
 img{display:block}
 ::selection{background:var(--b);color:#fff}
 :focus-visible{outline:2px solid var(--bl);outline-offset:3px}
-.wrap{max-width:calc(var(--max) + var(--g)*2);margin:0 auto;padding:0 var(--g)}
 .skip{position:absolute;left:-999px;top:8px;background:var(--b2);color:#fff;padding:6px 10px;z-index:100}
 .skip:focus{left:8px}
 .v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .v.fit{object-fit:contain}
 .disp{text-wrap:balance;font-stretch:125%;font-weight:700;letter-spacing:-.025em}
 
-/* nav */
-.nav{position:sticky;top:0;z-index:60;background:rgba(9,11,16,.96);border-bottom:1px solid var(--line)}
-.nav-in{display:flex;align-items:center;gap:18px;min-height:62px}
-.brand{display:flex;align-items:center;gap:10px;font-stretch:125%;font-weight:700;font-size:17px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap}
-.brand img{width:26px;height:26px}
-.links{display:flex;gap:2px;margin-left:14px;margin-right:auto}
-.links a{padding:7px 12px;font-size:15px;color:var(--mut);text-decoration:none;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
-.links a:hover{color:var(--txt)}
-.links a[aria-current=page]{color:var(--txt);border-bottom-color:var(--b)}
-.signin{font-size:12.5px;color:var(--dim);text-decoration:none;padding:6px 4px;white-space:nowrap;transition:color .15s}
-.signin u{text-decoration:none;color:var(--dim)}
-.signin:hover,.signin:hover u{color:var(--txt)}.signin:hover u{text-decoration:underline;text-underline-offset:3px}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border:1px solid var(--line2);border-radius:0;background:transparent;color:var(--txt);font:600 15px/1 var(--sans);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .08s,box-shadow .08s}
-.btn:hover{background:var(--win2);border-color:#5870a0}
-/* the one filled button: a key cap that really presses */
-.btn.p{background:var(--b);border:0;color:var(--ink);font-weight:700;box-shadow:0 4px 0 var(--b3)}
-.btn.p:hover{background:#5aa5ff}
-.btn.p:active{transform:translateY(3px);box-shadow:0 1px 0 var(--b3)}
-.nav .btn.p{box-shadow:0 3px 0 var(--b3)}
-.nav .btn.p:active{transform:translateY(2px);box-shadow:0 1px 0 var(--b3)}
-.btn.lg{height:56px;padding:0 32px;font-size:17px}
-/* the download key carries a seat chip: the host takes P1 */
-.btn.dl{padding:0 22px 0 0}
-.btn.dl::before{content:"P1";align-self:stretch;display:grid;place-items:center;padding:0 12px;margin-right:16px;background:var(--ink);color:var(--b);font:800 12px/1 var(--sans);letter-spacing:.04em;transition:color .15s}
-.btn.dl:hover::before{color:#5aa5ff}
-.btn.dl.lg{padding:0 32px 0 0}
-.btn.dl.lg::before{padding:0 16px;margin-right:22px;font-size:14px}
-.nav .btn.dl::before{padding:0 9px;margin-right:12px;font-size:11px}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:30px}
 .tl{color:var(--txt);font-weight:600;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:6px;text-decoration-thickness:2px;transition:text-decoration-color .15s,color .15s}
 .tl:hover{color:#fff;text-decoration-color:var(--bl)}
@@ -344,15 +901,10 @@ figcaption b{color:var(--txt);font-weight:600}
   .steps .pg{display:none}
   .steps li{padding-top:0;padding-left:40px}
   .steps li::before{top:0}
-  :root{--g:20px}
-  .nav-in{flex-wrap:wrap;gap:4px 12px;padding-top:10px;padding-bottom:6px;min-height:0}
-  .nav-in::before{content:"";order:3;flex-basis:100%;height:0}
-  .brand{order:1;margin-right:auto}.nav .btn{order:2;height:34px;padding:0 12px;font-size:14px;margin-bottom:4px}.links{order:4;flex:1 1 auto;margin:0 0 0 -12px}.links a{padding:13px 12px;font-size:15px;line-height:18px}.signin{order:5;font-size:14px;padding:13px 0;line-height:18px}
   .lg-only{display:none}.xs{display:inline}
   .how-h{padding-top:36px}
   .how-h p{font-size:17px}
   .rtsec{padding-top:36px}
-  .cta-row .btn.lg{flex:1 1 100%;justify-content:flex-start}
   .rt{flex-direction:column;gap:30px}
   .nd.sm{max-width:none;width:100%;flex:none;padding:10px 8px}
   .nd.big,.nd.ph{width:min(240px,80%)}
@@ -370,27 +922,175 @@ figcaption b{color:var(--txt);font-weight:600}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+/* how-it-works: XP light theme over the page's own layout */
+:root{
+  --bg:#f7f6f0; --bg2:#ffffff; --win:#ffffff; --win2:#ece9d8; --line:#d2cec0; --line2:#aca899;
+  --txt:#111111; --mut:#333333; --dim:#5b594f;
+  --b:#0054e3; --b2:#1c62d8; --b3:#0a3d9f; --bl:#0046d5;
+  --p1:#2f6fe0; --p2:#d2452a; --p3:#2b9c23; --p4:#e2a22a; --ink:#ffffff; --live:#27c830;
+  --sans:Tahoma,'Segoe UI',Geneva,Verdana,sans-serif;
+  --mono:'Lucida Console','Courier New',monospace;
+}
+.xp-window{overflow:clip}
+.xp-desktop{font-size:14px;line-height:1.5;color:var(--txt)}
+.xp-sheet{min-width:0;overflow-wrap:break-word}
+.xp-sheet h1,.xp-sheet h2,.xp-sheet h3,.xp-sheet p,.xp-sheet ul,.xp-sheet ol,.xp-sheet dl,.xp-sheet dd,.xp-sheet figure{margin:0}
+.xp-sheet ul,.xp-sheet ol{padding:0;list-style:none}
+.xp-sheet a{color:var(--bl)}
+.xp-sheet a.xp-btn{color:#111}.xp-sheet a.xp-btn-primary{color:#fff}
+.wrap{max-width:none;margin:0;padding:0}
+.skip{position:absolute;left:-999px;top:8px;background:#fff;color:#000;padding:6px 10px;z-index:100}
+.skip:focus{left:8px}
+:focus-visible{outline:2px dotted #000;outline-offset:2px}
+::selection{background:#316ac5;color:#fff}
+.disp{font-stretch:normal}
+.tl{color:var(--bl);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.tl:hover{color:#0b2c68}
+.cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:16px}
+.cta-row .xp-btn{padding:8px 16px;font-size:13px}
+
+/* sections as group boxes */
+.how-h{padding:2px 0 0;max-width:none}
+.how-h h1{font-size:24px;line-height:1.15;max-width:none;color:#0b2f73;letter-spacing:-.2px;font-stretch:normal}
+.how-h p{margin-top:8px;font-size:14.5px;color:var(--mut);max-width:70ch}
+.rtsec,.sec,.final{margin-top:12px;padding:12px 14px 16px;border:1px solid #aca899;border-radius:4px;background:linear-gradient(180deg,#fff,#f7f6f0 40px);box-shadow:inset 0 1px 0 #fff}
+.rtsec{background:#fff}
+h2{font-size:19px;line-height:1.15;color:#215dc6;font-stretch:normal;letter-spacing:-.1px;text-wrap:balance}
+h3{font:700 15px/1.25 var(--sans);color:#0b2f73}
+.sec-h{max-width:64em}
+.sec-h .big{margin-top:6px}
+.big{font-size:14.5px;line-height:1.5;color:var(--mut)}
+.big b{color:var(--txt)}
+figcaption{font-size:12px;color:var(--dim);max-width:44em}
+figcaption b{color:var(--mut)}
+.pv,.d3-pic,.shotimg,.shot{border:1px solid #7f9db9}
+.foot{padding:12px 4px 6px;font-size:11.5px;line-height:1.7;color:var(--dim)}
+.foot a{color:var(--bl)}
+.foot .kofi{color:var(--bl);font-weight:700}
+
+.chip{color:#fff}
+.chip[style*="--p4"]{color:#111}
+.chip.nb{color:var(--mut);border:1px solid #aca899;background:#fff}
+.nd{background:#fff;border:1px solid #aca899}
+.nd.sm b{font-size:14px}
+.nd.sm small{font-size:12px}
+.nd .ms{font-size:18px}
+.nd.on{background:#e5f1ff;border-color:var(--b)}
+.nd.on .ms,.nd.on .nl em{color:var(--b)}
+.nd .nl{color:var(--mut);font-size:12.5px}
+.nd .nl .st{font-size:12.5px;color:#215dc6}
+.rt .lit{filter:none}
+.pdot{background:#fff;border:2px solid var(--b);box-shadow:0 0 8px 2px rgba(0,84,227,.45)}
+.pdot.r{background:#e68b2c;border-color:#b85d00;box-shadow:0 0 8px 2px rgba(230,139,44,.55)}
+.read{font-size:13.5px}
+.read .tot.pulse b{color:var(--b);text-shadow:none}
+.read .tot b,.read .tot2 b{font-size:20px}
+.read small{font-size:13px}
+.pp{grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:0 36px}
+.dlg-h{font-size:14px;color:#0b2f73}
+.dlg li{font-size:14px}
+.dlg li::before{color:var(--b)}
+.steps{gap:22px 16px;margin-top:48px}
+.steps li::before{background:#fff;border:2px solid #aca899;color:var(--dim)}
+.steps .pg{background:#d2cec0}
+.steps b{font-size:14.5px;font-stretch:normal;color:var(--dim)}
+.steps span{font-size:12.5px}
+.steps li.act::before{color:var(--b);border-color:var(--b)}
+.steps li.done::before{color:#fff;background:var(--b);border-color:var(--b)}
+.steps .pg u{background:var(--b)}
+.steps li.done .pg u{background:var(--b)}
+.tl-st{font-size:14px;color:#0b2f73}
+.tl-w b{font-size:14px}
+.tln{margin-top:22px}
+.tl-t{border-bottom:1px solid #d2cec0}
+.blk{background:#fff;color:var(--dim);font-size:12.5px}
+.blk.on{color:var(--txt)}
+.blk.q{background:#fffdf0}
+.snp{background:#e68b2c}
+.pht::before{background:#e68b2c;box-shadow:none}
+.tl-k{font-size:12.5px}
+.tl-k .s::before{background:#e68b2c}
+.q3{gap:0 40px}
+.qs text{fill:var(--mut)}
+.qs .ax{fill:var(--dim)}
+.qs .gl{stroke:#d2cec0}
+.qs .cw{fill:rgba(0,84,227,.1)}
+.qs .ar{fill:rgba(0,84,227,.16)}
+.qs .da{stroke:var(--b)}
+.qs .th{stroke:#c98a10}
+.qs .thl{fill:#8a5600}
+.qs .sw{stroke:#e68b2c;stroke-width:2;opacity:1}
+.qs .lb text{fill:var(--dim)}
+.qs .lb text.on{fill:var(--b)}
+.evt{color:#215dc6;font-size:12.5px}
+.needs{grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:0 36px}
+.sheet{margin-top:12px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.1)}
+.sheet div{padding:7px 10px;gap:12px;border-top:1px solid #eceae2;grid-template-columns:96px minmax(0,1fr)}
+.sheet div:first-child{border-top:0}
+.sheet div:last-child{border-bottom:0}
+.sheet dt{font:700 12.5px/1.5 var(--sans);color:#215dc6}
+.sheet dd{font-size:13.5px;color:var(--txt)}
+.sheet dd span{color:var(--mut)}
+.sw{margin-top:22px}
+.sw-b{border:2px solid #316ac5;background:#fff;margin-top:60px}
+.sw-t{margin-top:60px}
+.sw-t::before{background:var(--b);opacity:1}
+.sw-t::after{background:#fff;border:2px solid var(--b);box-shadow:0 0 6px 1px rgba(0,84,227,.5)}
+.sw-lock{background:#fff;border:2px solid var(--b)}
+.sw-lock svg{color:var(--b)}
+.sw-b b,.sw-door b,.sw-games b,.sw-no b{font-size:14.5px}
+.sw small{font-size:13px}
+.sw-lock b{font-size:14px}
+.sw-pc{background:#fff;border:2px solid #aca899}
+.sw-pcl{font-size:12px;color:var(--dim)}
+.sw-ok{border:2px dashed #2b9c23}
+.sw-tag{background:linear-gradient(180deg,#6bd25c,#247e1c);color:#fff;font-size:11.5px}
+.sw-door{background:#f7f6f0;border:1px solid #aca899}
+.sw-no{border:1px dashed #aca899}
+.sw-n{font-size:14px}
+.fin2{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 36px;border-top:0;padding-top:0}
+.final p.s{font-size:14.5px}
+.final .note{font-size:12px;color:var(--dim)}
+@media (max-width:900px){.pp{grid-template-columns:1fr}.needs{grid-template-columns:1fr}.fin2{grid-template-columns:1fr}}
+@media (max-width:620px){
+  .xp-desktop{font-size:14px}
+  .rtsec,.sec,.final{padding:10px 10px 14px}
+  .how-h h1{font-size:21px}
+  .sheet div{grid-template-columns:1fr}
+}
+.backrow{font-size:12px;margin:0 0 6px}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="26" height="26">Luma Arcade</a>
-    <nav class="links" aria-label="Pages">
-      <a class="back" href="/">Home</a>
-      <a aria-current="page" href="/howitworks/">How it works</a>
-      <a href="/docs/">Setup guide</a>
-    </nav>
-    <a class="signin" href="/stream/">Have an account? <u>Sign in</u></a>
-    <a class="btn p" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
-  </div>
-</header>
-
+<div class="xp-desktop">
+  <div class="xp-stage">
+    <div class="xp-window" role="application" aria-label="Luma Arcade">
+      <div class="xp-titlebar">
+        <div class="xp-title-left">
+          <img class="xp-title-icon" src="/stream/resources/luma-star-64.png" alt="" width="16" height="16">
+          <span class="xp-title-text">Luma Arcade - How It Works</span>
+        </div>
+        <div class="xp-title-controls" aria-hidden="true"><span class="xp-win-btn">_</span><span class="xp-win-btn">&#9633;</span><a class="xp-win-btn close" href="/" tabindex="-1">&times;</a></div>
+      </div>
+      <div class="xp-toolbar-row">
+        <nav class="xp-menubar" aria-label="Pages">
+          <a class="xp-menu-item" href="/">Home</a><a class="xp-menu-item" href="/docs/">Setup Guide</a><a class="xp-menu-item active" href="/howitworks/">How It Works</a>
+        </nav>
+        <div class="xp-toolbar-actions">
+          <a class="xp-btn xp-btn-sm" href="/stream/">&#128273; Have an account? Sign in</a>
+          <a class="xp-btn xp-btn-sm xp-btn-blue" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">&#11015; Download for Windows</a>
+        </div>
+      </div>
+      <div class="xp-tabs-wrap">
+        <div class="xp-tab-strip" aria-label="Luma Arcade pages">
+          <a class="xp-tab" href="/"><span aria-hidden="true">&#127968;</span> Home</a>
+          <a class="xp-tab" href="/docs/"><span aria-hidden="true">&#128191;</span> Setup Guide</a>
+          <a class="xp-tab active" href="/howitworks/" aria-current="page"><span aria-hidden="true">&#128200;</span> How It Works</a>
+        </div>
+        <div class="xp-sheet">
 <main id="main">
-
-<!-- ================================ HOW ================================ -->
+<p class="backrow"><a class="back" href="/">&laquo; Back to Home</a></p><!-- ================================ HOW ================================ -->
 
   <div class="wrap how-h">
     <h1 class="disp">Follow one button press across the wire.</h1>
@@ -521,7 +1221,7 @@ figcaption b{color:var(--txt);font-weight:600}
       <div>
         <p class="s">Run the installer on the PC with admin rights. It brings in Sunshine and a Cloudflare Tunnel. Point ES-DE at games you own, and Steam, Epic and the other launchers show up as apps. Then send your friends the link. Setup takes about 20 minutes, mostly downloads, and the guide walks through it.</p>
         <div class="cta-row">
-          <a class="btn p lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
+          <a class="xp-btn xp-btn-primary" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">&#11015; Download for Windows</a>
           <a class="tl" href="/docs/">Read the setup guide</a>
         </div>
         <p class="note">{{VERSION}} &middot; Windows 10/11 or Windows Server &middot; GPL-3.0 &middot; free and open source</p>
@@ -529,13 +1229,30 @@ figcaption b{color:var(--txt);font-weight:600}
     </div>
   </section>
 </main>
-
-<footer class="wrap foot">
+<div class="foot">
   <p>Luma Arcade is made by luma_exe. Free and open source: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
   <p>arcade.lumaplayground.com is our own private arcade. Want one? <a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download Luma Arcade</a>.</p>
   <p>Enjoying Luma Arcade? <a class="kofi" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener">Support it on Ko-fi</a></p>
-</footer>
-
+</div>
+        </div>
+      </div>
+      <div class="xp-statusbar">
+        <span class="xp-status-cell"><span class="led green"></span> Done</span>
+        <span class="xp-status-cell">Windows 10 or 11</span>
+      </div>
+    </div>
+  </div>
+  <div class="xp-taskbar">
+    <div class="xp-taskbar-left">
+      <a class="xp-start-btn" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="15" height="15">start</a>
+      <span class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt="" width="13" height="13">Luma Arcade</span>
+    </div>
+    <div class="xp-systray"><span class="tray-hide-sm">Free and open source</span><span class="tray-sep tray-hide-sm"></span><span id="xpClock">&nbsp;</span></div>
+  </div>
+</div>
+<script>
+(function(){var c=document.getElementById("xpClock");if(!c)return;function t(){try{c.textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}catch(e){}}t();setInterval(t,15000)})();
+</script>
 <script>
 (function(){
 'use strict';
