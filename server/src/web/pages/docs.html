@@ -1089,12 +1089,15 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
   <legend><span class="n">1</span>Check your PC <span class="of">Step 1 of 8</span></legend><h2 class="vh">Check your PC</h2>
   <p class="intro">Luma Arcade runs on the PC you already game on. If it plays modern games, it almost certainly has everything below.</p>
   <ul class="check">
-    <li><b>A Windows PC</b> Windows 10 (version 2004 or newer) or Windows 11, 64-bit. Windows Server 2022 or 2025 works too. You need an administrator account to install.</li>
-    <li><b>A graphics card that can encode video</b> NVIDIA (NVENC), AMD (VCE/VCN), or Intel Quick Sync on 6th-gen Core or newer. Nearly every gaming PC has one. Setup checks for you.</li>
-    <li><b>Internet while installing</b> Setup downloads Sunshine, ES-DE and the emulators from their official releases. For playing, plan on about <b>10 to 15 Mbps of upload per player</b>.</li>
-    <li><b>Friends: just a browser</b> On a phone, tablet, laptop or TV. Chrome or Edge work best. Nothing to install on their side.</li>
-    <li><b>To play away from home <span class="opt">(optional)</span></b> A free Cloudflare account and <b>a domain name you own</b> (any registrar; often about $10 a year). No router settings, no opened ports. Without it, everything still works on your home network, and you can add it later.</li>
-    <li><b>Games you own</b> Steam and other launchers work as they are. For retro consoles you add your own games (ROMs) and BIOS files. Luma Arcade ships no games.</li>
+    <li><b>A Windows PC</b> Windows 10 (2004 or newer) or 11, 64-bit. Server 2022 and 2025 work too. Installing needs an administrator account.</li>
+    <li><b>A graphics card that can encode video</b> Nearly every gaming PC has one. Setup checks for you.
+      <details style="margin-top:6px"><summary>Which graphics cards?</summary><div class="body"><p>NVIDIA (NVENC), AMD (VCE/VCN), or Intel Quick Sync on 6th-gen Core or newer.</p></div></details></li>
+    <li><b>Internet while installing</b> Setup downloads Sunshine, ES-DE and the emulators from their official releases.</li>
+    <li><b>Upload speed for playing</b> Plan on about <b>10 to 15 Mbps of upload per player</b>.</li>
+    <li><b>Friends: just a browser</b> On a phone, tablet, laptop or TV. Chrome or Edge work best. Nothing to install.</li>
+    <li><b>To play away from home <span class="opt">(optional)</span></b> A free Cloudflare account and <b>a domain name you own</b> (any registrar; often about $10 a year). No router settings, no opened ports.</li>
+    <li><b>Staying at home</b> Without the domain, everything still works on your home network. You can add it later.</li>
+    <li><b>Games you own</b> Steam and other launchers work as they are. Retro consoles need your own games (ROMs) and BIOS files. Luma Arcade ships no games.</li>
   </ul>
 </fieldset>
 
@@ -1552,7 +1555,7 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
     var hint=D.querySelector(".wz-hint span");if(hint)hint.textContent=all?"Every step is shown below. ":"One step at a time. "}
   function setAll(v){all=v;try{sessionStorage.setItem(KEY,v?"1":"0")}catch(e){}H.classList.toggle("all",all);label();
     if(!all)go(location.hash.slice(1),true);else{var el=D.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}}
-  function mk(){var b=D.createElement("button");b.type="button";b.className="linkbtn";b.addEventListener("click",function(){setAll(!all)});links.push(b);return b}
+  function mk(){var b=D.createElement("button");b.type="button";b.className="xp-btn xp-btn-sm";b.addEventListener("click",function(){setAll(!all)});links.push(b);return b}
   var lede=D.querySelector(".head .lede");
   if(lede){var hp=D.createElement("p");hp.className="wz-hint";hp.innerHTML="<span></span>";hp.appendChild(mk());lede.insertAdjacentElement("afterend",hp)}
   H.classList.toggle("all",all);label();

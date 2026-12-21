@@ -680,9 +680,8 @@ video.gone,img.gone{display:none!important}
 .pcwrap{min-width:0;position:relative}
 .playclip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;min-height:24px;white-space:nowrap}
 .tb-dl{display:inline-flex}
-.js-dl .xp-toolbar-actions .tb-dl{display:none!important}
-.js-dl .xp-toolbar-actions .tb-dl.show{display:inline-flex!important}
-.pcwrap .scr{--ar:16/9}
+.pcwrap .scr{--ar:16/9;background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat}
+.hv{background:none}
 .bez{border:1px solid #3a4764;padding:3px;background:#05070b;box-shadow:0 2px 6px rgba(10,32,82,.35)}
 /* phone, laptop and TV: three plain framed screenshots with a caption each. Their widths follow their shapes, so all three are the same height and share one baseline. */
 .devs{grid-column:1/-1;display:grid;grid-template-columns:2.16fr 1.6fr 1.778fr;gap:20px;align-items:end;margin-top:6px}
@@ -691,6 +690,9 @@ video.gone,img.gone{display:none!important}
 .dev figcaption{margin-top:6px;font-size:11.5px;line-height:1.35;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dev figcaption em{font-style:normal;color:#5b594f}
 .mir{background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat}
+.scr.still{background:linear-gradient(180deg,#2b4f8f,#0d1d3d)}
+.f-pho .scr{background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat}
+.playclip[hidden]{display:none!important}
 .phone{background:#05070b;border:2px solid #3a4764;border-radius:24px;padding:9px 16px;position:relative}
 .phone::before{content:"";position:absolute;left:5px;top:50%;width:4px;height:26px;margin-top:-13px;background:#2a3550;border-radius:2px}
 .phone .scr{border-radius:10px;--ar:2.16}
@@ -903,7 +905,7 @@ figcaption b{color:#0b2f73}
       </nav>
       <div class="xp-sheet">
 <main id="main">
-<div class="stage" id="stage" role="group" aria-label="A Rocket League match from Steam runs on your PC. The same picture shows on a phone, a laptop and a TV.">
+<div class="stage" id="stage" role="group" aria-label="A Rocket League match from Steam runs on your PC. The phone shows the same picture; a laptop and a TV show other games.">
 
       <div class="hl">
         <h1>Your PC runs the game. Your friends open a link.</h1>
@@ -928,12 +930,12 @@ figcaption b{color:#0b2f73}
           <figcaption>Phone <em>&middot; touch controls</em></figcaption>
         </figure>
         <figure class="dev" id="dLap" style="--ar:1.6">
-          <div class="fr-pic"><div class="scr"><canvas class="v mir" aria-hidden="true"></canvas></div></div>
+          <div class="fr-pic"><div class="scr still"><img class="v" src="/landing-media/shots/g-halo3.jpg" alt="" width="640" height="480" loading="lazy" decoding="async"></div></div>
           <figcaption>Laptop <em>&middot; keyboard or gamepad</em></figcaption>
         </figure>
         <figure class="dev" id="dTv" style="--ar:1.778">
-          <div class="fr-pic"><div class="scr"><canvas class="v mir" aria-hidden="true"></canvas></div></div>
-          <figcaption>TV <em>&middot; same picture, watching</em></figcaption>
+          <div class="fr-pic"><div class="scr still"><img class="v" src="/landing-media/shots/mk8.jpg" alt="" width="640" height="480" loading="lazy" decoding="async"></div></div>
+          <figcaption>TV <em>&middot; anyone can watch</em></figcaption>
         </figure>
       </div>
     </div>
@@ -972,7 +974,7 @@ figcaption b{color:#0b2f73}
         <div class="phone"><div class="scr swap"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/ui/touch-pad.png" alt="Luma's gamepad touch layout on a phone: sticks, D-pad, A B X Y and bumpers." width="722" height="334"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/ui/touch-racing.png" alt="Luma's racing touch layout on a phone, with analog Gas and Brake pedals and tilt to steer." width="722" height="334"></div></div>
         <figcaption><b>The phone is the controller.</b> A gamepad, or pedals with tilt to steer, to suit the game.</figcaption>
       </figure>
-      <p class="fr-log"><b>From our own play log:</b> 14 players, 126 play sessions and about 17 hours on one gaming PC, with 22 ms typical round trip from other houses and 62 fps at 8.8 Mbps on average (28 Sep to 15 Nov 2026).</p></div>
+      <p class="fr-log"><b>From our own play log:</b> 14 players, 126 play sessions and about 17 hours on one gaming PC (28 Sep to 15 Nov 2026). The typical round trip from other houses was 22 ms, and the average was 62 fps at 8.8 Mbps.</p></div>
       <p class="fr-safe">It stays your PC: friends reach the games and nothing else, not your files, desktop or saved passwords. <a href="/howitworks/">How that works</a></p>
 </div>
 </fieldset>
@@ -1165,9 +1167,11 @@ if(RM){
   })();
 (function(){var lz=$$('video[data-src]'),SAVE=!!(navigator.connection&&navigator.connection.saveData);
   function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');var p=v.getAttribute('data-poster');if(p)v.poster=p;v.src=u;v.load();if(!RM)v.play().catch(function(){})}
-  var pb=$('#playClip'),h0=$('.hv');
+  var pb=$('#playClip'),h0=$('.hv'),SMALL=matchMedia('(max-width:620px)').matches;
   if(RM&&h0)lz=lz.filter(function(v){return v!==h0});
-  if(pb&&!RM){pb.addEventListener('click',function(){pb.hidden=true;load(h0)});if(SAVE)pb.hidden=false}
+  if(pb&&!RM){pb.addEventListener('click',function(){pb.hidden=true;load(h0)});if(SAVE||SMALL)pb.hidden=false}
+  /* on a phone the hero clip waits for a tap, like Save-Data */
+  if(SMALL&&!SAVE&&h0&&!RM){lz=lz.filter(function(v){return v!==h0})}
   if(SAVE){lz.forEach(function(v){v.removeAttribute('loop');var p=v.getAttribute('data-poster');if(p)v.poster=p});return}
   /* a clip is fetched and started only when it is on screen, and paused again by solo/group when it scrolls off */
   /* nothing is fetched until the page has loaded and the browser is idle: the poster paints first, the clip follows */
@@ -1177,12 +1181,9 @@ if(RM){
   var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);load(e.target)}})},{threshold:.25});
   afterIdle(function(){lz.forEach(function(v){o.observe(v)})})})();
 loopWhenVisible('.swap','on');
-(function(){var b=$('#heroDl'),t=$('.tb-dl');if(!b||!t||!('IntersectionObserver' in window))return;
-  D.documentElement.classList.add('js-dl');
-  new IntersectionObserver(function(es){t.classList.toggle('show',!es[0].isIntersecting)}).observe(b)})();
 var hv=$$('.hv'),stage=$('#stage'),mirs=$$('.mir');
 group(hv,stage);
-/* the phone, the laptop and the TV show the one decoded picture from the PC's video (one decode, not two), so every screen is on the same frame */
+/* the phone mirrors the one decoded picture from the PC's video; the laptop and the TV show other games as stills */
 /* a screen's pixel size, kept from its ResizeObserver instead of read every frame */
 function mirSize(c){var dpr=Math.min(devicePixelRatio||1,2);c._w=Math.round(c.clientWidth*dpr);c._h=Math.round(c.clientHeight*dpr)}
 var mirRO='ResizeObserver' in window?new ResizeObserver(function(es){es.forEach(function(e){mirSize(e.target)})}):null;
