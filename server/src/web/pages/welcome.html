@@ -677,7 +677,7 @@ video.gone,img.gone{display:none!important}
 .now li{font-size:11.5px;color:#165522}
 .pcwrap{min-width:0}
 .pcwrap .scr{--ar:16/9}
-.cap{margin-top:6px;font-size:11px;line-height:1.35;color:#2f2f2f}
+.cap{margin-top:6px;font-size:11px;line-height:1.35;color:#2f2f2f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cap em{font-style:normal;color:#5b594f}
 .devs{grid-column:1/-1;display:grid;grid-template-columns:.92fr 1.08fr 1.2fr;gap:28px;align-items:start;margin-top:64px;padding:10px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
 .dev{display:flex;flex-direction:column;min-width:0}
@@ -686,6 +686,7 @@ video.gone,img.gone{display:none!important}
 .cn .pls{fill:none;stroke-width:4;opacity:0}
 .cn .pls.dn{stroke-width:4.5}
 .cn .pls.up{stroke:var(--p1);stroke-width:5;filter:drop-shadow(0 0 4px var(--p1))}
+.mir{background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat}
 .legend{grid-column:1/-1;margin-top:8px;font-size:11.5px;color:#2f2f2f}
 .legend b{color:#111}
 .pill{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;padding:0 3px;height:22px;border-radius:3px;background:rgba(12,14,20,.82);color:#e9edf4;font:11px/1 Tahoma,Verdana,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
@@ -776,7 +777,8 @@ figcaption b{color:#0b2f73}
 .pv+figcaption,.f-pho figcaption{margin-top:6px}
 .f-pho .scr{position:relative}
 .swap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.swap img+img{animation:swp 9s ease-in-out infinite}
+.swap img+img{animation:swp 9s ease-in-out infinite;animation-play-state:paused}
+.swap.on img+img{animation-play-state:running}
 @keyframes swp{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 
 /* comparison */
@@ -820,21 +822,21 @@ figcaption b{color:#0b2f73}
 .notice p{margin:0 0 6px}
 .notice a{font-weight:700}
 #access{margin:0 0 10px}
-.win{background:#ece9d8;border:2px solid #2b6be0;border-top:0;border-radius:6px 6px 3px 3px;max-width:600px;min-width:0;overflow:hidden;box-shadow:0 2px 6px rgba(10,32,82,.2)}
-.win::before{content:"Account";display:block;padding:3px 8px;background:linear-gradient(180deg,#4b94f6 0%,#1864e2 50%,#0d4bc7 100%);color:#fff;font-size:11px;font-weight:700;text-shadow:0 1px 1px rgba(0,22,70,.75)}
-.abody{padding:12px 14px 14px}
-.abody h2{font-size:15px;color:#0b2f73;margin:0}
-.abody .lead{margin-top:4px;color:#2f2f2f;font-size:12px}
-.abody form label{display:grid;gap:3px;margin-top:10px;font-size:12px;font-weight:700}
+.win{background:#ece9d8;border:3px solid #0a4bd4;border-top:0;border-radius:8px 8px 3px 3px;max-width:400px;min-width:0;overflow:hidden;box-shadow:0 6px 18px rgba(4,24,68,.48),inset 0 0 0 1px #7fb2ff;padding-top:30px;position:relative}
+.win::before{content:attr(data-title);position:absolute;top:0;left:0;right:0;height:30px;box-sizing:border-box;padding:0 8px 0 32px;line-height:30px;background:url(/stream/resources/luma-star-32.png) 8px 7px/16px 16px no-repeat,linear-gradient(180deg,#4b94f6 0%,#1864e2 50%,#0d4bc7 100%);border-bottom:1px solid #002e8a;box-shadow:inset 0 1px 0 rgba(255,255,255,.52);color:#fff;font:700 12.5px/30px Tahoma,Verdana,sans-serif;text-shadow:1px 1px 1px rgba(0,24,78,.85)}
+.abody{padding:14px 14px 14px}
+.abody h2{font:700 13px Tahoma,Verdana,sans-serif;color:#111;margin:0}
+.abody .lead{margin-top:4px;color:#5b594f;font-size:12px}
+.abody form label{display:grid;gap:3px;margin-top:10px;font-size:12px;font-weight:400;color:#111}
 .abody .opt{font-weight:400;color:#5b594f}
 .abody .req{color:#b92812;font-weight:700}
-.abody input,.abody textarea{width:100%;background:#fff;color:#111;border:1px solid #7f9db9;border-radius:0;padding:4px 6px;font:12px/1.4 Tahoma,Verdana,sans-serif;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
+.abody input,.abody textarea{width:100%;box-sizing:border-box;min-height:26px;background:#fff;color:#111;border:1px solid #7f9db9;border-radius:0;padding:3px 6px;font:13px/1.4 Tahoma,Verdana,sans-serif;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
 .abody textarea{min-height:80px;resize:vertical}
 .abody input:focus,.abody textarea:focus{outline:none;border-color:#316ac5;box-shadow:0 0 0 1px #7bb3ff}
 .count{justify-self:end;font:400 11px Tahoma,Verdana,sans-serif;color:#5b594f}
 .status{margin-top:8px;font-size:12px;line-height:1.45}
 .status.bad{color:#b92812;font-weight:700}
-.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:flex-end}
 .row .xp-btn{flex:0 1 auto}
 .done{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid #96cb92;background:#e6f6e4;font-size:12px;line-height:1.45;color:#165522}
 .done strong{display:block;margin-bottom:2px}
@@ -881,6 +883,20 @@ figcaption b{color:#0b2f73}
   .devs{padding:8px}
   .phone{padding:8px 12px;border-radius:22px}
 }
+.xp-systray a{color:#fff;text-decoration:none;font-size:11px}
+.xp-systray a:hover{text-decoration:underline}
+/* phone: fields at 16px so iOS doesn't zoom, taps at least 40px high */
+@media (max-width:620px){
+  input,textarea,select{font-size:16px!important}
+  .xp-desktop .xp-btn,.xp-desktop .xp-btn-sm,.xp-desktop .xp-btn-lg,.xp-desktop .xp-tab,.xp-desktop .xp-menu-item,.xp-desktop .xp-start-btn,.xp-desktop .xp-task-pill{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+  .xp-desktop .xp-tab{justify-content:flex-start}
+  .xp-taskbar{min-height:40px}
+  .xp-start-btn{height:40px}
+  .abody input{min-height:40px}
+  .skip{display:inline-flex;align-items:center;min-height:40px}
+  .tl,.handle,.xp-desktop .foot a,.xp-desktop .back,.xp-desktop .xp-group a.kofi{display:inline-flex;align-items:center;min-height:40px}
+  .xp-desktop p a,.xp-desktop li a,.xp-desktop figcaption a{padding:0}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none!important;animation:none!important}
@@ -892,17 +908,9 @@ figcaption b{color:#0b2f73}
 <a class="skip" href="#main">Skip to content</a>
 <div class="xp-desktop">
 <div class="xp-stage">
-  <div class="xp-desktop-icons">
-    <div class="xp-desktop-crumbs">
-      <span class="xp-desk-chip"><img src="/stream/resources/luma-star-64.png" alt="">Luma Arcade {{VERSION}}</span>
-      <span class="xp-desk-chip">Free and open source</span>
-    </div>
-    <span class="xp-desk-chip">Windows 10 and 11 host</span>
-  </div>
   <div class="xp-window">
     <div class="xp-titlebar">
       <div class="xp-title-left"><img class="xp-title-icon" src="/stream/resources/luma-star-64.png" alt=""><span class="xp-title-text">Luma Arcade - Welcome</span></div>
-      <div class="xp-title-controls" aria-hidden="true"><span class="xp-win-btn">_</span><span class="xp-win-btn">&#9633;</span><span class="xp-win-btn close">&times;</span></div>
     </div>
     <div class="xp-toolbar-row">
       <nav class="xp-menubar" aria-label="Links">
@@ -910,15 +918,15 @@ figcaption b{color:#0b2f73}
         <a class="xp-menu-item" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener">Support</a>
       </nav>
       <div class="xp-toolbar-actions">
-        <a class="xp-btn xp-btn-sm" href="/stream/"><span class="lg-only">Have an account? </span>Sign in</a>
+        <a class="xp-btn xp-btn-sm" href="/stream/">Sign in</a>
         <a class="xp-btn xp-btn-sm xp-btn-blue" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
       </div>
     </div>
     <div class="xp-tabs-wrap">
       <nav class="xp-tab-strip" aria-label="Pages">
         <a class="xp-tab active" aria-current="page" href="/">Home</a>
-        <a class="xp-tab" href="/docs/">Setup guide</a>
-        <a class="xp-tab" href="/howitworks/">How it works</a>
+        <a class="xp-tab" href="/docs/">Setup Guide</a>
+        <a class="xp-tab" href="/howitworks/">How It Works</a>
       </nav>
       <div class="xp-sheet">
 <main id="main">
@@ -937,7 +945,7 @@ figcaption b{color:#0b2f73}
       </div>
 
       <div class="pcwrap mon" id="pcWin">
-        <div class="bez"><div class="scr"><video class="v hv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="metadata"></video>
+        <div class="bez"><div class="scr"><video class="v hv" data-src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="none"></video>
           <div class="pill" aria-label="Luma's stats pill: Great, 62 frames per second, 22 milliseconds network round trip, 8.8 megabits per second"><span>Great</span><span>62 fps</span><span>22 ms</span><span>8.8 Mbps</span></div><div class="pillcap">a typical guest over the internet</div>
           <div class="ptags" id="pcTags" aria-hidden="true"><b style="--c:var(--p1)">P1</b><b style="--c:var(--p2)">P2</b><b class="open" style="--c:var(--p3)">P3</b><b class="open" style="--c:var(--p4)">P4</b></div></div></div>
         <div class="neck"></div><div class="foot2"></div>
@@ -947,20 +955,20 @@ figcaption b{color:#0b2f73}
         <div class="dev" id="dPhone">
           <div class="phone s1"><div class="scr" style="--c:var(--p1)"><canvas class="v mir" aria-hidden="true" style="background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat"></canvas>
             <div class="tc"><i class="stk">L</i><i class="dpd"></i><i class="fb y">Y</i><i class="fb x">X</i><i class="fb b">B</i><i class="fb a" id="aBtn">A</i></div></div></div>
-          <p class="cap"><span class="chip" style="--c:var(--p1)">P1</span>phone <em>&middot; on-screen touch controls</em></p>
+          <p class="cap"><span class="chip" style="--c:var(--p1)">P1</span>phone <em>&middot; touch controls</em></p>
         </div>
         <div class="dev" id="dLap">
           <div class="lid s2"><div class="url" aria-hidden="true">arcade.your-domain.com</div><div class="scr" style="--ar:16/10;--c:var(--p2)"><canvas class="v mir" aria-hidden="true"></canvas></div></div>
           <div class="deck"></div>
-          <p class="cap"><span class="chip" style="--c:var(--p2)">P2</span>laptop <em>&middot; any browser, keyboard or gamepad</em></p>
+          <p class="cap"><span class="chip" style="--c:var(--p2)">P2</span>laptop <em>&middot; keyboard or gamepad</em></p>
         </div>
         <div class="dev" id="dTv">
           <div class="tvb s3"><div class="url" aria-hidden="true">arcade.your-domain.com</div><div class="scr" style="--ar:16/9"><canvas class="v mir" aria-hidden="true"></canvas></div></div>
           <div class="feet"><i></i><i></i></div>
-          <p class="cap"><span class="chip nb">watching</span>TV <em>&middot; spectators get the same picture</em></p>
+          <p class="cap"><span class="chip nb">watching</span>TV <em>&middot; same picture</em></p>
         </div>
       </div>
-      <p class="legend"><b>Rocket League, from Steam, running on the PC.</b> The pill is Luma's own stats overlay. The same picture goes out to every screen, at the arcade's address.</p>
+      <p class="legend"><b>Rocket League, from Steam,</b> on the PC and on every screen.</p>
       <svg class="cn" id="cn" aria-hidden="true"></svg>
     </div>
 <fieldset class="xp-group wall" aria-labelledby="h-wall"><legend>Games on this PC</legend>
@@ -969,7 +977,7 @@ figcaption b{color:#0b2f73}
       <p class="big">Luma ships no games. Friends pick from what your PC already has: Steam and the other launchers, plus retro through ES-DE and emulators. Every frame below is real gameplay.</p>
 </div>
 <div class="wall-g">
-      <figure class="wt big"><video class="v" id="sonicClip" data-src="/landing-media/clips/sonic.mp4" poster="/landing-media/shots/g-sonic.jpg" autoplay muted loop playsinline preload="metadata"></video><figcaption><b>Sonic the Hedgehog</b> <span>Mega Drive, moving</span></figcaption></figure>
+      <figure class="wt big"><video class="v" id="sonicClip" data-src="/landing-media/clips/sonic.mp4" poster="/landing-media/shots/g-sonic.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>Sonic the Hedgehog</b> <span>Mega Drive, moving</span></figcaption></figure>
       <figure class="wt"><img decoding="async" src="/landing-media/shots/g-rocket.jpg" alt="Rocket League gameplay" width="640" height="480" loading="lazy"><figcaption><b>Rocket League</b> <span>Steam</span></figcaption></figure>
       <figure class="wt"><img decoding="async" src="/landing-media/shots/g-halo3.jpg" alt="Halo 3 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Halo 3</b> <span>Xbox 360</span></figcaption></figure>
       <figure class="wt"><img decoding="async" src="/landing-media/shots/g-gt4.jpg" alt="Gran Turismo 4 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Gran Turismo 4</b> <span>PS2</span></figcaption></figure>
@@ -1012,7 +1020,7 @@ figcaption b{color:#0b2f73}
         <p class="big">The arcade opens in their browser. They pick a game, the picture from your PC arrives, and their phone becomes the controller. These are Luma's own screens, recorded from the real app.</p>
       </div>
       <figure class="fr-m">
-        <div class="pv" style="--ar:720/406"><video class="v" id="sessClip" data-src="/landing-media/ui/session.mp4" poster="/landing-media/ui/session-poster.png" autoplay muted loop playsinline preload="metadata"></video></div>
+        <div class="pv" style="--ar:720/406"><video class="v" id="sessClip" data-src="/landing-media/ui/session.mp4" poster="/landing-media/ui/session-poster.png" autoplay muted loop playsinline preload="none"></video></div>
         <figcaption><b>In the game.</b> Forza Horizon 2 on the host PC, with Luma's quick controls open, then the Play together dialog: invite a friend as a player, or just to watch, or send a link.</figcaption>
       </figure>
       <figure class="f-pho">
@@ -1074,10 +1082,10 @@ figcaption b{color:#0b2f73}
         <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
         <a class="tl" href="https://github.com/Luma-exe/luma-arcade">View on GitHub</a>
       </div>
-      <p class="note">{{VERSION}} &middot; free and open source (GPL-3.0) &middot; Windows 10 and 11</p>
+      <p class="note">{{VERSION}} &middot; GPL-3.0 &middot; Windows 10 and 11</p>
 </fieldset>
 <section id="access" aria-label="Account requests" hidden>
-  <article class="win" id="request" aria-labelledby="request-title" hidden>
+  <article class="win" id="request" data-title="Request an account" aria-labelledby="request-title" hidden>
     <div class="abody">
       <h2 id="request-title">Request an account</h2>
       <p class="lead">An admin gets your request on Discord and sets you up. You can only send one, so say who you are.</p>
@@ -1086,19 +1094,19 @@ figcaption b{color:#0b2f73}
         <label><span>How can an admin reach you? <span class="opt">(Discord username, or any contact)</span></span><input id="contact" name="contact" maxlength="40" autocomplete="off" placeholder="Discord username or other contact"></label>
         <label><span>Message <span class="opt">(optional)</span></span><textarea id="message" name="message" maxlength="500" placeholder="Who you are, what you'd like to play..."></textarea><span class="count" id="count" aria-live="polite">0 / 500</span></label>
         <p class="status bad" id="form-error" role="alert" hidden></p>
-        <div class="row"><button class="xp-btn" type="button" id="cancel-request">Back</button><button class="xp-btn xp-btn-primary" type="submit" id="send-request">Send request</button></div>
+        <div class="row"><button class="xp-btn xp-btn-primary" type="submit" id="send-request">Send request</button><button class="xp-btn" type="button" id="cancel-request">Cancel</button></div>
       </form>
     </div>
   </article>
 
-  <article class="win" id="requested" aria-live="polite" hidden>
+  <article class="win" id="requested" data-title="Request sent" aria-live="polite" hidden>
     <div class="abody">
       <div class="done"><i aria-hidden="true"></i><div><strong id="requested-title">Request sent</strong><span id="requested-text">An admin will get back to you. Once you have an account, come back here and sign in.</span></div></div>
       <div class="acts"><a class="xp-btn" href="/stream/">Sign in</a></div>
     </div>
   </article>
 
-  <article class="win" id="reset" aria-labelledby="reset-title" hidden>
+  <article class="win" id="reset" data-title="Forgot your password?" aria-labelledby="reset-title" hidden>
     <div class="abody">
       <h2 id="reset-title">Forgot your password?</h2>
       <p class="lead">An admin gets your request on Discord and sets a new password for you.</p>
@@ -1107,23 +1115,23 @@ figcaption b{color:#0b2f73}
         <label><span>Your Discord <span class="opt">(so an admin can send you the new one)</span></span><input id="reset-contact" name="contact" maxlength="40" autocomplete="off" placeholder="Your Discord username"></label>
         <label><span>Message <span class="opt">(optional)</span></span><textarea id="reset-message" name="message" maxlength="500" placeholder="Anything an admin should know..."></textarea><span class="count" id="reset-count" aria-live="polite">0 / 500</span></label>
         <p class="status bad" id="reset-error" role="alert" hidden></p>
-        <div class="row"><button class="xp-btn" type="button" id="cancel-reset">Back</button><button class="xp-btn xp-btn-primary" type="submit" id="send-reset">Send request</button></div>
+        <div class="row"><button class="xp-btn xp-btn-primary" type="submit" id="send-reset">Send request</button><button class="xp-btn" type="button" id="cancel-reset">Cancel</button></div>
       </form>
     </div>
   </article>
 
-  <article class="win" id="reset-private" aria-labelledby="reset-private-title" hidden>
+  <article class="win" id="reset-private" data-title="Forgot your password?" aria-labelledby="reset-private-title" hidden>
     <div class="abody">
       <h2 id="reset-private-title">Forgot your password?</h2>
       <p class="lead">This arcade is private, so passwords aren't reset from here. If luma_exe gave you an account, message them on Discord for a new one.</p>
       <div class="notice"><strong>Want an arcade of your own?</strong>
-        <p>Luma Arcade is free and open source. Set it up on your own gaming PC and you decide who plays.</p>
+        <p>Set it up on your own gaming PC and you decide who plays.</p>
         <a href="https://github.com/Luma-exe/luma-arcade" target="_blank" rel="noopener">Set up your own Luma Arcade <span aria-hidden="true">&rarr;</span></a></div>
-      <div class="row"><button class="xp-btn" type="button" id="cancel-reset-private">Back</button></div>
+      <div class="row"><button class="xp-btn" type="button" id="cancel-reset-private">OK</button></div>
     </div>
   </article>
 
-  <article class="win" id="reset-sent" aria-live="polite" hidden>
+  <article class="win" id="reset-sent" data-title="Request sent" aria-live="polite" hidden>
     <div class="abody">
       <div class="done"><i aria-hidden="true"></i><div><strong id="reset-sent-title">Request sent</strong><span id="reset-sent-text">An admin will send you a new password. Then sign in with it here.</span></div></div>
       <div class="acts"><a class="xp-btn" href="/stream/">Sign in</a></div>
@@ -1132,7 +1140,7 @@ figcaption b{color:#0b2f73}
 </section>
 </main>
 <fieldset class="xp-group foot"><legend>About</legend>
-  <p>Luma Arcade is made by luma_exe. Free and open source: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
+  <p>Luma Arcade is made by luma_exe. Source code: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
   <p id="foot-access">Invited to a friend's arcade? <button class="handle req-open" type="button" aria-controls="access">Request an account</button></p>
   <p id="private-note" hidden>arcade.lumaplayground.com is our own private arcade. Want one? <a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download Luma Arcade</a>.</p>
   <p>Questions? Message <button class="handle" type="button" id="copy-handle" title="Copy" aria-label="Copy luma_exe to clipboard">luma_exe</button> on Discord. <span id="copied" aria-live="polite"></span></p>
@@ -1151,7 +1159,7 @@ figcaption b{color:#0b2f73}
     <a class="xp-start-btn" href="/" title="Luma Arcade home"><img src="/stream/resources/luma-star-64.png" alt=""><span>start</span></a>
     <div class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt=""><span>Luma Arcade - Welcome</span></div>
   </div>
-  <div class="xp-systray"><span class="tray-hide-sm">Free and open source</span><span class="tray-sep tray-hide-sm"></span><span id="xpClock" aria-label="Your local time"></span></div>
+  <div class="xp-systray"><a class="tray-hide-sm" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener" title="Luma Arcade is free: a coffee keeps it going">Support on Ko-fi</a><span class="tray-sep tray-hide-sm"></span><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
 </div>
 </div>
 <script>
@@ -1172,14 +1180,23 @@ function shown(n){return n.offsetParent!==null}
 /* ---------- animate only what is on screen ---------- */
 var items=[];
 function reg(node,fn,st){var it={node:node,fn:fn,st:st,vis:true};items.push(it);
-  if('IntersectionObserver' in window)new IntersectionObserver(function(es){it.vis=es[0].isIntersecting}).observe(node);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){it.vis=es[0].isIntersecting;if(it.vis)wake()}).observe(node);
   return it}
 function still(){items.forEach(function(it){if(shown(it.node))it.fn(it.st)})}
 var T0=performance.now();
-function tick(now){var t=(now-T0)/1000;
-  for(var i=0;i<items.length;i++){var it=items[i];if(it.vis&&shown(it.node))it.fn(t)}
-  requestAnimationFrame(tick)}
-if(RM){addEventListener('resize',still)}else requestAnimationFrame(tick);
+/* the frame loop runs only while something that moves is on screen in a visible tab; otherwise it sleeps (no idle frames) */
+var raf=0;
+function tick(now){raf=0;var t=(now-T0)/1000,any=false;
+  for(var i=0;i<items.length;i++){var it=items[i];if(it.vis&&shown(it.node)){any=true;it.fn(t)}}
+  if(any&&!D.hidden)raf=requestAnimationFrame(tick)}
+function wake(){if(!RM&&!raf&&!D.hidden)raf=requestAnimationFrame(tick)}
+D.addEventListener('visibilitychange',wake);
+if(RM){addEventListener('resize',still)}else wake();
+/* CSS loops (the crossfade, the travelling spark) play only while on screen in a visible tab, never with reduced motion */
+function loopWhenVisible(sel,cls){var ns=$$(sel);if(!ns.length||RM||!('IntersectionObserver' in window))return;var vis=new Set();
+  function apply(){ns.forEach(function(n){n.classList.toggle(cls,vis.has(n)&&!D.hidden)})}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)vis.add(e.target);else vis.delete(e.target)});apply()});
+  ns.forEach(function(n){io.observe(n)});D.addEventListener('visibilitychange',apply)}
 
 /* ---------- real footage: synced groups and solo loops ---------- */
 var VIS=new WeakMap(),IO='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){VIS.set(e.target,e.isIntersecting)})}):null;
@@ -1215,12 +1232,17 @@ if(RM){
 
 
 /* ---------- HERO: a button press, travelling ---------- */
-/* below-the-fold clips only fetch once they get near the screen */
-(function(){var lz=$$('video[data-src]');
+/* clips fetch only after the page has loaded and gone idle, and only once they are on (or near) the screen,
+   and not at all with Save-Data: until then the poster stands in */
+(function(){var lz=$$('video[data-src]'),SAVE=!!(navigator.connection&&navigator.connection.saveData),idle=false;
   function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');v.src=u;v.load();if(!RM)v.play().catch(function(){})}
-  if(!('IntersectionObserver' in window)){lz.forEach(load);return}
-  var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);load(e.target)}})},{rootMargin:'200px 0px'});
-  lz.forEach(function(v){o.observe(v)})})();
+  if(SAVE){lz.forEach(function(v){v.removeAttribute('autoplay');v.removeAttribute('loop')});return}
+  var near=[],o='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);if(idle)load(e.target);else near.push(e.target)}})},{rootMargin:'200px 0px'}):null;
+  function go(){idle=true;near.splice(0).forEach(load);if(!o)lz.forEach(load)}
+  function afterLoad(){if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1200)}
+  lz.forEach(function(v){if(o)o.observe(v)});
+  if(D.readyState==='complete')afterLoad();else addEventListener('load',afterLoad,{once:true})})();
+loopWhenVisible('.swap','on');
 var hv=$$('.hv'),stage=$('#stage'),mirs=$$('.mir');
 group(hv,stage);
 solo($('#sessClip'));

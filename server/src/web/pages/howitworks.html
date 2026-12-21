@@ -850,7 +850,8 @@ figcaption b{color:var(--txt);font-weight:600}
 .sw small{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:var(--mut)}
 .sw-t{margin-top:76px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 14px}
 .sw-t::before{content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1px;background:var(--p1);opacity:.85}
-.sw-t::after{content:"";position:absolute;left:0;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:#d6eaff;box-shadow:0 0 12px 2px rgba(140,200,255,.8);animation:swgo 3.4s ease-in-out infinite}
+.sw-t::after{content:"";position:absolute;left:0;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;background:#d6eaff;box-shadow:0 0 12px 2px rgba(140,200,255,.8);animation:swgo 3.4s ease-in-out infinite;animation-play-state:paused}
+.sw.on .sw-t::after{animation-play-state:running}
 @keyframes swgo{0%{left:0;opacity:1}85%{left:100%;opacity:1}100%{left:100%;opacity:0}}
 .sw-lock{position:relative;z-index:1;background:var(--bg);border:2px solid var(--p1);padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px}
 .sw-lock svg{width:26px;height:26px;color:var(--bl)}
@@ -918,6 +919,20 @@ figcaption b{color:var(--txt);font-weight:600}
   .sheet div{grid-template-columns:1fr;gap:2px}
   .fin2{padding-top:36px}
   .sec{padding-top:72px}.final{padding-top:72px}
+}
+.xp-systray a{color:#fff;text-decoration:none;font-size:11px}
+.xp-systray a:hover{text-decoration:underline}
+/* phone: fields at 16px so iOS doesn't zoom, taps at least 40px high */
+@media (max-width:620px){
+  input,textarea,select{font-size:16px!important}
+  .xp-desktop .xp-btn,.xp-desktop .xp-btn-sm,.xp-desktop .xp-btn-lg,.xp-desktop .xp-tab,.xp-desktop .xp-menu-item,.xp-desktop .xp-start-btn,.xp-desktop .xp-task-pill{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+  .xp-desktop .xp-tab{justify-content:flex-start}
+  .xp-taskbar{min-height:40px}
+  .xp-start-btn{height:40px}
+  .abody input{min-height:40px}
+  .skip{display:inline-flex;align-items:center;min-height:40px}
+  .tl,.handle,.xp-desktop .foot a,.xp-desktop .back,.xp-desktop .xp-group a.kofi{display:inline-flex;align-items:center;min-height:40px}
+  .xp-desktop p a,.xp-desktop li a,.xp-desktop figcaption a{padding:0}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -1072,23 +1087,23 @@ figcaption b{color:var(--mut)}
           <img class="xp-title-icon" src="/stream/resources/luma-star-64.png" alt="" width="16" height="16">
           <span class="xp-title-text">Luma Arcade - How It Works</span>
         </div>
-        <div class="xp-title-controls" aria-hidden="true"><span class="xp-win-btn">_</span><span class="xp-win-btn">&#9633;</span><a class="xp-win-btn close" href="/" tabindex="-1">&times;</a></div>
       </div>
       <div class="xp-toolbar-row">
-        <nav class="xp-menubar" aria-label="Pages">
-          <a class="xp-menu-item" href="/">Home</a><a class="xp-menu-item" href="/docs/">Setup Guide</a><a class="xp-menu-item active" href="/howitworks/">How It Works</a>
-        </nav>
-        <div class="xp-toolbar-actions">
-          <a class="xp-btn xp-btn-sm" href="/stream/">&#128273; Have an account? Sign in</a>
-          <a class="xp-btn xp-btn-sm xp-btn-blue" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">&#11015; Download for Windows</a>
-        </div>
+      <nav class="xp-menubar" aria-label="Links">
+        <a class="xp-menu-item" href="https://github.com/Luma-exe/luma-arcade" target="_blank" rel="noopener">GitHub</a>
+        <a class="xp-menu-item" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener">Support</a>
+      </nav>
+      <div class="xp-toolbar-actions">
+        <a class="xp-btn xp-btn-sm" href="/stream/">Sign in</a>
+        <a class="xp-btn xp-btn-sm xp-btn-blue" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
       </div>
+    </div>
       <div class="xp-tabs-wrap">
-        <div class="xp-tab-strip" aria-label="Luma Arcade pages">
-          <a class="xp-tab" href="/"><span aria-hidden="true">&#127968;</span> Home</a>
-          <a class="xp-tab" href="/docs/"><span aria-hidden="true">&#128191;</span> Setup Guide</a>
-          <a class="xp-tab active" href="/howitworks/" aria-current="page"><span aria-hidden="true">&#128200;</span> How It Works</a>
-        </div>
+        <nav class="xp-tab-strip" aria-label="Pages">
+        <a class="xp-tab" href="/">Home</a>
+        <a class="xp-tab" href="/docs/">Setup Guide</a>
+        <a class="xp-tab active" aria-current="page" href="/howitworks/">How It Works</a>
+      </nav>
         <div class="xp-sheet">
 <main id="main">
 <p class="backrow"><a class="back" href="/">&laquo; Back to Home</a></p><!-- ================================ HOW ================================ -->
@@ -1102,7 +1117,7 @@ figcaption b{color:var(--mut)}
     <div role="img" aria-label="Animation: a frame leaves your PC through the GPU encoder, the front door and the network to a phone, adding up to about 5 milliseconds of stream delay on a home network: host encode 3.1, server 0.7, network 0.5, decode 0.4. The player on the phone presses A, the press travels back to the PC, and a new frame travels out to the phone.">
       <div class="rt" id="rt">
         <svg id="rtSvg" aria-hidden="true"><path class="ln0" id="rtLn"/><path class="lit" id="rtLit"/></svg>
-        <div class="nd big" data-i="0"><div class="mon"><div class="bez"><div class="scr" id="rtPcScr"><video class="v rv" src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="metadata"></video></div></div><div class="neck"></div><div class="foot2"></div></div><div class="nl">your PC</div></div>
+        <div class="nd big" data-i="0"><div class="mon"><div class="bez"><div class="scr" id="rtPcScr"><video class="v rv" data-src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="none"></video></div></div><div class="neck"></div><div class="foot2"></div></div><div class="nl">your PC</div></div>
         <div class="nd sm" data-i="1" data-v="3.1"><b>Encode</b><small>H.265 on the GPU</small><em class="ms">3.1 ms</em></div>
         <div class="nd sm" data-i="2" data-v="0.7"><b>Front door</b><small>sign-in, turns</small><em class="ms">0.7 ms</em></div>
         <div class="nd sm" data-i="3" data-v="0.5"><b>Network</b><small>direct UDP, WebRTC</small><em class="ms">0.5 ms</em></div>
@@ -1121,7 +1136,7 @@ figcaption b{color:var(--mut)}
         <p class="dlg-h">The dialog a friend sees while the PC gets ready</p>
         <ol class="dlg"><li>Reaching your PC</li><li>Setting up the connection</li><li>Starting ES-DE</li><li>Getting the picture ready</li></ol>
       </div>
-      <figure class="pp-v"><div class="pv" style="--ar:720/390"><video class="v" id="joinClip" data-src="/landing-media/ui/friend-arrives.mp4" poster="/landing-media/ui/friend-arrives.png" autoplay muted loop playsinline preload="metadata"></video></div><figcaption><b>ES-DE arriving.</b> A friend picks ES-DE in the lobby; a few seconds later its menu is on their screen. Recorded from the real app.</figcaption></figure>
+      <figure class="pp-v"><div class="pv" style="--ar:720/390"><video class="v" id="joinClip" data-src="/landing-media/ui/friend-arrives.mp4" poster="/landing-media/ui/friend-arrives.png" autoplay muted loop playsinline preload="none"></video></div><figcaption><b>ES-DE arriving.</b> A friend picks ES-DE in the lobby; a few seconds later its menu is on their screen. Recorded from the real app.</figcaption></figure>
     </div>
     <div class="play2 wait" id="play2" role="img" aria-label="Animation: six steps tick off in order, from sign-in to the game coming up, then leaving.">
       <ol class="steps" id="d2">
@@ -1153,7 +1168,7 @@ figcaption b{color:var(--mut)}
 
   <section class="wrap sec" aria-labelledby="t3">
     <div class="q3">
-      <div class="d3-pic" id="d3"><video class="solo" id="v3" data-src="/landing-media/clips/forza.mp4" poster="/landing-media/shots/forza.jpg" autoplay muted loop playsinline preload="metadata"></video><canvas id="gQ" aria-label="The same clip at the current quality level"></canvas><span class="lv" id="d3lv">HIGH</span></div>
+      <div class="d3-pic" id="d3"><video class="solo" id="v3" data-src="/landing-media/clips/forza.mp4" poster="/landing-media/shots/forza.jpg" autoplay muted loop playsinline preload="none"></video><canvas id="gQ" aria-label="The same clip at the current quality level"></canvas><span class="lv" id="d3lv">HIGH</span></div>
       <div class="q3-t">
         <h2 id="t3">The picture steps up and down</h2>
         <p class="big">Every 2 seconds Luma checks the connection and steps the picture up or down. A blocky moment beats a frozen one, and the game keeps running.</p>
@@ -1248,7 +1263,7 @@ figcaption b{color:var(--mut)}
       <a class="xp-start-btn" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="15" height="15">start</a>
       <span class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt="" width="13" height="13">Luma Arcade</span>
     </div>
-    <div class="xp-systray"><span class="tray-hide-sm">Free and open source</span><span class="tray-sep tray-hide-sm"></span><span id="xpClock">&nbsp;</span></div>
+    <div class="xp-systray"><a class="tray-hide-sm" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener" title="Luma Arcade is free: a coffee keeps it going">Support on Ko-fi</a><span class="tray-sep tray-hide-sm"></span><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
   </div>
 </div>
 <script>
@@ -1272,14 +1287,24 @@ function shown(n){return n.offsetParent!==null}
 /* ---------- animate only what is on screen ---------- */
 var items=[];
 function reg(node,fn,st){var it={node:node,fn:fn,st:st,vis:true};items.push(it);
-  if('IntersectionObserver' in window)new IntersectionObserver(function(es){it.vis=es[0].isIntersecting}).observe(node);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){it.vis=es[0].isIntersecting;if(it.vis)wake()}).observe(node);
   return it}
 function still(){items.forEach(function(it){if(shown(it.node))it.fn(it.st)})}
 var T0=performance.now();
-function tick(now){var t=(now-T0)/1000;
-  for(var i=0;i<items.length;i++){var it=items[i];if(it.vis&&shown(it.node))it.fn(t)}
-  requestAnimationFrame(tick)}
-if(RM){addEventListener('resize',still)}else requestAnimationFrame(tick);
+/* the frame loop runs only while something that moves is on screen in a visible tab; otherwise it sleeps (no idle frames) */
+var raf=0;
+function tick(now){raf=0;var t=(now-T0)/1000,any=false;
+  for(var i=0;i<items.length;i++){var it=items[i];if(it.vis&&shown(it.node)){any=true;it.fn(t)}}
+  if(any&&!D.hidden)raf=requestAnimationFrame(tick)}
+function wake(){if(!RM&&!raf&&!D.hidden)raf=requestAnimationFrame(tick)}
+D.addEventListener('visibilitychange',wake);
+if(RM){addEventListener('resize',still)}else wake();
+/* CSS loops (the crossfade, the travelling spark) play only while on screen in a visible tab, never with reduced motion */
+function loopWhenVisible(sel,cls){var ns=$$(sel);if(!ns.length||RM||!('IntersectionObserver' in window))return;var vis=new Set();
+  function apply(){ns.forEach(function(n){n.classList.toggle(cls,vis.has(n)&&!D.hidden)})}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)vis.add(e.target);else vis.delete(e.target)});apply()});
+  ns.forEach(function(n){io.observe(n)});D.addEventListener('visibilitychange',apply)}
+loopWhenVisible('div.sw','on');
 
 /* ---------- real footage: synced groups and solo loops ---------- */
 var VIS=new WeakMap(),IO='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){VIS.set(e.target,e.isIntersecting)})}):null;
@@ -1319,11 +1344,14 @@ var rt=$('#rt'),rtSvg=$('#rtSvg'),rtLn=$('#rtLn'),rtLit=$('#rtLit'),rtP=$('#rtP'
 var rtNodes=$$('.nd',rt),rtPts=[],rtCum=[],rtTot=1,rtPc=$('#rtPcScr'),rtPh=$('#rtPhScr');
 var rtV=rtNodes.map(function(n){return parseFloat(n.getAttribute('data-v'))||0});
 /* below-the-fold clips only fetch once they get near the screen */
-(function(){var lz=$$('video[data-src]');
+(function(){var lz=$$('video[data-src]'),SAVE=!!(navigator.connection&&navigator.connection.saveData),idle=false;
   function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');v.src=u;v.load();if(!RM)v.play().catch(function(){})}
-  if(!('IntersectionObserver' in window)){lz.forEach(load);return}
-  var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);load(e.target)}})},{rootMargin:'200px 0px'});
-  lz.forEach(function(v){o.observe(v)})})();
+  if(SAVE){lz.forEach(function(v){v.removeAttribute('autoplay');v.removeAttribute('loop')});return}
+  var near=[],o='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);if(idle)load(e.target);else near.push(e.target)}})},{rootMargin:'200px 0px'}):null;
+  function go(){idle=true;near.splice(0).forEach(load);if(!o)lz.forEach(load)}
+  function afterLoad(){if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1200)}
+  lz.forEach(function(v){if(o)o.observe(v)});
+  if(D.readyState==='complete')afterLoad();else addEventListener('load',afterLoad,{once:true})})();
 var rv=$$('.rv'),mirs=$$('.mir');
 group(rv,rt);
 /* the phone shows the PC's one decoded picture (one decode, not two) */

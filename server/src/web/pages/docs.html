@@ -714,10 +714,8 @@ p+p{margin-top:9px}
 .step:first-of-type{border-top:0;padding-top:4px}
 .shot{position:relative;border:1px solid #7f9db9;box-shadow:0 3px 10px -4px rgba(0,0,0,.5);background:#f0f0f0}
 .shot img{width:100%}
-.shot .pin{position:absolute;left:var(--x);top:var(--y);width:22px;height:22px;margin:-11px 0 0 -11px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(180deg,#f29a85,#df5034 50%,#b92812);border:1px solid #fff;color:#fff;font:700 12px/1 var(--sans);box-shadow:0 0 0 2px rgba(223,80,52,.4);animation:pin 2.4s ease-in-out infinite}
+.shot .pin{position:absolute;left:var(--x);top:var(--y);width:22px;height:22px;margin:-11px 0 0 -11px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(180deg,#f29a85,#df5034 50%,#b92812);border:1px solid #fff;color:#fff;font:700 12px/1 var(--sans);box-shadow:0 0 0 2px rgba(223,80,52,.4)}
 .shot .pin.g::after{content:"";position:absolute;left:100%;top:50%;width:10px;height:2px;margin-top:-1px;background:#df5034}
-@keyframes pin{50%{box-shadow:0 0 0 6px rgba(223,80,52,.12)}}
-@media (prefers-reduced-motion:reduce){.shot .pin{animation:none}}
 .say .page{font-size:11.5px;font-weight:700;color:var(--dim);margin-bottom:4px;text-transform:none}
 .say h3{margin-bottom:8px;font-size:16px}
 .pick{margin:10px 0;padding:7px 10px;background:#ffffe1;border:1px solid #c9c389;border-radius:3px;color:#363315}
@@ -898,6 +896,21 @@ details .body b{color:var(--txt)}
   .ss{padding:16px}
 }
 
+
+.xp-systray a{color:#fff;text-decoration:none;font-size:11px}
+.xp-systray a:hover{text-decoration:underline}
+/* phone: fields at 16px so iOS doesn't zoom, taps at least 40px high */
+@media (max-width:620px){
+  input,textarea,select{font-size:16px!important}
+  .xp-desktop .xp-btn,.xp-desktop .xp-btn-sm,.xp-desktop .xp-btn-lg,.xp-desktop .xp-tab,.xp-desktop .xp-menu-item,.xp-desktop .xp-start-btn,.xp-desktop .xp-task-pill{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
+  .xp-desktop .xp-tab{justify-content:flex-start}
+  .xp-taskbar{min-height:40px}
+  .xp-start-btn{height:40px}
+  .abody input{min-height:40px}
+  .skip{display:inline-flex;align-items:center;min-height:40px}
+  .tl,.handle,.xp-desktop .foot a,.xp-desktop .back,.xp-desktop .xp-group a.kofi{display:inline-flex;align-items:center;min-height:40px}
+  .xp-desktop p a,.xp-desktop li a,.xp-desktop figcaption a{padding:0}
+}
 </style>
 </head>
 <body>
@@ -910,23 +923,23 @@ details .body b{color:var(--txt)}
           <img class="xp-title-icon" src="/stream/resources/luma-star-64.png" alt="" width="16" height="16">
           <span class="xp-title-text">Luma Arcade - Setup Guide</span>
         </div>
-        <div class="xp-title-controls" aria-hidden="true"><span class="xp-win-btn">_</span><span class="xp-win-btn">&#9633;</span><a class="xp-win-btn close" href="/" tabindex="-1">&times;</a></div>
       </div>
       <div class="xp-toolbar-row">
-        <nav class="xp-menubar" aria-label="Pages">
-          <a class="xp-menu-item" href="/">Home</a><a class="xp-menu-item active" href="/docs/">Setup Guide</a><a class="xp-menu-item" href="/howitworks/">How It Works</a>
-        </nav>
-        <div class="xp-toolbar-actions">
-          <a class="xp-btn xp-btn-sm" href="/stream/">&#128273; Have an account? Sign in</a>
-          <a class="xp-btn xp-btn-sm xp-btn-blue" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">&#11015; Download for Windows</a>
-        </div>
+      <nav class="xp-menubar" aria-label="Links">
+        <a class="xp-menu-item" href="https://github.com/Luma-exe/luma-arcade" target="_blank" rel="noopener">GitHub</a>
+        <a class="xp-menu-item" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener">Support</a>
+      </nav>
+      <div class="xp-toolbar-actions">
+        <a class="xp-btn xp-btn-sm" href="/stream/">Sign in</a>
+        <a class="xp-btn xp-btn-sm xp-btn-blue" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
       </div>
+    </div>
       <div class="xp-tabs-wrap">
-        <div class="xp-tab-strip" aria-label="Luma Arcade pages">
-          <a class="xp-tab" href="/"><span aria-hidden="true">&#127968;</span> Home</a>
-          <a class="xp-tab active" href="/docs/" aria-current="page"><span aria-hidden="true">&#128191;</span> Setup Guide</a>
-          <a class="xp-tab" href="/howitworks/"><span aria-hidden="true">&#128200;</span> How It Works</a>
-        </div>
+        <nav class="xp-tab-strip" aria-label="Pages">
+        <a class="xp-tab" href="/">Home</a>
+        <a class="xp-tab active" aria-current="page" href="/docs/">Setup Guide</a>
+        <a class="xp-tab" href="/howitworks/">How It Works</a>
+      </nav>
         <div class="xp-sheet">
 <main id="main">
 <div class="wrap">
@@ -1397,7 +1410,7 @@ details .body b{color:var(--txt)}
       <a class="xp-start-btn" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="15" height="15">start</a>
       <span class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt="" width="13" height="13">Luma Arcade</span>
     </div>
-    <div class="xp-systray"><span class="tray-hide-sm">Free and open source</span><span class="tray-sep tray-hide-sm"></span><span id="xpClock">&nbsp;</span></div>
+    <div class="xp-systray"><a class="tray-hide-sm" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener" title="Luma Arcade is free: a coffee keeps it going">Support on Ko-fi</a><span class="tray-sep tray-hide-sm"></span><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
   </div>
 </div>
 <script>
