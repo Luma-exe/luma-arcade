@@ -874,13 +874,20 @@ details .body b{color:var(--txt)}
 
 
 /* head: plain contents-style list instead of cards */
-.routes{margin:14px 0 0;padding:0;list-style:none;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);color:var(--mut);font-size:13px}
-.routes li{display:grid;grid-template-columns:minmax(150px,230px) 1fr auto;gap:4px 16px;padding:9px 12px;align-items:center}
-.routes b{color:var(--txt);font-size:13.5px}
-.routes a.xp-btn{text-decoration:none;white-space:nowrap}
-.routes li+li{border-top:1px solid var(--line2)}
-@media (pointer:coarse){.routes a.xp-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center}.linkbtn,.toc a,.mtoc a{display:flex;align-items:center;min-height:40px;box-sizing:border-box}.routes a,.linkbtn{display:inline-flex}.pgl button{min-height:40px}}
-@media (max-width:620px){.routes li{grid-template-columns:1fr}.routes a.xp-btn{justify-self:start;min-width:44px}.mtoc a,.linkbtn{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box}.mtoc a{display:flex}}
+.routes{display:none;margin:14px 0 0;padding:6px 10px 8px;background:#fff;border:1px solid #7f9db9;border-radius:0;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
+.js-wiz .routes{display:block}
+.routes legend{color:#215dc6}
+.routes label{display:flex;align-items:center;gap:10px;min-height:34px;padding:5px 8px;color:var(--mut);font-size:13px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.routes label+label{margin-top:2px}
+.routes label:hover{background:#eef3fb}
+.routes label:has(input:checked){background:#e5f1ff;box-shadow:inset 3px 0 0 #e68b2c;color:var(--txt)}
+.routes label:has(input:focus-visible){outline:2px dotted #000;outline-offset:-2px}
+.routes input{flex:none;width:16px;height:16px;margin:0;accent-color:#316ac5;cursor:pointer}
+.routes b{color:var(--txt);font-size:13.5px;margin-right:6px}
+.wz-allbtn{display:block;width:100%;margin:6px 0 0;font-weight:400;text-align:center;white-space:normal}
+.mtoc .wz-allbtn{width:auto;margin:8px 12px 6px;padding:0 12px}
+@media (pointer:coarse){.check summary{min-height:40px;box-sizing:border-box}.routes label{min-height:44px}.wz-allbtn{min-height:40px}.linkbtn,.toc a,.mtoc a{display:flex;align-items:center;min-height:40px;box-sizing:border-box}.linkbtn{display:inline-flex}.pgl button{min-height:40px}}
+@media (max-width:620px){.routes label{align-items:flex-start;padding:8px}.routes input{margin-top:2px}.routes b{display:block;margin:0 0 1px}.mtoc a,.linkbtn{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box}.mtoc a{display:flex}.mtoc .wz-allbtn{min-height:40px}}
 .part .intro+h3{margin-top:18px}
 .doc>*,.guide,.pgv,.pgs{min-width:0}
 .sheet-list,.check{margin:0}
@@ -893,8 +900,7 @@ details .body b{color:var(--txt)}
 .check li b{color:var(--txt);font-size:13.5px;font-weight:700}
 .check li b .opt{color:var(--mut);font:inherit;font-weight:400;margin-left:2px}
 /* setup wizard: one step at a time with Back / Next (only when the script runs) */
-.wz-bar,.wz-hint{display:none}
-.js-wiz .wz-hint{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.wz-bar{display:none}
 .js-wiz .part{display:none}
 .js-wiz .part.cur,.js-wiz.all .part{display:block}
 .js-wiz:not(.all) .wz-bar{display:flex}
@@ -904,8 +910,6 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
 .wz-bar .xp-btn{min-width:84px;text-align:center;text-decoration:none}
 .wz-bar .gap{min-width:84px}
 .linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--bl);text-decoration:underline;cursor:pointer}
-.toc .wz-all,.mtoc .wz-all{margin:6px 0 0;padding:6px 10px 2px;border-top:1px solid #d2cec0;font-size:11.5px}
-.mtoc .wz-all{padding:10px 12px;font-size:13px}
 /* the 14 Setup pages: a strip of thumbnails, the chosen one large with its note */
 .js-wiz:not(.all) .nextrow .thumbs{display:none}
 .pgl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:6px;list-style:none;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.1)}
@@ -921,7 +925,7 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
 .js-wiz.all .pgl,.js-wiz.all .pgn,.js-wiz.all .pgs .gen{display:none!important}
 @media print{
   .xp-desktop{background:#fff!important}.xp-desktop::before{display:none}
-  .xp-taskbar,.xp-titlebar,.xp-toolbar-row,.xp-tabs-wrap>nav,.toc,.mtoc,.wz-bar,.wz-hint,.pgl,.pgn,.pgs .gen,.xp-statusbar{display:none!important}
+  .xp-taskbar,.xp-titlebar,.xp-toolbar-row,.xp-tabs-wrap>nav,.toc,.mtoc,.routes,.wz-bar,.pgl,.pgn,.pgs .gen,.xp-statusbar{display:none!important}
   .js-wiz .part{display:block!important}
   .js-wiz .pgs .step{display:grid!important}
   .js-wiz .pgs .step.gen{display:none!important}
@@ -1042,10 +1046,11 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
   <div class="head">
     <h1>Set up Luma Arcade on your PC</h1>
     <p class="lede">One installer does the work. Click <b>Next</b> about a dozen times, sign in once, and send your friends a link. Every page of Setup is shown below with what to pick.</p>
-    <ul class="routes" aria-label="Choose your route">
-      <li><b>Playing at home</b><span>Steps 1 to 5. About 20 minutes, no extra accounts.</span><a class="xp-btn xp-btn-sm" href="#before">Start at step 1</a></li>
-      <li><b>Friends in other houses too</b><span>Adds a domain you own and 15 minutes in Cloudflare.</span><a class="xp-btn xp-btn-sm" href="#p-away">Go to step 5</a></li>
-    </ul>
+    <fieldset class="xp-group routes" id="routes">
+      <legend>How will you play?</legend>
+      <label><input type="radio" name="route" value="before" checked><span><b>Playing at home</b>Steps 1 to 5. About 20 minutes, no extra accounts.</span></label>
+      <label><input type="radio" name="route" value="p-away"><span><b>Friends in other houses too</b>Adds a domain you own and 15 minutes in Cloudflare.</span></label>
+    </fieldset>
     </div>
 
   <div class="doc">
@@ -1087,17 +1092,13 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
 <!-- 1 ============================================================== -->
 <fieldset class="xp-group part" id="before" style="--c:var(--p1)">
   <legend><span class="n">1</span>Check your PC <span class="of">Step 1 of 8</span></legend><h2 class="vh">Check your PC</h2>
-  <p class="intro">Luma Arcade runs on the PC you already game on. If it plays modern games, it almost certainly has everything below.</p>
+  <p class="intro">Luma Arcade runs on the PC you already game on. If it plays modern games, it almost certainly has everything below. Playing away from home needs a little more: see step 5.</p>
   <ul class="check">
     <li><b>A Windows PC</b> Windows 10 (2004 or newer) or 11, 64-bit. Server 2022 and 2025 work too. Installing needs an administrator account.</li>
     <li><b>A graphics card that can encode video</b> Nearly every gaming PC has one. Setup checks for you.
       <details style="margin-top:6px"><summary>Which graphics cards?</summary><div class="body"><p>NVIDIA (NVENC), AMD (VCE/VCN), or Intel Quick Sync on 6th-gen Core or newer.</p></div></details></li>
     <li><b>Internet while installing</b> Setup downloads Sunshine, ES-DE and the emulators from their official releases.</li>
     <li><b>Upload speed for playing</b> Plan on about <b>10 to 15 Mbps of upload per player</b>.</li>
-    <li><b>Friends: just a browser</b> On a phone, tablet, laptop or TV. Chrome or Edge work best. Nothing to install.</li>
-    <li><b>To play away from home <span class="opt">(optional)</span></b> A free Cloudflare account and <b>a domain name you own</b> (any registrar; often about $10 a year). No router settings, no opened ports.</li>
-    <li><b>Staying at home</b> Without the domain, everything still works on your home network. You can add it later.</li>
-    <li><b>Games you own</b> Steam and other launchers work as they are. Retro consoles need your own games (ROMs) and BIOS files. Luma Arcade ships no games.</li>
   </ul>
 </fieldset>
 
@@ -1250,7 +1251,7 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
 <!-- 4 ============================================================== -->
 <fieldset class="xp-group part" id="games" style="--c:var(--p4)">
   <legend><span class="n">4</span>Add your games <span class="of">Step 4 of 8</span></legend><h2 class="vh">Add your games</h2>
-  <p class="intro">PC games need nothing extra. Retro games go in folders, one per console.</p>
+  <p class="intro">Luma Arcade ships no games, so these are yours. PC games need nothing extra: Steam and other launchers work as they are. Retro consoles need your own games (ROMs) and BIOS files, and the games go in folders, one per console.</p>
   <div class="two">
     <div>
       <h3 style="margin-bottom:10px">PC games</h3>
@@ -1348,7 +1349,7 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
 
   <h3 id="p-away" style="margin:56px 0 6px">Away from home</h3>
   <p class="mut" style="margin-bottom:8px">Only playing at home? <a href="#invite">Skip to inviting friends</a>.</p>
-  <p class="mut" style="margin-bottom:18px">Done once, on any computer, on Cloudflare's website. It needs a domain you own (any registrar, about $10 a year). It's the fiddliest part of the guide, so it's fine to ask a techy friend. Cloudflare moves its menus around now and then; the names stay close to these.</p>
+  <p class="mut" style="margin-bottom:18px">Done once, on any computer, on Cloudflare's website. It needs a free Cloudflare account and a domain you own (any registrar; often about $10 a year). No router settings, no opened ports. It's the fiddliest part of the guide, so it's fine to ask a techy friend. Cloudflare moves its menus around now and then; the names stay close to these.</p>
   <ol class="cf">
     <li>
       <div><h4>Put your domain on Cloudflare</h4><p>Sign up at cloudflare.com (free) and <b>add your domain</b>. Cloudflare tells you two "nameservers" to set where you bought the domain. It can take an hour to switch over. Already on Cloudflare? Skip this.</p></div>
@@ -1386,7 +1387,7 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
 <!-- 6 ============================================================== -->
 <fieldset class="xp-group part" id="invite" style="--c:var(--p2)">
   <legend><span class="n">6</span>Invite friends <span class="of">Step 6 of 8</span></legend><h2 class="vh">Invite friends</h2>
-  <p class="intro">Three ways in, depending on how often someone plays.</p>
+  <p class="intro">Three ways in, depending on how often someone plays. Friends need just a browser, on a phone, tablet, laptop or TV (Chrome or Edge work best). There is nothing to install.</p>
   <div class="two">
     <ul class="rows">
       <li><h3>Regulars: make them an account</h3><p>As the admin, create an account and send them the address, their name and a password. You can set play-time limits and which games each person sees.</p></li>
@@ -1551,13 +1552,13 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
 
   /* show all steps / one at a time */
   var links=[];
-  function label(){links.forEach(function(b){b.textContent=all?"Show one step at a time":"Show all steps on one page"});
-    var hint=D.querySelector(".wz-hint span");if(hint)hint.textContent=all?"Every step is shown below. ":"One step at a time. "}
+  function label(){links.forEach(function(b){b.textContent=all?"Show one step at a time":"Show all steps on one page"})}
   function setAll(v){all=v;try{sessionStorage.setItem(KEY,v?"1":"0")}catch(e){}H.classList.toggle("all",all);label();
     if(!all)go(location.hash.slice(1),true);else{var el=D.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}}
-  function mk(){var b=D.createElement("button");b.type="button";b.className="xp-btn xp-btn-sm";b.addEventListener("click",function(){setAll(!all)});links.push(b);return b}
-  var lede=D.querySelector(".head .lede");
-  if(lede){var hp=D.createElement("p");hp.className="wz-hint";hp.innerHTML="<span></span>";hp.appendChild(mk());lede.insertAdjacentElement("afterend",hp)}
+  function mk(){var b=D.createElement("button");b.type="button";b.className="xp-btn xp-btn-sm wz-allbtn";b.addEventListener("click",function(){setAll(!all)});links.push(b);return b}
+  var tocHead=D.querySelector(".toc > p"),mnav=D.querySelector("#mtoc nav");
+  if(tocHead)tocHead.appendChild(mk());
+  if(mnav)mnav.insertBefore(mk(),mnav.firstChild);
   H.classList.toggle("all",all);label();
 
   /* which step is showing, from the address */
@@ -1570,8 +1571,16 @@ legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
     if(el&&strip){var st=el.closest(".step");var k=st?stepEls.indexOf(st):-1;if(k>=0)pick(k)}
     if(!noScroll&&id)(el||part).scrollIntoView();
   }
-  addEventListener("hashchange",function(){go(location.hash.slice(1))});
-  go(location.hash.slice(1),!location.hash);
+  /* the two routes: picking one jumps to its step (without moving focus, so the arrow keys keep working) and is remembered for this visit */
+  var RK="lumaGuideRoute",radios=[].slice.call(D.querySelectorAll('input[name="route"]'));
+  function mark(v){radios.forEach(function(r){r.checked=r.value===v})}
+  function remember(v){try{sessionStorage.setItem(RK,v)}catch(e){}}
+  radios.forEach(function(r){r.addEventListener("click",function(){remember(r.value);
+    if(location.hash!=="#"+r.value)history.pushState(null,"","#"+r.value);go(r.value)})});
+  addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h==="before"||h==="p-away"){mark(h);remember(h)}go(h)});
+  var h0=location.hash.slice(1),saved=null;try{saved=sessionStorage.getItem(RK)}catch(e){}
+  mark(h0==="p-away"?"p-away":h0==="before"?"before":saved==="p-away"?"p-away":"before");
+  go(h0,!location.hash);
   /* with every step on one page, the contents list follows the reader */
   if("IntersectionObserver" in window){
     var by={};tocLinks.forEach(function(a){by[a.getAttribute("href").slice(1)]=a});

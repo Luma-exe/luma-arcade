@@ -922,7 +922,7 @@ figcaption b{color:var(--mut)}
 .xp-group>.big{margin:2px 0 8px}
 .xp-group>.big:last-of-type{margin-bottom:0}
 .how-h{margin-bottom:12px}
-.how-h p{margin-top:6px;font-size:14.5px;color:var(--mut);max-width:70ch}
+.how-h p{margin-top:6px;font-size:14.5px;color:var(--mut);max-width:none}
 .dlg-h{margin-top:16px}
 .note{margin-top:10px;font-size:12px;color:var(--dim)}
 .trip-t{table-layout:auto}
@@ -1037,7 +1037,7 @@ figcaption b{color:var(--mut)}
         <tr><td>5</td><td><b>Their screen shows it</b></td><td>A phone, laptop or TV, in a browser. Nothing to install.</td></tr>
       </tbody>
     </table></div>
-    <p class="big">On a home network the picture's trip takes about 5 ms, but that is only the picture's trip and not your whole input delay: a friend in another house adds their own internet, typically 22 ms there and back in our play log.</p>
+    <p class="big">On a home network the picture's trip takes about 5 ms. The rest of the delay is under Technical details.</p>
     <p class="big">Their button presses make the same trip in reverse, and the game sees them as a controller plugged into your PC.</p>
   </fieldset>
 
@@ -1148,7 +1148,7 @@ figcaption b{color:var(--mut)}
           </dl>
         </div>
         <h3>The parts underneath</h3>
-        <p>Sunshine encodes the game on your GPU (H.265 where it can), WebRTC carries it to the browser over a direct UDP connection, and a Cloudflare Tunnel is the way in, so there is no port forwarding. All of it is open source. Read from Luma's stats panel in one real session, the picture's trip on a home network was encode 3.1 ms, front door 0.7 ms, network 0.5 ms and decode 0.4 ms: about 5 ms, which is not total input lag.</p>
+        <p>Sunshine encodes the game on your GPU (H.265 where it can), WebRTC carries it to the browser over a direct UDP connection, and a Cloudflare Tunnel is the way in, so there is no port forwarding. All of it is open source. Read from Luma's stats panel in one real session, the picture's trip on a home network was encode 3.1 ms, front door 0.7 ms, network 0.5 ms and decode 0.4 ms: about 5 ms, which is not total input lag. That is only the picture's trip and not your whole input delay: a friend in another house adds their own internet, typically 22 ms there and back in our play log.</p>
         <div class="cmp">
           <h3>How Luma compares</h3>
           <p>Moonlight and Steam Link need an app on each screen. Luma needs a browser.</p>
