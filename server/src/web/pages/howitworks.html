@@ -582,6 +582,7 @@
     text-overflow: ellipsis;
   }
 
+  .xp-task-pill span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .xp-task-pill img {
     width: 13px;
     height: 13px;
@@ -1137,7 +1138,7 @@ figcaption b{color:var(--mut)}
 
   <div class="wrap how-h">
     <h1 class="disp">Follow one button press across the wire.</h1>
-    <p>Your PC runs the game and sends the picture to a browser. A friend's press travels back, and the PC keeps the game fair for everyone. Watch it run once, with the real numbers from one session on Luma's stats panel.</p>
+    <p>Your PC runs the game and sends the picture to a browser. A friend's press travels back, and the PC keeps the game fair for everyone. Watch it run once, with numbers from one real session.</p>
   </div>
 
   <section class="wrap rtsec" aria-label="Round trip diagram">
@@ -1163,7 +1164,7 @@ figcaption b{color:var(--mut)}
         <p class="dlg-h">The dialog a friend sees while the PC gets ready</p>
         <ol class="dlg"><li>Reaching your PC</li><li>Setting up the connection</li><li>Starting ES-DE</li><li>Getting the picture ready</li></ol>
       </div>
-      <figure class="pp-v"><div class="pv" style="--ar:720/390"><video class="v" id="joinClip" data-src="/landing-media/ui/friend-arrives.mp4" data-poster="/landing-media/ui/friend-arrives.png" autoplay muted playsinline preload="none"></video></div><figcaption><b>ES-DE arriving.</b> A friend picks ES-DE in the lobby; a few seconds later its menu is on their screen. Recorded from the real app. <button class="xp-btn xp-btn-sm" id="replay" type="button">Replay</button></figcaption></figure>
+      <figure class="pp-v"><div class="pv" style="--ar:720/390"><video class="v" id="joinClip" data-src="/landing-media/ui/friend-arrives.mp4" data-when="view" poster="/landing-media/ui/friend-arrives.png" muted playsinline preload="none"></video></div><figcaption><b>ES-DE arriving.</b> A friend picks ES-DE in the lobby; a few seconds later its menu is on their screen. Recorded from the real app. <button class="xp-btn xp-btn-sm" id="replay" type="button">Replay</button></figcaption></figure>
     </div>
     <div class="play2 wait" id="play2" role="img" aria-label="Animation: six steps tick off in order, from sign-in to the game coming up, then leaving.">
       <ol class="steps" id="d2">
@@ -1198,7 +1199,7 @@ figcaption b{color:var(--mut)}
       <div class="d3-pic" id="d3"><video class="solo" id="v3" data-src="/landing-media/clips/forza.mp4" poster="/landing-media/shots/forza.jpg" autoplay muted loop playsinline preload="none"></video><canvas id="gQ" aria-label="The same clip at the current quality level"></canvas><span class="lv" id="d3lv">HIGH</span></div>
       <div class="q3-t">
         <h2 id="t3">The picture steps up and down</h2>
-        <p class="big">Every 2 seconds Luma checks the connection and steps the picture up or down. A blocky moment beats a frozen one, and the game keeps running.</p>
+        <p class="big">Every 2 seconds Luma checks the connection and steps the picture up or down. The picture may turn blocky for a moment, but it doesn't freeze and the game keeps running.</p>
         <figure class="qc">
           <svg class="qs" id="qs" viewBox="0 0 660 250" role="img" aria-label="Chart: available bandwidth in megabits per second over twelve seconds, checked every 2 seconds. It starts near 16, drops to 8 and then 3, which is below the 10 Mbps comfort mark, so the picture steps down to medium and then low, then recovers to 15 and steps back up to high.">
           <text x="0" y="12" class="ax">Mbps</text>
@@ -1262,7 +1263,7 @@ figcaption b{color:var(--mut)}
     <div class="fin2">
       <h2 id="h-cta">Set it up in about 20 minutes</h2>
       <div>
-        <p class="s">Run the installer on the PC with admin rights. It brings in Sunshine and a Cloudflare Tunnel. Point ES-DE at games you own, and Steam, Epic and the other launchers show up as apps. Then send your friends the link. Setup takes about 20 minutes, mostly downloads, and the guide walks through it.</p>
+        <p class="s">Run the installer on the PC with admin rights. It brings in Sunshine and a Cloudflare Tunnel. Point ES-DE at games you own, and Steam, Epic and the other launchers show up as apps. Then send your friends the link. The setup guide walks through it.</p>
         <div class="cta-row">
           <a class="xp-btn xp-btn-primary" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">&#11015; Download for Windows</a>
           <a class="tl" href="/docs/">Read the setup guide</a>
@@ -1273,7 +1274,7 @@ figcaption b{color:var(--mut)}
   </section>
 </main>
 <div class="foot">
-  <p>Luma Arcade is made by luma_exe. Free and open source: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
+  <p>Luma Arcade is made by luma_exe. Source code: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
   <p>arcade.lumaplayground.com is our own private arcade. Want one? <a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download Luma Arcade</a>.</p>
 </div>
         </div>
@@ -1287,7 +1288,7 @@ figcaption b{color:var(--mut)}
   <div class="xp-taskbar">
     <div class="xp-taskbar-left">
       <a class="xp-start-btn" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="15" height="15">start</a>
-      <span class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt="" width="13" height="13">Luma Arcade</span>
+      <span class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt="" width="13" height="13"><span>Luma Arcade - How It Works</span></span>
     </div>
     <div class="xp-systray"><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
   </div>
@@ -1370,8 +1371,10 @@ var rt=$('#rt'),rtSvg=$('#rtSvg'),rtLn=$('#rtLn'),rtLit=$('#rtLit'),rtP=$('#rtP'
 var rtNodes=$$('.nd',rt),rtPts=[],rtCum=[],rtTot=1,rtPc=$('#rtPcScr'),rtPh=$('#rtPhScr');
 var rtV=rtNodes.map(function(n){return parseFloat(n.getAttribute('data-v'))||0});
 /* below-the-fold clips only fetch once they get near the screen */
-(function(){var lz=$$('video[data-src]'),SAVE=!!(navigator.connection&&navigator.connection.saveData),idle=false;
+(function(){var lz=$$('video[data-src]:not([data-when])'),SAVE=!!(navigator.connection&&navigator.connection.saveData),idle=false;
   function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');var p=v.getAttribute('data-poster');if(p)v.poster=p;v.src=u;v.load();if(!RM)v.play().catch(function(){})}
+  /* a clip that tells a story (data-when=view) is fetched and started only once it is on screen; its poster, a readable frame, stands in until then */
+  if(!SAVE&&'IntersectionObserver' in window){var vo=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){vo.unobserve(e.target);load(e.target)}})},{threshold:.4});$$('video[data-when]').forEach(function(v){vo.observe(v)})}
   if(SAVE){lz.forEach(function(v){v.removeAttribute('autoplay');v.removeAttribute('loop');var p=v.getAttribute('data-poster');if(p)v.poster=p});return}
   var near=[],o='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);if(idle)load(e.target);else near.push(e.target)}})},{rootMargin:'200px 0px'}):null;
   function go(){idle=true;near.splice(0).forEach(load);if(!o)lz.forEach(load)}

@@ -569,6 +569,7 @@
     text-overflow: ellipsis;
   }
 
+  .xp-task-pill span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .xp-task-pill img {
     width: 13px;
     height: 13px;
@@ -654,7 +655,7 @@ html{scroll-padding-top:12px;scroll-behavior:smooth}
 /* page head */
 .head{padding:4px 0 18px;border-bottom:1px solid var(--line2)}
 .head h1{font-size:24px;line-height:1.15;color:#0b2f73;letter-spacing:-.2px}
-.head .lede{margin-top:10px;font-size:14.5px;color:var(--mut);max-width:70ch}
+.head .lede{margin-top:10px;font-size:14.5px;color:var(--mut)}
 .head .lede b{color:var(--txt)}
 .facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px;color:var(--mut)}
 .facts span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#b4ff9f,#27c830 58%,#0e7a16 100%);border:1px solid rgba(0,0,0,.35);margin-right:7px;vertical-align:0}
@@ -694,7 +695,7 @@ section.part:last-of-type{border-bottom:0;margin-bottom:0;padding-bottom:0}
 .part-h{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:5px 8px;background:linear-gradient(90deg,#fff,#c6d3f7);border:1px solid #aebfe8;border-radius:3px}
 .part-h .n{font:700 12px/1 var(--sans);color:#fff;background:linear-gradient(180deg,#5da4ff,#1c62d8);border:1px solid #073387;border-radius:3px;padding:4px 7px;flex:none;text-shadow:0 1px 1px rgba(0,26,80,.6)}
 h2{font-size:19px;line-height:1.15;color:#215dc6;letter-spacing:-.1px}
-.intro{color:var(--mut);max-width:70ch;margin-bottom:16px;font-size:14px}
+.intro{color:var(--mut);margin-bottom:16px;font-size:14px}
 h3{font-size:15px;line-height:1.25;color:#0b2f73}
 h4{font-size:13.5px;color:var(--txt)}
 p+p{margin-top:9px}
@@ -872,9 +873,11 @@ details .body b{color:var(--txt)}
 
 
 /* head: plain contents-style list instead of cards */
-.routes{margin:12px 0 0;padding-left:20px;list-style:disc;color:var(--mut);font-size:13px;max-width:78ch}
-.routes li{margin-top:5px}
-.routes a{font-weight:700}
+.routes{margin:14px 0 0;padding:0;list-style:none;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);color:var(--mut);font-size:13px}
+.routes li{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:4px 16px;padding:9px 12px;align-items:baseline}
+.routes li+li{border-top:1px solid var(--line2)}
+.routes a{font-weight:700;font-size:14px}
+@media (max-width:620px){.routes li{grid-template-columns:1fr}.routes a,.mtoc a,.linkbtn{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box}.mtoc a{display:flex}}
 .part .intro+h3{margin-top:18px}
 .doc>*,.guide,.pgv,.pgs{min-width:0}
 .sheet-list,.check{margin:0}
@@ -1001,10 +1004,10 @@ details .body b{color:var(--txt)}
 <div class="wrap">
   <div class="head">
     <h1>Set up Luma Arcade on your PC</h1>
-    <p class="lede">One installer does the work. You click <b>Next</b> about a dozen times, sign in once, and send your friends a link. Every page of Setup is pictured below, with what to pick.</p>
-    <ul class="routes">
-      <li><a href="#before">Playing at home</a>: steps 1 to 4, then "At home" in step 5. About 20 minutes, no extra accounts. This is where most people start.</li>
-      <li><a href="#p-away">Friends in other houses too</a>: add "Away from home" in step 5, which needs a domain you own (about $10 a year) and 15 minutes in Cloudflare's website. Not confident? This is the part to hand to a techy friend.</li>
+    <p class="lede">One installer does the work. Click <b>Next</b> about a dozen times, sign in once, and send your friends a link. Every page of Setup is shown below with what to pick.</p>
+    <ul class="routes" aria-label="Choose your route">
+      <li><a href="#before">Playing at home</a><span>Steps 1 to 4, then "At home" in step 5. About 20 minutes, no extra accounts. Most people start here.</span></li>
+      <li><a href="#p-away">Friends in other houses too</a><span>Also choose "Away from home" in step 5. You need a domain you own (about $10 a year) and 15 minutes in Cloudflare. A techy friend can do this part for you.</span></li>
     </ul>
     </div>
 
@@ -1430,7 +1433,7 @@ details .body b{color:var(--txt)}
   <div class="xp-taskbar">
     <div class="xp-taskbar-left">
       <a class="xp-start-btn" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="15" height="15">start</a>
-      <span class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt="" width="13" height="13">Luma Arcade</span>
+      <span class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt="" width="13" height="13"><span>Luma Arcade - Setup Guide</span></span>
     </div>
     <div class="xp-systray"><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
   </div>

@@ -582,6 +582,7 @@
     text-overflow: ellipsis;
   }
 
+  .xp-task-pill span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .xp-task-pill img {
     width: 13px;
     height: 13px;
@@ -682,7 +683,7 @@ video.gone,img.gone{display:none!important}
 .pcwrap .scr{--ar:16/9}
 .cap{margin-top:6px;font-size:11px;line-height:1.35;color:#2f2f2f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cap em{font-style:normal;color:#5b594f}
-.devs{grid-column:1/-1;display:grid;grid-template-columns:.92fr 1.08fr 1.2fr;gap:24px;align-items:end;margin-top:36px;padding:14px 10px 8px;width:min(100%,800px);justify-self:center;box-sizing:border-box;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
+.devs{grid-column:1/-1;display:grid;grid-template-columns:.92fr 1.08fr 1.2fr;gap:24px;align-items:end;margin-top:36px;padding:14px 10px 8px;width:auto;justify-self:stretch;box-sizing:border-box;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
 .dev{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
 .base{height:11px}
 .cn{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5}
@@ -937,8 +938,8 @@ figcaption b{color:#0b2f73}
       </div>
 
       <div class="pcwrap mon" id="pcWin">
-        <div class="bez"><div class="scr"><video class="v hv" data-src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" muted loop playsinline preload="none"></video>
-          <button class="xp-btn xp-btn-sm playclip" id="playClip" type="button">&#9654; Play the clip</button>
+        <div class="bez"><div class="scr"><video class="v hv" data-src="/landing-media/clips/rocket.mp4" poster="/landing-media/shots/rocket-hd.jpg" muted loop playsinline preload="none"></video>
+          <button class="xp-btn xp-btn-sm playclip" id="playClip" type="button" hidden>&#9654; Play the clip</button>
           <div class="pill" aria-label="Luma's stats pill: Great, 62 frames per second, 22 milliseconds network round trip, 8.8 megabits per second"><span>Great</span><span>62 fps</span><span>22 ms</span><span>8.8 Mbps</span></div><div class="pillcap">a typical guest over the internet</div>
           <div class="ptags" id="pcTags" aria-hidden="true"><b style="--c:var(--p1)">P1</b><b style="--c:var(--p2)">P2</b><b class="open" style="--c:var(--p3)">P3</b><b class="open" style="--c:var(--p4)">P4</b></div></div></div>
         <div class="neck"></div><div class="foot2"></div>
@@ -983,7 +984,7 @@ figcaption b{color:#0b2f73}
           <li class="xe-more"><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-ctr.jpg" alt="Crash Team Racing gameplay" width="640" height="480"><figcaption><b>Crash Team Racing</b> <span>PS1</span></figcaption></figure></li>
           <li class="xe-more"><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-crash.jpg" alt="Crash Bandicoot gameplay" width="640" height="480"><figcaption><b>Crash Bandicoot</b> <span>PS1</span></figcaption></figure></li>
         </ul>
-        <div class="xe-status">Every frame is real gameplay.</div>
+        <div class="xe-status">Frames from real gameplay.</div>
       </div>
 </fieldset>
 <fieldset class="xp-group band" aria-labelledby="h-see"><legend>What friends see</legend>
@@ -1015,7 +1016,7 @@ figcaption b{color:#0b2f73}
       <p class="pf-n">One gaming PC, totals only, 28 Sep to 15 Nov 2026. Round trip is network time, not input lag.</p>
 </fieldset>
 <fieldset class="xp-group cmp" aria-labelledby="h-why"><legend>Comparison</legend>
-    <h2 id="h-why">The others need an app on each screen. Luma needs a browser.</h2>
+    <h2 id="h-why">Moonlight and Steam Link need an app on each screen. Luma needs a browser.</h2>
     <div class="tw" tabindex="0" role="region" aria-label="Comparison table. Scrolls sideways on small screens.">
       <table class="vs">
         <thead><tr><td></td><th scope="col" class="us">Luma Arcade</th><th scope="col">Moonlight</th><th scope="col">Steam Link</th><th scope="col">Steam Remote Play Together</th></tr></thead>
@@ -1057,7 +1058,7 @@ figcaption b{color:#0b2f73}
       <ol class="flow2">
         <li><b>Install it on the gaming PC.</b> One installer, about 20 minutes, mostly downloads. The <a href="/docs/">setup guide</a> pictures every page.</li>
         <li><b>Pick the address.</b> At home it's your PC's name. For friends anywhere, add a free Cloudflare Tunnel and a domain you own. No router settings.</li>
-        <li><b>Send it.</b> Friends open it in a browser. Up to four play, anyone else can watch.</li>
+        <li><b>Send it.</b> Friends open it in a browser. Anyone else can watch.</li>
       </ol>
       <div class="cta-row">
         <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
@@ -1130,7 +1131,7 @@ figcaption b{color:#0b2f73}
       </div>
     </div>
     <div class="xp-statusbar">
-      <span class="xp-status-cell"><span class="led green"></span>Ready. For Windows 10 and 11. Friends need only a browser.</span>
+      <span class="xp-status-cell"><span class="led green"></span>Ready.</span>
       <span class="xp-status-cell xp-mono">{{VERSION}}</span>
     </div>
   </div>
@@ -1214,15 +1215,16 @@ if(RM){
 
 /* ---------- HERO: a button press, travelling ---------- */
 /* below-the-fold clips fetch only after the page has loaded and gone idle, and only once they are near the screen,
-   and not at all with Save-Data. The hero clip (4 MB) loads only when someone presses Play: until then the poster stands in */
+   and not at all with Save-Data. The hero clip (rocket.mp4, 1.9 MB) loads the same way, once the hero is on screen; the poster stands in until then. With Save-Data it waits for the Play button, with reduced motion it stays a still. */
 (function(){var im=$$('img[data-src]');
   function pic(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src')}
   if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io2.unobserve(e.target);pic(e.target)}})},{rootMargin:'200px 0px'});im.forEach(function(i){io2.observe(i)})}else im.forEach(pic);
   })();
-(function(){var lz=$$('video[data-src]:not(.hv)'),SAVE=!!(navigator.connection&&navigator.connection.saveData),idle=false;
+(function(){var lz=$$('video[data-src]'),SAVE=!!(navigator.connection&&navigator.connection.saveData),idle=false;
   function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');var p=v.getAttribute('data-poster');if(p)v.poster=p;v.src=u;v.load();if(!RM)v.play().catch(function(){})}
   var pb=$('#playClip'),h0=$('.hv');
-  if(pb){if(RM)pb.hidden=true;else pb.addEventListener('click',function(){pb.hidden=true;load(h0)})}
+  if(RM&&h0)lz=lz.filter(function(v){return v!==h0});
+  if(pb&&!RM){pb.addEventListener('click',function(){pb.hidden=true;load(h0)});if(SAVE)pb.hidden=false}
   if(SAVE){lz.forEach(function(v){v.removeAttribute('loop');var p=v.getAttribute('data-poster');if(p)v.poster=p});return}
   var near=[],o='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);if(idle)load(e.target);else near.push(e.target)}})},{rootMargin:'200px 0px'}):null;
   function go(){idle=true;near.splice(0).forEach(load);if(!o)lz.forEach(load)}
