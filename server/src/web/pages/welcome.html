@@ -656,7 +656,7 @@ video.gone,img.gone{display:none!important}
 .xp-btn-lg.xp-btn-primary{font-size:13px}
 .xp-group{margin:0 0 10px}
 .xp-group>legend{font-size:12.5px}
-.xp-group h2{font-size:clamp(16px,2vw,20px);line-height:1.25;color:#0b2f73;margin:2px 0 6px}
+.xp-group h2{font-size:15px;line-height:1.25;color:#0b2f73;margin:2px 0 6px}
 .big{font-size:12.5px;line-height:1.5;color:#2f2f2f;max-width:60em}
 .big b{color:#111}
 .tl{color:#0046d5;font-weight:700;text-decoration:underline}
@@ -665,29 +665,33 @@ video.gone,img.gone{display:none!important}
 .note{margin-top:10px;font-size:11px;color:#4a483e}
 
 /* hero */
-.stage{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 12px;align-items:start;margin-bottom:10px}
-.hl{background:linear-gradient(180deg,#fff 0%,#f4f2e8 100%);border:1px solid #b9b5a6;border-radius:4px;padding:12px 14px;box-shadow:inset 0 1px 0 #fff;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 14px;align-items:stretch;margin-bottom:10px}
+.hl{background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);padding:16px 18px;justify-content:center;box-shadow:inset 0 1px 0 #fff;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 .hl h1{font-size:clamp(22px,2.6vw,29px);line-height:1.15;color:#0b2f73;letter-spacing:-.2px;margin-bottom:8px}
-.lede{font-size:13px;line-height:1.5;color:#2f2f2f}
+.lede{font-size:14px;line-height:1.5;color:#2f2f2f;max-width:34em}
 .lede b{color:#111}
 .hl .cta-row{margin-top:12px}
-.friend{margin-top:12px;padding:6px 8px;background:#ffffe1;border:1px solid #c9c389;border-radius:3px;font-size:12px;line-height:1.4;color:#363315;align-self:stretch}
-.proof{margin-top:8px;font-size:11.5px;line-height:1.4;color:#4a483e}
+.friend{margin-top:16px;padding:6px 8px;background:#ffffe1;border:1px solid #c9c389;border-radius:3px;font-size:12px;line-height:1.4;color:#363315;align-self:stretch}
 .now{margin-top:8px;border:1px solid #96cb92;background:#e6f6e4;border-radius:2px;padding:4px 8px;align-self:stretch}
 .now li{font-size:11.5px;color:#165522}
-.pcwrap{min-width:0}
+.pcwrap{min-width:0;align-self:center}
+.playclip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;min-height:24px;white-space:nowrap}
+.tb-dl{display:inline-flex}
+.js-dl .xp-toolbar-actions .tb-dl{display:none!important}
+.js-dl .xp-toolbar-actions .tb-dl.show{display:inline-flex!important}
 .pcwrap .scr{--ar:16/9}
 .cap{margin-top:6px;font-size:11px;line-height:1.35;color:#2f2f2f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cap em{font-style:normal;color:#5b594f}
-.devs{grid-column:1/-1;display:grid;grid-template-columns:.92fr 1.08fr 1.2fr;gap:28px;align-items:start;margin-top:64px;padding:10px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
-.dev{display:flex;flex-direction:column;min-width:0}
+.devs{grid-column:1/-1;display:grid;grid-template-columns:.92fr 1.08fr 1.2fr;gap:24px;align-items:end;margin-top:36px;padding:14px 10px 8px;width:min(100%,800px);justify-self:center;box-sizing:border-box;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
+.dev{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.base{height:11px}
 .cn{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5}
 .cn path.ln{fill:none;stroke-width:2;opacity:.8}
 .cn .pls{fill:none;stroke-width:4;opacity:0}
 .cn .pls.dn{stroke-width:4.5}
 .cn .pls.up{stroke:var(--p1);stroke-width:5;filter:drop-shadow(0 0 4px var(--p1))}
 .mir{background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat}
-.legend{grid-column:1/-1;margin-top:8px;font-size:11.5px;color:#2f2f2f}
+.legend{grid-column:1/-1;margin-top:6px;font-size:11.5px;color:#2f2f2f}
 .legend b{color:#111}
 .pill{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;padding:0 3px;height:22px;border-radius:3px;background:rgba(12,14,20,.82);color:#e9edf4;font:11px/1 Tahoma,Verdana,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
 .pillcap{position:absolute;left:8px;top:36px;z-index:3;padding:3px 7px;border-radius:3px;background:rgba(12,14,20,.82);color:#e9edf4;font:10.5px/1.2 Tahoma,Verdana,sans-serif;pointer-events:none}
@@ -737,40 +741,33 @@ video.gone,img.gone{display:none!important}
 .tc .fb.down{background:var(--c);color:#07101f;transform:scale(.86)}
 .tc .fb.a.down{--c:#2f8cff;color:#fff;box-shadow:0 0 0 3px rgba(47,140,255,.45),0 0 14px #2f8cff}
 
-/* games wall */
-.wall-h{padding-bottom:10px}
-.wall-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;grid-auto-flow:dense;padding:4px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
-.wt{position:relative;aspect-ratio:4/3;overflow:hidden;background:#000;border:1px solid #c9c5b6}
-.wt img,.wt video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.wt.big{grid-column:3/5;grid-row:1/3;aspect-ratio:auto}
-.wt figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 6px;font-size:10.5px;line-height:1.25;color:#fff;background:linear-gradient(transparent,rgba(5,8,14,.94) 65%)}
-.wt figcaption b{font-weight:700;color:#fff}.wt figcaption span{color:#b9c5d9}
-.wt.big figcaption{font-size:12px;padding:30px 10px 8px}
-.wall-n{margin-top:8px;font-size:11.5px;color:#4a483e}
-
-/* play log */
-.pf2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:10px 18px;align-items:start}
-.pf-say{font-size:clamp(14px,1.5vw,17px);line-height:1.45;color:#2f2f2f}
-.pf-say b{color:#0b2f73}
-.pf-k{display:inline-block;font:700 1.7em/1 'Lucida Console','Courier New',monospace;color:#0a46a6;padding:0 .1em}
-.pf-k small{font-size:.45em;margin-left:.15em;color:#15731e}
-.pf-l{margin-top:8px;font-size:12px;color:#4a483e}
-.pf-t{width:100%;border-collapse:collapse;font-size:11.5px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
-.pf-t caption{caption-side:top;text-align:left;font-weight:700;color:#0b2f73;padding-bottom:4px;font-size:11.5px}
-.pf-t th,.pf-t td{text-align:left;padding:5px 8px;border-bottom:1px solid #eceae2}
-.pf-t tr:last-child th,.pf-t tr:last-child td{border-bottom:0}
-.pf-t th{font-weight:700;color:#2b2b2b;width:44%;background:linear-gradient(180deg,#faf9f5,#ece9df);border-right:1px solid #ccc8ba}
-.pf-t td{color:#111}
-.pf-t td span{color:#5b594f}
-.pf-safe{grid-column:1/-1;padding:7px 9px;background:#e6f6e4;border:1px solid #96cb92;border-radius:3px;font-size:12px;color:#165522}
-.pf-safe b{color:#0d3d14}
-.pf-n{grid-column:1/-1;font-size:11px;color:#5b594f;max-width:60em}
+/* games: an Explorer thumbnail view in one window */
+.wall .big{margin-bottom:8px}
+.xp-explorer{border:1px solid #7f9db9;background:#fff;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
+.xe-bar{display:flex;align-items:center;gap:6px;padding:3px 6px;background:#ece9d8;border-bottom:1px solid #aca899;font-size:11px;color:#4a483e}
+.xe-path{flex:1;min-width:0;padding:2px 6px;background:#fff;border:1px solid #7f9db9;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xe-view{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 4px;padding:8px 6px}
+.xe-view li{min-width:0;text-align:center}
+.wt{padding:0}
+.wt img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;background:#000;border:1px solid #aca899;padding:2px;background-clip:content-box;box-shadow:1px 1px 2px rgba(0,0,0,.25)}
+.wt figcaption{margin-top:3px;font-size:11px;line-height:1.25;color:#000}
+.wt figcaption b{display:block;font-weight:400;color:#000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wt figcaption span{display:block;color:#6d6b60;font-size:10.5px}
+.xe-status{padding:3px 8px;background:#ece9d8;border-top:1px solid #aca899;font-size:11px;color:#4a483e}
+.pf-l2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);padding:4px 10px}
+.pf-l2 li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px dotted #c8c5b8;font-size:12px;color:#2f2f2f}
+.pf-l2 b{font-weight:700;color:#0b2f73;text-align:right}
+.pf-n{margin-top:6px;font-size:11px;color:#5b594f}
 
 /* what a friend sees */
-.fr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px 18px;align-items:start}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;align-items:start}
+.fr-m .pv{max-width:520px}
 .fr-head{grid-column:1/-1}
 .fr-m,.f-pho{min-width:0}
 .f-pho{max-width:520px;align-self:center}
+.fr-safe{grid-column:1/-1;font-size:12px;color:#2f2f2f}
+.fr-safe a{color:#0046d5}
+.fr-head h2{margin:0}
 .pv{position:relative;aspect-ratio:var(--ar,16/9);background:#000;border:1px solid #7f9db9;overflow:hidden}
 figcaption{font-size:11.5px;line-height:1.4;color:#2f2f2f}
 figcaption b{color:#0b2f73}
@@ -796,23 +793,19 @@ figcaption b{color:#0b2f73}
 .cards{display:none}
 .cards details{margin-top:8px}
 .cards summary{cursor:pointer;padding:6px 0;font-weight:700;font-size:12px;color:#0046d5;text-decoration:underline}
-.vc{border:1px solid #a7a394;background:#fff;border-radius:3px;padding:8px 10px 2px}
+.vc{border:1px solid #7f9db9;background:#fff;padding:6px 10px 2px;margin-top:6px}
 .cards details .vc{margin-top:8px}
-.vc.us{border-color:#316ac5;background:#eef5ff}
+.vc.us{background:#e5f1ff}
 .vc h3{font-size:13px;color:#0b2f73;margin-bottom:4px}
 .vc dl div{padding:5px 0;border-top:1px solid #eceae2}
 .vc dt{font-size:10.5px;color:#5b594f}
 .vc dd{font-size:12px;line-height:1.4;color:#2b2b2b}
 .vc dd b{font-weight:700}
-.cmp-n{margin-top:8px;font-size:12px;color:#2f2f2f;max-width:60em}
-.cmp-n b{color:#0b2f73}
 
 /* get started */
-.fin-m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;margin-top:6px;align-items:center}
-.fin-v figcaption{margin-top:6px;font-size:11px;color:#4a483e}
-.flow2{counter-reset:f}
-.flow2 li{counter-increment:f;position:relative;padding:0 0 10px 30px;color:#2f2f2f;font-size:12.5px;line-height:1.45}
-.flow2 li::before{content:counter(f);position:absolute;left:0;top:0;width:21px;height:21px;display:grid;place-items:center;border:1px solid #073387;border-radius:3px;background:linear-gradient(180deg,#5da4ff,#1056d1);color:#fff;font:700 12px/1 Tahoma,Verdana,sans-serif}
+.flow2{list-style:decimal;padding-left:22px;margin:4px 0 0}
+.flow2 li{padding:0 0 6px 2px;color:#2f2f2f;font-size:12.5px;line-height:1.45}
+.flow2 li::marker{font-weight:700;color:#0b2f73}
 .flow2 li b{color:#0b2f73}
 .flow2 a{color:#0046d5}
 
@@ -845,7 +838,7 @@ figcaption b{color:#0b2f73}
 .abody .notice{margin-top:10px}
 
 /* about */
-.foot{font-size:11.5px;line-height:1.7;color:#2f2f2f}
+.foot{margin-top:8px;padding-top:6px;border-top:1px solid #aca899;font-size:11.5px;line-height:1.7;color:#2f2f2f}
 .foot p{margin:0}
 .handle{border:0;padding:0;background:none;color:#0046d5;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline}
 .foot .kofi{font-weight:700}
@@ -853,17 +846,17 @@ figcaption b{color:#0b2f73}
 @media (max-width:1100px){
   .stage{gap:0 10px}
   .devs{gap:16px}
-  .wall-g{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .wt.big{grid-column:2/4}
+  .xe-view{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:900px){
   .stage{grid-template-columns:1fr;gap:10px 0}
   .pcwrap{max-width:560px;width:100%;justify-self:center}
   .devs{margin-top:60px}
-  .fr,.pf2,.fin-m{grid-template-columns:1fr}
+  .fr{grid-template-columns:1fr}
+  .pf-l2{grid-template-columns:1fr}
   .f-pho{max-width:420px}
-  .wall-g{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .wt.big{grid-column:1/3;grid-row:auto/span 2}
+  .xe-view{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pcwrap{align-self:start}
 }
 @media (max-width:760px){
   .devs{grid-template-columns:1fr}
@@ -876,9 +869,9 @@ figcaption b{color:#0b2f73}
   .hl{padding:10px}
   .cta-row .xp-btn-lg{flex:1 1 100%}
   .pillcap{top:32px;font-size:10px;padding:3px 6px}
-  .wall-g{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .wt.big{grid-column:1/-1;grid-row:auto;aspect-ratio:10/7}
-  .wt:last-child{display:none}
+  .xe-view{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .xe-more{display:none}
+  .hl{padding:12px}
   .tw{display:none}.cards{display:block;margin-top:8px}
   .devs{padding:8px}
   .phone{padding:8px 12px;border-radius:22px}
@@ -919,7 +912,7 @@ figcaption b{color:#0b2f73}
       </nav>
       <div class="xp-toolbar-actions">
         <a class="xp-btn xp-btn-sm" href="/stream/">Sign in</a>
-        <a class="xp-btn xp-btn-sm xp-btn-blue" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
+        <a class="xp-btn xp-btn-sm xp-btn-blue tb-dl" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
       </div>
     </div>
     <div class="xp-tabs-wrap">
@@ -934,18 +927,18 @@ figcaption b{color:#0b2f73}
 
       <div class="hl">
         <h1>Your PC runs the game. Your friends open a link.</h1>
-        <p class="lede">Luma Arcade turns a <b>gaming PC you already own</b> into an arcade for up to four players at once. They play from a phone, laptop or TV with nothing to install, and it <b>works over the internet too, no port forwarding</b>.</p>
+        <p class="lede">Luma Arcade turns a gaming PC you already own into an arcade for up to four players. They play in a browser on a phone, laptop or TV, over the internet too, with no port forwarding.</p>
         <div class="cta-row">
-          <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">&#11015; Download for Windows</a>
+          <a class="xp-btn xp-btn-primary xp-btn-lg" id="heroDl" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">&#11015; Download for Windows</a>
           <a class="tl" href="/howitworks/">See how it works</a>
         </div>
         <p class="friend"><b>Got a link from a friend?</b> Just open it. Nothing to download.</p>
-        <p class="proof">Free and open source, for Windows 10 and 11. Friends need only a browser.</p>
         <section class="now" id="now" aria-label="Now playing" aria-live="polite" hidden><ul id="now-list"></ul></section>
       </div>
 
       <div class="pcwrap mon" id="pcWin">
-        <div class="bez"><div class="scr"><video class="v hv" data-src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="none"></video>
+        <div class="bez"><div class="scr"><video class="v hv" data-src="/landing-media/clips/rocket-hd.mp4" poster="/landing-media/shots/rocket-hd.jpg" muted loop playsinline preload="none"></video>
+          <button class="xp-btn xp-btn-sm playclip" id="playClip" type="button">&#9654; Play the clip</button>
           <div class="pill" aria-label="Luma's stats pill: Great, 62 frames per second, 22 milliseconds network round trip, 8.8 megabits per second"><span>Great</span><span>62 fps</span><span>22 ms</span><span>8.8 Mbps</span></div><div class="pillcap">a typical guest over the internet</div>
           <div class="ptags" id="pcTags" aria-hidden="true"><b style="--c:var(--p1)">P1</b><b style="--c:var(--p2)">P2</b><b class="open" style="--c:var(--p3)">P3</b><b class="open" style="--c:var(--p4)">P4</b></div></div></div>
         <div class="neck"></div><div class="foot2"></div>
@@ -955,6 +948,7 @@ figcaption b{color:#0b2f73}
         <div class="dev" id="dPhone">
           <div class="phone s1"><div class="scr" style="--c:var(--p1)"><canvas class="v mir" aria-hidden="true" style="background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat"></canvas>
             <div class="tc"><i class="stk">L</i><i class="dpd"></i><i class="fb y">Y</i><i class="fb x">X</i><i class="fb b">B</i><i class="fb a" id="aBtn">A</i></div></div></div>
+          <div class="base"></div>
           <p class="cap"><span class="chip" style="--c:var(--p1)">P1</span>phone <em>&middot; touch controls</em></p>
         </div>
         <div class="dev" id="dLap">
@@ -968,69 +962,60 @@ figcaption b{color:#0b2f73}
           <p class="cap"><span class="chip nb">watching</span>TV <em>&middot; same picture</em></p>
         </div>
       </div>
-      <p class="legend"><b>Rocket League, from Steam,</b> on the PC and on every screen.</p>
-      <svg class="cn" id="cn" aria-hidden="true"></svg>
+            <svg class="cn" id="cn" aria-hidden="true"></svg>
     </div>
 <fieldset class="xp-group wall" aria-labelledby="h-wall"><legend>Games on this PC</legend>
-<div class="wall-h">
-      <h2 id="h-wall">Whatever is installed on your PC shows up in the lobby</h2>
-      <p class="big">Luma ships no games. Friends pick from what your PC already has: Steam and the other launchers, plus retro through ES-DE and emulators. Every frame below is real gameplay.</p>
-</div>
-<div class="wall-g">
-      <figure class="wt big"><video class="v" id="sonicClip" data-src="/landing-media/clips/sonic.mp4" poster="/landing-media/shots/g-sonic.jpg" autoplay muted loop playsinline preload="none"></video><figcaption><b>Sonic the Hedgehog</b> <span>Mega Drive, moving</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-rocket.jpg" alt="Rocket League gameplay" width="640" height="480" loading="lazy"><figcaption><b>Rocket League</b> <span>Steam</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-halo3.jpg" alt="Halo 3 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Halo 3</b> <span>Xbox 360</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-gt4.jpg" alt="Gran Turismo 4 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Gran Turismo 4</b> <span>PS2</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-fifa23.jpg" alt="FIFA 23 gameplay" width="640" height="480" loading="lazy"><figcaption><b>FIFA 23</b> <span>Steam</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-sotn.jpg" alt="Castlevania: Symphony of the Night gameplay" width="640" height="480" loading="lazy"><figcaption><b>Castlevania: Symphony of the Night</b> <span>PS1</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-skate3.jpg" alt="skate 3 gameplay" width="640" height="480" loading="lazy"><figcaption><b>skate 3</b> <span>Xbox 360</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-sor.jpg" alt="Streets of Rage gameplay" width="640" height="480" loading="lazy"><figcaption><b>Streets of Rage</b> <span>Mega Drive</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-gtasa.jpg" alt="GTA: San Andreas gameplay" width="640" height="480" loading="lazy"><figcaption><b>GTA: San Andreas</b> <span>PS2</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-bloons.jpg" alt="Bloons TD 6 gameplay" width="640" height="480" loading="lazy"><figcaption><b>Bloons TD 6</b> <span>Steam</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-ctr.jpg" alt="Crash Team Racing gameplay" width="640" height="480" loading="lazy"><figcaption><b>Crash Team Racing</b> <span>PS1</span></figcaption></figure>
-      <figure class="wt"><img decoding="async" src="/landing-media/shots/g-crash.jpg" alt="Crash Bandicoot gameplay" width="640" height="480" loading="lazy"><figcaption><b>Crash Bandicoot</b> <span>PS1</span></figcaption></figure>
-</div>
-<p class="wall-n">Steam, Epic, the Xbox app, EA, GOG and Ubisoft games show up as apps. Classic consoles run through emulators, for games you own.</p>
-</fieldset>
-<fieldset class="xp-group proof2" aria-label="Usage from our own play log"><legend>From our play log</legend>
-<div class="pf2">
-      <div class="pf-big">
-        <p class="pf-say">Friends playing on our arcade from <b>other houses</b> had a typical round trip of <span class="pf-k">22<small>ms</small></span> to the PC and back.</p>
-        <p class="pf-l">From our own arcade's play log. At home it was under 1 ms.</p>
+      <h2 id="h-wall" class="vh">Games on this PC</h2>
+      <p class="big">Luma ships no games: friends pick from what your PC already has. Steam and other launchers show as apps, retro runs in emulators.</p>
+      <div class="xp-explorer" role="group" aria-label="Real gameplay frames">
+        <div class="xe-bar"><span>Address</span><span class="xe-path">Games on this PC</span></div>
+        <ul class="xe-view">
+          <li><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-rocket.jpg" alt="Rocket League gameplay" width="640" height="480"><figcaption><b>Rocket League</b> <span>Steam</span></figcaption></figure></li>
+          <li><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-halo3.jpg" alt="Halo 3 gameplay" width="640" height="480"><figcaption><b>Halo 3</b> <span>Xbox 360</span></figcaption></figure></li>
+          <li><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-sonic.jpg" alt="Sonic the Hedgehog gameplay" width="640" height="480"><figcaption><b>Sonic the Hedgehog</b> <span>Mega Drive</span></figcaption></figure></li>
+          <li><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-gt4.jpg" alt="Gran Turismo 4 gameplay" width="640" height="480"><figcaption><b>Gran Turismo 4</b> <span>PS2</span></figcaption></figure></li>
+          <li><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-fifa23.jpg" alt="FIFA 23 gameplay" width="640" height="480"><figcaption><b>FIFA 23</b> <span>Steam</span></figcaption></figure></li>
+          <li><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-sotn.jpg" alt="Castlevania: Symphony of the Night gameplay" width="640" height="480"><figcaption><b>Castlevania: SotN</b> <span>PS1</span></figcaption></figure></li>
+          <li><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-skate3.jpg" alt="skate 3 gameplay" width="640" height="480"><figcaption><b>skate 3</b> <span>Xbox 360</span></figcaption></figure></li>
+          <li><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-sor.jpg" alt="Streets of Rage gameplay" width="640" height="480"><figcaption><b>Streets of Rage</b> <span>Mega Drive</span></figcaption></figure></li>
+          <li><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-gtasa.jpg" alt="GTA: San Andreas gameplay" width="640" height="480"><figcaption><b>GTA: San Andreas</b> <span>PS2</span></figcaption></figure></li>
+          <li class="xe-more"><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-bloons.jpg" alt="Bloons TD 6 gameplay" width="640" height="480"><figcaption><b>Bloons TD 6</b> <span>Steam</span></figcaption></figure></li>
+          <li class="xe-more"><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-ctr.jpg" alt="Crash Team Racing gameplay" width="640" height="480"><figcaption><b>Crash Team Racing</b> <span>PS1</span></figcaption></figure></li>
+          <li class="xe-more"><figure class="wt"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/shots/g-crash.jpg" alt="Crash Bandicoot gameplay" width="640" height="480"><figcaption><b>Crash Bandicoot</b> <span>PS1</span></figcaption></figure></li>
+        </ul>
+        <div class="xe-status">Every frame is real gameplay.</div>
       </div>
-      <table class="pf-t">
-        <caption>Our arcade, 28 Sep to 15 Nov 2026</caption>
-        <tbody>
-          <tr><th scope="row">Players</th><td>14</td></tr>
-          <tr><th scope="row">Play sessions</th><td>126 <span>(41 on guest links)</span></td></tr>
-          <tr><th scope="row">Time played</th><td>about 17 hours</td></tr>
-          <tr><th scope="row">Round trip at home</th><td>0.9 ms median</td></tr>
-          <tr><th scope="row">Picture</th><td>62 fps, 8.8 Mbps average</td></tr>
-          <tr><th scope="row">Frames dropped</th><td>0.4%</td></tr>
-        </tbody>
-      </table>
-      <p class="pf-safe"><b>And it stays your PC.</b> Friends reach the games and nothing else: not your files, your desktop or your saved passwords. <a href="/howitworks/">How that works</a></p>
-      <p class="pf-n">One gaming PC, aggregate numbers only. Round trip is the time for a packet to reach the browser and come back. It isn't input lag, which also includes the game and the screen.</p>
-</div>
 </fieldset>
 <fieldset class="xp-group band" aria-labelledby="h-see"><legend>What friends see</legend>
 <div class="fr">
-      <div class="fr-head">
-        <h2 id="h-see">What a friend sees when they open your link</h2>
-        <p class="big">The arcade opens in their browser. They pick a game, the picture from your PC arrives, and their phone becomes the controller. These are Luma's own screens, recorded from the real app.</p>
+      <div class="fr-head vh">
+        <h2 id="h-see" class="vh">What friends see</h2>
       </div>
       <figure class="fr-m">
-        <div class="pv" style="--ar:720/406"><video class="v" id="sessClip" data-src="/landing-media/ui/session.mp4" poster="/landing-media/ui/session-poster.png" autoplay muted loop playsinline preload="none"></video></div>
-        <figcaption><b>In the game.</b> Forza Horizon 2 on the host PC, with Luma's quick controls open, then the Play together dialog: invite a friend as a player, or just to watch, or send a link.</figcaption>
+        <div class="pv" style="--ar:720/406"><video class="v" id="sessClip" data-src="/landing-media/ui/session.mp4" data-poster="/landing-media/ui/session-poster.png" muted loop playsinline preload="none"></video></div>
+        <figcaption><b>In the game.</b> Forza Horizon 2 with the quick controls open, then the Play together dialog.</figcaption>
       </figure>
       <figure class="f-pho">
-        <div class="phone"><div class="scr swap"><img decoding="async" src="/landing-media/ui/touch-pad.png" alt="Luma's gamepad touch layout on a phone: sticks, D-pad, A B X Y and bumpers." width="722" height="334" loading="lazy"><img decoding="async" src="/landing-media/ui/touch-racing.png" alt="Luma's racing touch layout on a phone, with analog Gas and Brake pedals and tilt to steer." width="722" height="334" loading="lazy"></div></div>
-        <figcaption><b>The phone is the controller.</b> The layout changes with the game: a gamepad, or analog Gas and Brake pedals with tilt to steer.</figcaption>
+        <div class="phone"><div class="scr swap"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/ui/touch-pad.png" alt="Luma's gamepad touch layout on a phone: sticks, D-pad, A B X Y and bumpers." width="722" height="334"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/ui/touch-racing.png" alt="Luma's racing touch layout on a phone, with analog Gas and Brake pedals and tilt to steer." width="722" height="334"></div></div>
+        <figcaption><b>The phone is the controller.</b> A gamepad, or pedals with tilt to steer, to suit the game.</figcaption>
       </figure>
+      <p class="fr-safe">It stays your PC: friends reach the games and nothing else, not your files, desktop or saved passwords. <a href="/howitworks/">How that works</a></p>
 </div>
 </fieldset>
-<fieldset class="xp-group cmp" aria-labelledby="h-why"><legend>Comparison - details view</legend>
-    <h2 id="h-why">Moonlight, Steam Link and Remote Play need an app on each screen. Luma needs a browser.</h2>
+<fieldset class="xp-group proof2" aria-label="Usage from our own play log"><legend>From our play log</legend>
+      <ul class="pf-l2">
+        <li><span>Round trip, friends in other houses</span><b>22 ms typical</b></li>
+        <li><span>Round trip at home</span><b>0.9 ms median</b></li>
+        <li><span>Picture</span><b>62 fps, 8.8 Mbps average</b></li>
+        <li><span>Frames dropped</span><b>0.4%</b></li>
+        <li><span>Players</span><b>14</b></li>
+        <li><span>Play sessions</span><b>126 (41 on guest links)</b></li>
+        <li><span>Time played</span><b>about 17 hours</b></li>
+      </ul>
+      <p class="pf-n">One gaming PC, totals only, 28 Sep to 15 Nov 2026. Round trip is network time, not input lag.</p>
+</fieldset>
+<fieldset class="xp-group cmp" aria-labelledby="h-why"><legend>Comparison</legend>
+    <h2 id="h-why">The others need an app on each screen. Luma needs a browser.</h2>
     <div class="tw" tabindex="0" role="region" aria-label="Comparison table. Scrolls sideways on small screens.">
       <table class="vs">
         <thead><tr><td></td><th scope="col" class="us">Luma Arcade</th><th scope="col">Moonlight</th><th scope="col">Steam Link</th><th scope="col">Steam Remote Play Together</th></tr></thead>
@@ -1048,13 +1033,13 @@ figcaption b{color:#0b2f73}
         <div><dt>Which games</dt><dd>Anything on the PC: Steam, other launchers, emulators</dd></div>
         <div><dt>Players and saves</dt><dd>Up to 4 players, separate saves for each, and a fair queue</dd></div>
         <div><dt>Latency</dt><dd>A browser is a step behind a native app; for competitive, twitchy play, use one.</dd></div></dl></article>
-      <article class="vc"><h3>Moonlight</h3><dl>
+      <details><summary>Compare Moonlight, Steam Link and Remote Play Together</summary>
+<article class="vc"><h3>Moonlight</h3><dl>
         <div><dt>What a friend installs</dt><dd>The Moonlight app</dd></div>
         <div><dt>Which games</dt><dd>Anything on the PC</dd></div>
         <div><dt>Players and saves</dt><dd>No per-player saves or queue</dd></div>
         <div><dt>Latency</dt><dd>Native, ahead of a browser</dd></div></dl></article>
-      <details><summary>Compare Steam Link and Remote Play Together</summary>
-      <article class="vc"><h3>Steam Link</h3><dl>
+            <article class="vc"><h3>Steam Link</h3><dl>
         <div><dt>What a friend installs</dt><dd>The Steam Link app</dd></div>
         <div><dt>Which games</dt><dd>Steam games, plus anything you add to Steam</dd></div>
         <div><dt>Players and saves</dt><dd>No per-player saves or queue</dd></div>
@@ -1066,23 +1051,25 @@ figcaption b{color:#0b2f73}
         <div><dt>Latency</dt><dd>Native Steam client, ahead of a browser</dd></div></dl></article>
       </details>
     </div>
-    <p class="cmp-n"><b>Native apps win on latency.</b> They are good tools, and if you are the only player, use one. Luma is for the group on your couch with a phone, a work laptop or a TV.</p>
 </fieldset>
 <fieldset class="xp-group final" aria-labelledby="h-cta"><legend>Get started</legend>
-      <h2 id="h-cta">Install it on your PC, then send your friends the address</h2>
-      <div class="fin-m">
-        <figure class="fin-v"><div class="pv" style="--ar:720/390"><img decoding="async" class="v" src="/landing-media/ui/friend-arrives.png" alt="ES-DE's game menu, streamed from the PC into a friend's browser" width="720" height="390" loading="lazy"></div><figcaption><b>What a friend gets:</b> the PC's game menu, in their browser. A frame from the real app.</figcaption></figure>
-        <ol class="flow2">
-          <li><b>Install it on the gaming PC.</b> One installer, about 20 minutes, mostly downloads. The <a href="/docs/">setup guide</a> pictures every page.</li>
-          <li><b>Pick the address.</b> At home it's your PC's name. For friends anywhere, add a free Cloudflare Tunnel and a domain you own. No router settings.</li>
-          <li><b>Send it.</b> Friends open it in a browser. Up to four play, anyone else can watch.</li>
-        </ol>
-      </div>
+      <h2 id="h-cta" class="vh">Install it on your PC, then send your friends the address</h2>
+      <ol class="flow2">
+        <li><b>Install it on the gaming PC.</b> One installer, about 20 minutes, mostly downloads. The <a href="/docs/">setup guide</a> pictures every page.</li>
+        <li><b>Pick the address.</b> At home it's your PC's name. For friends anywhere, add a free Cloudflare Tunnel and a domain you own. No router settings.</li>
+        <li><b>Send it.</b> Friends open it in a browser. Up to four play, anyone else can watch.</li>
+      </ol>
       <div class="cta-row">
         <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
         <a class="tl" href="https://github.com/Luma-exe/luma-arcade">View on GitHub</a>
       </div>
       <p class="note">{{VERSION}} &middot; GPL-3.0 &middot; Windows 10 and 11</p>
+<div class="foot">
+  <p>Luma Arcade is made by luma_exe. Source code: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
+  <p id="foot-access">Invited to a friend's arcade? <button class="handle req-open" type="button" aria-controls="access">Request an account</button></p>
+  <p id="private-note" hidden>arcade.lumaplayground.com is our own private arcade. Want one? <a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download Luma Arcade</a>.</p>
+  <p>Questions? Message <button class="handle" type="button" id="copy-handle" title="Copy" aria-label="Copy luma_exe to clipboard">luma_exe</button> on Discord. <span id="copied" aria-live="polite"></span></p>
+</div>
 </fieldset>
 <section id="access" aria-label="Account requests" hidden>
   <article class="win" id="request" data-title="Request an account" aria-labelledby="request-title" hidden>
@@ -1139,13 +1126,7 @@ figcaption b{color:#0b2f73}
   </article>
 </section>
 </main>
-<fieldset class="xp-group foot"><legend>About</legend>
-  <p>Luma Arcade is made by luma_exe. Source code: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
-  <p id="foot-access">Invited to a friend's arcade? <button class="handle req-open" type="button" aria-controls="access">Request an account</button></p>
-  <p id="private-note" hidden>arcade.lumaplayground.com is our own private arcade. Want one? <a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download Luma Arcade</a>.</p>
-  <p>Questions? Message <button class="handle" type="button" id="copy-handle" title="Copy" aria-label="Copy luma_exe to clipboard">luma_exe</button> on Discord. <span id="copied" aria-live="polite"></span></p>
-  <p>Enjoying Luma Arcade? <a class="kofi" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener">Support it on Ko-fi</a></p>
-</fieldset>
+
       </div>
     </div>
     <div class="xp-statusbar">
@@ -1159,7 +1140,7 @@ figcaption b{color:#0b2f73}
     <a class="xp-start-btn" href="/" title="Luma Arcade home"><img src="/stream/resources/luma-star-64.png" alt=""><span>start</span></a>
     <div class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt=""><span>Luma Arcade - Welcome</span></div>
   </div>
-  <div class="xp-systray"><a class="tray-hide-sm" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener" title="Luma Arcade is free: a coffee keeps it going">Support on Ko-fi</a><span class="tray-sep tray-hide-sm"></span><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
+  <div class="xp-systray"><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
 </div>
 </div>
 <script>
@@ -1232,21 +1213,29 @@ if(RM){
 
 
 /* ---------- HERO: a button press, travelling ---------- */
-/* clips fetch only after the page has loaded and gone idle, and only once they are on (or near) the screen,
-   and not at all with Save-Data: until then the poster stands in */
-(function(){var lz=$$('video[data-src]'),SAVE=!!(navigator.connection&&navigator.connection.saveData),idle=false;
-  function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');v.src=u;v.load();if(!RM)v.play().catch(function(){})}
-  if(SAVE){lz.forEach(function(v){v.removeAttribute('autoplay');v.removeAttribute('loop')});return}
+/* below-the-fold clips fetch only after the page has loaded and gone idle, and only once they are near the screen,
+   and not at all with Save-Data. The hero clip (4 MB) loads only when someone presses Play: until then the poster stands in */
+(function(){var im=$$('img[data-src]');
+  function pic(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src')}
+  if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io2.unobserve(e.target);pic(e.target)}})},{rootMargin:'200px 0px'});im.forEach(function(i){io2.observe(i)})}else im.forEach(pic);
+  })();
+(function(){var lz=$$('video[data-src]:not(.hv)'),SAVE=!!(navigator.connection&&navigator.connection.saveData),idle=false;
+  function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');var p=v.getAttribute('data-poster');if(p)v.poster=p;v.src=u;v.load();if(!RM)v.play().catch(function(){})}
+  var pb=$('#playClip'),h0=$('.hv');
+  if(pb){if(RM)pb.hidden=true;else pb.addEventListener('click',function(){pb.hidden=true;load(h0)})}
+  if(SAVE){lz.forEach(function(v){v.removeAttribute('loop');var p=v.getAttribute('data-poster');if(p)v.poster=p});return}
   var near=[],o='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);if(idle)load(e.target);else near.push(e.target)}})},{rootMargin:'200px 0px'}):null;
   function go(){idle=true;near.splice(0).forEach(load);if(!o)lz.forEach(load)}
   function afterLoad(){if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1200)}
   lz.forEach(function(v){if(o)o.observe(v)});
   if(D.readyState==='complete')afterLoad();else addEventListener('load',afterLoad,{once:true})})();
 loopWhenVisible('.swap','on');
+(function(){var b=$('#heroDl'),t=$('.tb-dl');if(!b||!t||!('IntersectionObserver' in window))return;
+  D.documentElement.classList.add('js-dl');
+  new IntersectionObserver(function(es){t.classList.toggle('show',!es[0].isIntersecting)}).observe(b)})();
 var hv=$$('.hv'),stage=$('#stage'),mirs=$$('.mir');
 group(hv,stage);
 solo($('#sessClip'));
-solo($('#sonicClip'));
 /* the Forza clip opens on a dark frame: start (and restart) it a few seconds in */
 (function(){var v=$('#sessClip');if(!v)return;v.removeAttribute('loop');
   function jump(){try{v.currentTime=2.6}catch(e){}}

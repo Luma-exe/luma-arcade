@@ -870,6 +870,62 @@ details .body b{color:var(--txt)}
 .foot a{color:var(--bl)}
 .xp-statusbar .xp-status-cell a{color:inherit}
 
+
+/* head: plain contents-style list instead of cards */
+.routes{margin:12px 0 0;padding-left:20px;list-style:disc;color:var(--mut);font-size:13px;max-width:78ch}
+.routes li{margin-top:5px}
+.routes a{font-weight:700}
+.part .intro+h3{margin-top:18px}
+.doc>*,.guide,.pgv,.pgs{min-width:0}
+.sheet-list,.check{margin:0}
+/* what you need: a plain checklist */
+.check{list-style:none;padding:0;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.1)}
+.check li{position:relative;padding:7px 10px 7px 34px;border-top:1px solid #eceae2;font-size:13px;color:var(--mut)}
+.check li:first-child{border-top:0}
+.check li::before{content:"";position:absolute;left:10px;top:9px;width:13px;height:13px;border:1px solid #1c5180;background:#fff;box-shadow:inset 1px 1px 1px rgba(0,0,0,.2)}
+.check li::after{content:"";position:absolute;left:15px;top:10px;width:4px;height:8px;border:solid #21a121;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.check li b{color:#0b2f73;font-size:13.5px}
+.check li b .opt{color:var(--warn);font:700 10.5px/1 var(--sans);border:1px solid currentColor;padding:2px 5px;margin-left:6px;vertical-align:1px}
+/* setup wizard: one step at a time with Back / Next (only when the script runs) */
+.wz-bar,.wz-hint{display:none}
+.js-wiz .wz-hint{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
+.js-wiz .part{display:none;border-bottom:0;margin-bottom:0;padding-bottom:0}
+.js-wiz .part.cur,.js-wiz.all .part{display:block}
+.js-wiz.all .part{padding-bottom:30px;margin-bottom:28px;border-bottom:1px solid var(--line2)}
+.js-wiz:not(.all) .wz-bar{display:flex}
+.wz-bar{align-items:center;justify-content:space-between;gap:10px;margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line2)}
+.wz-bar.top{margin:0 0 12px;padding-top:0;border-top:0}
+.wz-bar .wz-pos{color:var(--mut);font-size:12.5px;text-align:center;flex:1}
+.wz-bar .xp-btn{min-width:84px;text-align:center;text-decoration:none}
+.wz-bar .gap{min-width:84px}
+.linkbtn{border:0;background:none;padding:0;font:inherit;color:var(--bl);text-decoration:underline;cursor:pointer}
+.toc .wz-all,.mtoc .wz-all{margin:6px 0 0;padding:6px 10px 2px;border-top:1px solid #d2cec0;font-size:11.5px}
+.mtoc .wz-all{padding:10px 12px;font-size:13px}
+/* the 14 Setup pages: a strip of thumbnails, the chosen one large with its note */
+.js-wiz:not(.all) .nextrow .thumbs{display:none}
+.pgl{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:6px;list-style:none;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.1)}
+.pgl button{position:relative;display:block;width:68px;padding:2px;border:1px solid #aca899;background:#f4f2e8;cursor:pointer;font:inherit}
+.pgl button img{display:block;width:100%;height:auto;border:1px solid #c9c5b6}
+.pgl button i{position:absolute;left:3px;top:3px;min-width:16px;padding:1px 3px;background:#1c62d8;color:#fff;font:700 10.5px/1.2 var(--sans);font-style:normal;text-align:center}
+.pgl button[aria-current="true"]{border-color:#316ac5;background:#c1d2ee;outline:2px solid #316ac5}
+.pgl button:focus-visible{outline:2px dotted #000;outline-offset:2px}
+.pgn{display:flex;justify-content:space-between;gap:10px;margin-top:12px}
+.js-wiz .pgs .step{display:none;border-top:0;padding-top:4px}
+.js-wiz .pgs .step.cur{display:grid}
+.js-wiz.all .pgs .step{display:grid;border-top:1px solid var(--line);padding-top:18px}
+.js-wiz.all .pgl,.js-wiz.all .pgn,.js-wiz.all .pgs .gen{display:none!important}
+@media print{
+  .xp-desktop{background:#fff!important}
+  .xp-taskbar,.xp-titlebar,.xp-toolbar-row,.xp-tabs-wrap>nav,.toc,.mtoc,.wz-bar,.wz-hint,.pgl,.pgn,.pgs .gen,.xp-statusbar{display:none!important}
+  .js-wiz .part{display:block!important;padding-bottom:20px;margin-bottom:20px}
+  .js-wiz .pgs .step{display:grid!important}
+  .js-wiz .pgs .step.gen{display:none!important}
+  .js-wiz .nextrow .thumbs{display:grid!important}
+  .doc{display:block}
+  .part{break-inside:auto}
+  .step,.shot{break-inside:avoid}
+}
+@media (max-width:620px){.pgl{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch}.pgl li{flex:none}.pgl button{width:64px;min-height:40px}.wz-bar .xp-btn{min-width:72px}}
 @media (max-width:1100px){
   .doc{grid-template-columns:1fr;gap:0}
   .toc{display:none}
@@ -946,20 +1002,11 @@ details .body b{color:var(--txt)}
   <div class="head">
     <h1>Set up Luma Arcade on your PC</h1>
     <p class="lede">One installer does the work. You click <b>Next</b> about a dozen times, sign in once, and send your friends a link. Every page of Setup is pictured below, with what to pick.</p>
-    <div class="facts"><span>About 20 minutes, mostly downloads</span><span>Windows 10 or 11, 64-bit</span><span>Free and open source</span><span>Friends need only a browser</span></div>
-    <div class="paths">
-      <a href="#before" class="path"><b>Playing at home</b><span>Steps 1 to 4, then "At home" in step 5. About 20 minutes, no extra accounts. This is where most people start.</span></a>
-      <a href="#p-away" class="path"><b>Friends in other houses too</b><span>Add "Away from home" in step 5: a domain you own (about $10 a year) and 15 minutes in Cloudflare's website. Not confident? This is the part to hand to a techy friend.</span></a>
+    <ul class="routes">
+      <li><a href="#before">Playing at home</a>: steps 1 to 4, then "At home" in step 5. About 20 minutes, no extra accounts. This is where most people start.</li>
+      <li><a href="#p-away">Friends in other houses too</a>: add "Away from home" in step 5, which needs a domain you own (about $10 a year) and 15 minutes in Cloudflare's website. Not confident? This is the part to hand to a techy friend.</li>
+    </ul>
     </div>
-    <nav class="route" aria-label="The six stages">
-      <a href="#before"><i>1</i><b>Check your PC</b><small>What it needs.</small></a>
-      <a href="#setup"><i>2</i><b>Run Setup</b><small>14 pages. Defaults are fine.</small></a>
-      <a href="#signin"><i>3</i><b>Sign in</b><small>On the PC, localhost:7777.</small></a>
-      <a href="#games"><i>4</i><b>Add games</b><small>Steam, launchers, your ROMs.</small></a>
-      <a href="#play"><i>5</i><b>Other devices</b><small>At home, then anywhere.</small></a>
-      <a href="#invite"><i>6</i><b>Invite friends</b><small>Accounts, links, play together.</small></a>
-    </nav>
-  </div>
 
   <div class="doc">
     <details class="mtoc" id="mtoc">
@@ -1001,38 +1048,14 @@ details .body b{color:var(--txt)}
 <section class="part" id="before" style="--c:var(--p1)">
   <div class="part-h"><span class="n">1</span><h2>Check your PC</h2></div>
   <p class="intro">Luma Arcade runs on the PC you already game on. If it plays modern games, it almost certainly has everything below.</p>
-  <div class="need">
-    <div>
-      <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="6" y="8" width="40" height="27" fill="none" stroke="#2f8cff" stroke-width="2.5"/><path d="M20 43h12M26 35v8" stroke="#2f8cff" stroke-width="2.5"/><path d="M14 16h10v6H14zM28 16h10v6H28zM14 25h24" stroke="#8cc8ff" stroke-width="1.5" fill="none"/></svg>
-      <h3>A Windows PC</h3>
-      <p>Windows 10 (version 2004 or newer) or Windows 11, 64-bit. Windows Server 2022 or 2025 works too. You need an administrator account to install.</p>
-    </div>
-    <div>
-      <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="5" y="15" width="42" height="22" fill="none" stroke="#2f8cff" stroke-width="2.5"/><circle cx="18" cy="26" r="6" fill="none" stroke="#8cc8ff" stroke-width="1.8"/><circle cx="34" cy="26" r="6" fill="none" stroke="#8cc8ff" stroke-width="1.8"/><path d="M10 37v6M42 37v6" stroke="#2f8cff" stroke-width="2.5"/></svg>
-      <h3>A graphics card that can encode video</h3>
-      <p>NVIDIA (NVENC), AMD (VCE/VCN), or Intel Quick Sync on 6th-gen Core or newer. Nearly every gaming PC has one. Setup checks for you.</p>
-    </div>
-    <div>
-      <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="18" fill="none" stroke="#2f8cff" stroke-width="2.5"/><path d="M8 26h36M26 8c-7 8-7 28 0 36M26 8c7 8 7 28 0 36" stroke="#8cc8ff" stroke-width="1.6" fill="none"/></svg>
-      <h3>Internet while installing</h3>
-      <p>Setup downloads Sunshine, ES-DE and the emulators from their official releases. For playing, plan on about <b>10 to 15 Mbps of upload per player</b>.</p>
-    </div>
-    <div>
-      <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="17" y="5" width="18" height="34" fill="none" stroke="#2f8cff" stroke-width="2.5"/><path d="M23 33h6" stroke="#8cc8ff" stroke-width="2"/><rect x="4" y="40" width="44" height="7" fill="none" stroke="#8cc8ff" stroke-width="1.6"/></svg>
-      <h3>Friends: just a browser</h3>
-      <p>On a phone, tablet, laptop or TV. Chrome or Edge work best. Nothing to install on their side.</p>
-    </div>
-    <div>
-      <svg viewBox="0 0 52 52" aria-hidden="true"><path d="M14 36a10 10 0 0 1 1-20 13 13 0 0 1 25 4 8 8 0 0 1-1 16z" fill="none" stroke="#e2b04a" stroke-width="2.5"/><path d="M20 28l5 5 9-10" stroke="#e2b04a" stroke-width="2.2" fill="none"/></svg>
-      <h3>To play away from home <span class="opt">optional</span></h3>
-      <p>A free Cloudflare account and <b>a domain name you own</b> (any registrar; often about $10 a year). No router settings, no opened ports. Without it, everything still works on your home network, and you can add it later.</p>
-    </div>
-    <div>
-      <svg viewBox="0 0 52 52" aria-hidden="true"><rect x="6" y="10" width="40" height="32" fill="none" stroke="#2f8cff" stroke-width="2.5"/><path d="M6 18h40" stroke="#2f8cff" stroke-width="2"/><path d="M14 26h14M14 32h22" stroke="#8cc8ff" stroke-width="1.6"/></svg>
-      <h3>Games you own</h3>
-      <p>Steam and other launchers work as they are. For retro consoles you add your own games (ROMs) and BIOS files. Luma Arcade ships no games.</p>
-    </div>
-  </div>
+  <ul class="check">
+    <li><b>A Windows PC</b> Windows 10 (version 2004 or newer) or Windows 11, 64-bit. Windows Server 2022 or 2025 works too. You need an administrator account to install.</li>
+    <li><b>A graphics card that can encode video</b> NVIDIA (NVENC), AMD (VCE/VCN), or Intel Quick Sync on 6th-gen Core or newer. Nearly every gaming PC has one. Setup checks for you.</li>
+    <li><b>Internet while installing</b> Setup downloads Sunshine, ES-DE and the emulators from their official releases. For playing, plan on about <b>10 to 15 Mbps of upload per player</b>.</li>
+    <li><b>Friends: just a browser</b> On a phone, tablet, laptop or TV. Chrome or Edge work best. Nothing to install on their side.</li>
+    <li><b>To play away from home <span class="opt">optional</span></b> A free Cloudflare account and <b>a domain name you own</b> (any registrar; often about $10 a year). No router settings, no opened ports. Without it, everything still works on your home network, and you can add it later.</li>
+    <li><b>Games you own</b> Steam and other launchers work as they are. For retro consoles you add your own games (ROMs) and BIOS files. Luma Arcade ships no games.</li>
+  </ul>
 </section>
 
 <!-- 2 ============================================================== -->
@@ -1395,7 +1418,6 @@ details .body b{color:var(--txt)}
 </main>
 <div class="foot">
   <p>Luma Arcade is made by luma_exe. Free and open source: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
-  <p>Enjoying Luma Arcade? <a class="kofi" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener">Support it on Ko-fi</a></p>
 </div>
         </div>
       </div>
@@ -1410,25 +1432,92 @@ details .body b{color:var(--txt)}
       <a class="xp-start-btn" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="15" height="15">start</a>
       <span class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt="" width="13" height="13">Luma Arcade</span>
     </div>
-    <div class="xp-systray"><a class="tray-hide-sm" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener" title="Luma Arcade is free: a coffee keeps it going">Support on Ko-fi</a><span class="tray-sep tray-hide-sm"></span><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
+    <div class="xp-systray"><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
   </div>
 </div>
 <script>
 (function(){var c=document.getElementById("xpClock");if(!c)return;function t(){try{c.textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}catch(e){}}t();setInterval(t,15000)})();
 </script>
 <script>
-/* Mobile "On this page" menu closes once a link is picked. */
-(function(){var m=document.getElementById("mtoc");if(!m)return;
-  m.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))m.open=false})})();
-/* The contents rail follows the reader. */
+/* The guide as a setup wizard: one step at a time with Back / Next, the contents list on the left, the 14 Setup
+   pages as a thumbnail strip. Without this script (or when printing) every step and picture is simply on the page. */
 (function(){
-  var links=[].slice.call(document.querySelectorAll(".toc a"));
-  if(!links.length||!("IntersectionObserver" in window))return;
-  var byId={};links.forEach(function(a){byId[a.getAttribute("href").slice(1)]=a});
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){
-    if(e.isIntersecting){links.forEach(function(a){a.classList.remove("on")});var a=byId[e.target.id];if(a)a.classList.add("on")}})},
-    {rootMargin:"-30% 0px -60% 0px"});
-  Object.keys(byId).forEach(function(id){var el=document.getElementById(id);if(el)io.observe(el)});
+  var D=document,H=D.documentElement,parts=[].slice.call(D.querySelectorAll("section.part"));
+  if(!parts.length)return;
+  H.classList.add("js-wiz");
+  var KEY="lumaGuideAll",all=false;try{all=sessionStorage.getItem(KEY)==="1"}catch(e){}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+  /* the Setup pages: a thumbnail strip, the chosen page large */
+  var setup=D.getElementById("setup"),items=[],stepEls=[],strip=null,pgn=null,curStep=null;
+  if(setup){
+    var steps=[].slice.call(setup.querySelectorAll(":scope > .step"));
+    steps.forEach(function(st){var pg=st.querySelector(".page"),m=pg&&/Page (\d+)/.exec(pg.textContent),h=st.querySelector("h3"),im=st.querySelector("img");
+      if(m&&im)items.push({n:+m[1],el:st,src:im.getAttribute("src"),label:h?h.textContent:"Page "+m[1]})});
+    [].forEach.call(setup.querySelectorAll(".nextrow .thumbs a"),function(a){
+      var im=a.querySelector("img"),sp=a.querySelector("span"),cap=sp?sp.textContent.split("\u00b7"):[],n=parseInt(cap[0],10),act=(cap[1]||"Next").trim();
+      var label=(im.alt.split(",").slice(1).join(",")||("Page "+n)).trim();
+      var st=D.createElement("div");st.className="step gen";
+      st.innerHTML='<figure class="shot"><img decoding="async" src="'+esc(im.getAttribute("src"))+'" alt="'+esc(im.alt)+'" width="585" height="445" loading="lazy"></figure><div class="say"><p class="page">Page '+n+' of 14</p><h3>'+esc(label)+'</h3><p class="mut">Nothing to change here. Click <b>'+esc(act)+'</b>.</p></div>';
+      items.push({n:n,el:st,src:im.getAttribute("src"),label:label})});
+    items.sort(function(x,y){return x.n-y.n});
+    if(items.length>2&&steps.length){
+      var wrap=D.createElement("div");wrap.className="pgv";
+      wrap.innerHTML='<ol class="pgl" aria-label="The Setup pages, pick one to see it large"></ol><div class="pgs"></div><div class="pgn"></div>';
+      strip=wrap.querySelector(".pgl");var stage=wrap.querySelector(".pgs");pgn=wrap.querySelector(".pgn");
+      steps[0].parentNode.insertBefore(wrap,steps[0]);
+      items.forEach(function(it,i){
+        stage.appendChild(it.el);stepEls.push(it.el);
+        var li=D.createElement("li");li.innerHTML='<button type="button" aria-label="Page '+it.n+': '+esc(it.label)+'"><img decoding="async" loading="lazy" src="'+esc(it.src)+'" alt="" width="585" height="445"><i>'+it.n+'</i></button>';
+        li.firstChild.addEventListener("click",function(){pick(i)});strip.appendChild(li)});
+      pgn.innerHTML='<button type="button" class="xp-btn xp-btn-sm" data-d="-1">&lt; Previous page</button><button type="button" class="xp-btn xp-btn-sm" data-d="1">Next page &gt;</button>';
+      pgn.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b)pick(Math.max(0,Math.min(items.length-1,curStep+(+b.getAttribute("data-d")))))});
+      pick(0);
+    }
+  }
+  function pick(i){curStep=i;items.forEach(function(it,j){it.el.classList.toggle("cur",j===i)});
+    [].forEach.call(strip.querySelectorAll("button"),function(b,j){b.setAttribute("aria-current",j===i?"true":"false")});
+    var bs=pgn.querySelectorAll("button");bs[0].disabled=i===0;bs[1].disabled=i===items.length-1}
+
+  /* Back / Next bars */
+  parts.forEach(function(p,i){
+    var title=(p.querySelector("h2")||{}).textContent||"";
+    function bar(top){var d=D.createElement("div");d.className="wz-bar"+(top?" top":"");d.setAttribute("aria-label","Step "+(i+1)+" of "+parts.length);
+      d.innerHTML=(i>0?'<a class="xp-btn" href="#'+parts[i-1].id+'">&lt; Back</a>':'<span class="gap"></span>')+'<span class="wz-pos">Step '+(i+1)+' of '+parts.length+': '+esc(title)+'</span>'+(i<parts.length-1?'<a class="xp-btn xp-btn-primary" href="#'+parts[i+1].id+'">Next &gt;</a>':'<span class="gap"></span>');return d}
+    var h=p.querySelector(".part-h");if(h)h.insertAdjacentElement("afterend",bar(true));p.appendChild(bar(false))});
+
+  /* show all steps / one at a time */
+  var links=[];
+  function label(){links.forEach(function(b){b.textContent=all?"Show one step at a time":"Show all steps on one page"});
+    var hint=D.querySelector(".wz-hint span");if(hint)hint.textContent=all?"Every step is shown below. ":"One step at a time. "}
+  function setAll(v){all=v;try{sessionStorage.setItem(KEY,v?"1":"0")}catch(e){}H.classList.toggle("all",all);label();
+    if(!all)go(location.hash.slice(1),true);else{var el=D.getElementById(location.hash.slice(1));if(el)el.scrollIntoView()}}
+  function mk(){var b=D.createElement("button");b.type="button";b.className="linkbtn";b.addEventListener("click",function(){setAll(!all)});links.push(b);return b}
+  var lede=D.querySelector(".head .lede");
+  if(lede){var hp=D.createElement("p");hp.className="wz-hint";hp.innerHTML="<span></span>";hp.appendChild(mk());lede.insertAdjacentElement("afterend",hp)}
+  [".toc",".mtoc nav"].forEach(function(sel){var c=D.querySelector(sel);if(!c)return;var p=D.createElement("p");p.className="wz-all";p.appendChild(mk());c.appendChild(p)});
+  H.classList.toggle("all",all);label();
+
+  /* which step is showing, from the address */
+  var tocLinks=[].slice.call(D.querySelectorAll(".toc a,.mtoc a"));
+  function go(id,noScroll){
+    var el=id?D.getElementById(id):null,part=el&&el.closest?el.closest("section.part"):null;
+    if(!part)part=parts[0];
+    parts.forEach(function(p){p.classList.toggle("cur",p===part)});
+    tocLinks.forEach(function(a){var h=a.getAttribute("href");a.classList.toggle("on",h==="#"+part.id||(el&&h==="#"+el.id&&el!==part))});
+    if(el&&strip){var st=el.closest(".step");var k=st?stepEls.indexOf(st):-1;if(k>=0)pick(k)}
+    if(!noScroll&&id)(el||part).scrollIntoView();
+  }
+  addEventListener("hashchange",function(){go(location.hash.slice(1))});
+  go(location.hash.slice(1),!location.hash);
+  /* with every step on one page, the contents list follows the reader */
+  if("IntersectionObserver" in window){
+    var by={};tocLinks.forEach(function(a){by[a.getAttribute("href").slice(1)]=a});
+    var io=new IntersectionObserver(function(es){if(!all)return;es.forEach(function(e){if(e.isIntersecting){tocLinks.forEach(function(a){a.classList.remove("on")});var a=by[e.target.id];if(a)a.classList.add("on")}})},{rootMargin:"-30% 0px -60% 0px"});
+    Object.keys(by).forEach(function(id){var el=D.getElementById(id);if(el)io.observe(el)});
+  }
+  /* mobile "On this page" menu closes once a link is picked */
+  var m=D.getElementById("mtoc");if(m)m.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))m.open=false});
 })();
 </script>
 </body>

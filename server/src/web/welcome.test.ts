@@ -61,7 +61,7 @@ describe("how it works page", () => {
 
   it("links back to the welcome page, which links to it", async () => {
     const how = await app.inject({ method: "GET", url: "/howitworks/" });
-    assert.match(how.body, /<a class="back" href="\/">/);
+    assert.match(how.body, /<a class="[^"]*\bback\b[^"]*" href="\/">/);
     const welcome = await app.inject({ method: "GET", url: "/" });
     assert.match(welcome.body, /href="\/howitworks\/"/);
   });
