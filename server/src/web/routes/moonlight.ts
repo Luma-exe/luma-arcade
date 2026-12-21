@@ -99,7 +99,7 @@ export async function registerMoonlightRoutes(app: FastifyInstance) {
         if (headers["set-cookie"]) headers = { ...headers, "set-cookie": sturdySetCookieHeader(headers["set-cookie"], Date.now(), request ? isSecureRequest(request as unknown as FastifyRequest) : false) };
         const path = (request ? proxyPath(request as unknown as FastifyRequest) : null)?.toLowerCase() ?? "";
         if (request?.method !== "GET" || path.startsWith(`${PROXY_PREFIX}/api/`) || !headers.etag) return headers;
-        const longLived = /\/(libopus|libopenh264|resources)\//.test(path);
+        const longLived = /\/(libopus|libopenh264|resources|dist)\//.test(path);
         const { pragma: _pragma, ...rest } = headers;
         // "private": Cloudflare replaces a bare "no-cache" with its own 4-hour
         // browser cache time, so updates took hours to reach people; it
