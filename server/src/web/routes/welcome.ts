@@ -78,6 +78,12 @@ export function parseRange(header: string, size: number): [number, number] | nul
   return start >= size || start > end ? null : [start, end];
 }
 
+// The public pages stay in the visitor's browser for a while, so switching between their tabs doesn't wait for the
+// network (this PC's upload is often busy with a stream). An older copy is shown at once and refreshed behind it.
+// The home page changes when the arcade is made private, so its copy is short-lived. Never kept by a shared cache.
+const HOME_CACHE = "private, max-age=60, stale-while-revalidate=600";
+const PAGE_CACHE = "private, max-age=600, stale-while-revalidate=86400";
+
 /** What the request forms get back on a private arcade. */
 const PRIVATE_ERROR = "This arcade is private. Luma Arcade is free: set up your own at github.com/Luma-exe/luma-arcade";
 
@@ -126,7 +132,7 @@ export async function registerWelcomeRoutes(app: FastifyInstance) {
     const built = memoPage(`welcome|${isPrivate}|${siteOrigin(request)}`, () =>
       withPreview(welcomePage(page!, isPrivate), request, `Luma Arcade - ${SLOGAN}`, PITCH)
     );
-    return sendPage(request, reply, built, "no-cache");
+    return sendPage(request, reply, built, HOME_CACHE);
   });
 
   // Public, like the welcome page: no sign-in needed to read it.
@@ -140,7 +146,7 @@ export async function registerWelcomeRoutes(app: FastifyInstance) {
     const built = memoPage(`how|${siteOrigin(request)}`, () =>
       withPreview(withVersion(howPage!), request, "How Luma Arcade works", `${SLOGAN} How it streams a real gaming PC to your browser, and everything it does for the people playing.`)
     );
-    return sendPage(request, reply, built, "no-cache");
+    return sendPage(request, reply, built, PAGE_CACHE);
   });
 
   // /docs/: the setup guide. Its pictures (installer pages, sign-in, touch
@@ -155,7 +161,7 @@ export async function registerWelcomeRoutes(app: FastifyInstance) {
     const built = memoPage(`docs|${siteOrigin(request)}`, () =>
       withPreview(docsPage!, request, "Set up Luma Arcade", "Step by step: what your PC needs, every Setup page, signing in, adding games and inviting friends.")
     );
-    return sendPage(request, reply, built, "no-cache");
+    return sendPage(request, reply, built, PAGE_CACHE);
   });
   app.get<{ Params: { file: string } }>("/docs/img/:file", async (request, reply) => {
     const { file } = request.params;

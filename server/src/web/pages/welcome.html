@@ -10,6 +10,7 @@
 <link rel="icon" href="/stream/resources/luma-star-64.png" sizes="64x64" type="image/png">
 <link rel="icon" href="/stream/resources/luma-star-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/stream/resources/luma-star-apple-180.png">
+<meta name="apple-mobile-web-app-title" content="Luma Arcade">
 <meta name="theme-color" content="#2b6dd8">
 <!--
   arcade.lumaplayground.com's front page (LumaArcade web/routes/welcome.ts). Signed in already: straight on to the arcade. Otherwise Sign in, or ask for an account (sent to the admins on Discord, once per visitor).
@@ -1433,6 +1434,13 @@ document.addEventListener("pointerdown",function(e){if(!m.hidden&&!m.contains(e.
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden&&!m.contains(document.activeElement))close(true)});
 m.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))close(false)});
 })();
+</script>
+<script>
+/* The other tabs' pages are fetched ahead (about 30 KB each) once this one is done, so a click opens them from the browser's cache. */
+addEventListener('load',function(){
+  var c=navigator.connection;if(c&&c.saveData)return;
+  setTimeout(function(){['/','/docs/','/howitworks/'].forEach(function(u){if(u!==location.pathname)fetch(u,{priority:'low'}).catch(function(){})})},1200)
+});
 </script>
 </body>
 </html>
