@@ -939,6 +939,9 @@ figcaption b{color:var(--mut)}
 @media (max-width:900px){.xp-sheet .pp-v{margin-top:18px}}
 .qwrap{position:relative;max-width:660px}
 .qwrap .qs{max-width:none}
+.fold{background:none;border:0;margin:14px 0}
+.fold>summary{cursor:pointer;display:inline-block;padding:6px 0;color:#0046d5;font-weight:700;text-decoration:underline;font-size:13px}
+.fold>summary::marker{color:#0046d5}
 .tech details{background:none;border:0}
 .tech summary{cursor:pointer;display:inline-block;padding:2px 0;color:#0046d5;font-weight:700;text-decoration:underline;font-size:13px}
 .tech summary::marker{color:#0046d5}
@@ -1050,6 +1053,8 @@ figcaption b{color:var(--mut)}
     </div>
   </fieldset>
 
+  <details class="fold">
+  <summary>Seats, saves and picture quality</summary>
   <fieldset class="xp-group" aria-labelledby="t5"><legend>Seats, saves and the queue</legend>
     <h2 id="t5" class="vh">Four seats, their own saves, and a fair queue</h2>
     <p class="big">Up to four people share one game. Each has their own saves, and a queue hands out free seats in order.</p>
@@ -1096,6 +1101,8 @@ figcaption b{color:var(--mut)}
       </div>
     </div>
   </fieldset>
+
+  </details>
 
   <fieldset class="xp-group" aria-labelledby="h-sec"><legend>What friends can reach</legend>
     <h2 id="h-sec" class="vh">Players can reach your games and nothing else on the PC</h2>
