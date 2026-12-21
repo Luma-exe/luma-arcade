@@ -31,22 +31,24 @@
 </script>
 <style>
 /* xp-shell: shared with welcome/docs/howitworks */
-  html, body { margin: 0; padding: 0; background: #2b6dd8; }
+  html { background: #2b6dd8; }
+  html, body { margin: 0; padding: 0; }
   .xp-desktop, .xp-desktop * { box-sizing: border-box; }
   .xp-desktop {
     min-height: 100vh;
     display: flex; flex-direction: column;
     font-family: Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif;
     font-size: 12px; line-height: 1.38; color: #111111;
+  }
+  /* the wallpaper lives on a fixed layer (not background-attachment, which iOS ignores): the same picture stays put while the page scrolls, and a tall page never stretches it */
+  .xp-desktop::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
     background:
       url("/landing-media/ui/desktop.jpg") center / cover no-repeat,
       radial-gradient(ellipse 95% 42% at 22% 96%, #56a825 0%, #3d8e1a 52%, transparent 53%),
       radial-gradient(ellipse 110% 48% at 78% 100%, #70be31 0%, #4b9c1f 55%, transparent 56%),
       radial-gradient(ellipse 46% 18% at 76% 14%, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.16) 58%, transparent 72%),
       radial-gradient(ellipse 32% 14% at 24% 11%, rgba(255,255,255,0.65) 0%, rgba(255,255,255,0.12) 60%, transparent 74%),
-      linear-gradient(180deg, #2b6dd8 0%, #589af2 42%, #97c7fb 74%, #6db33f 75%, #469020 100%);
-    background-attachment: fixed;
-  }
+      linear-gradient(180deg, #2b6dd8 0%, #589af2 42%, #97c7fb 74%, #6db33f 75%, #469020 100%); }
   .xp-desktop a { color: #0046d5; }
   .xp-stage { flex: 1 1 auto; width: 100%; max-width: 1180px; margin: 0 auto; padding: 14px 12px 18px; }
   .xp-desktop-icons { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 8px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0,20,60,0.85); }
@@ -694,25 +696,11 @@ figcaption b{color:var(--txt);font-weight:600}
 .dlg{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;counter-reset:d;max-width:32em}
 .dlg li{counter-increment:d;padding-left:30px;position:relative;font-size:17px;line-height:1.35;color:var(--txt)}
 .dlg li::before{content:counter(d);position:absolute;left:0;top:1px;font:800 14px/1.4 var(--sans);color:var(--bl)}
-.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 24px;margin-top:64px;counter-reset:s}
-.steps li{position:relative;padding-top:40px;counter-increment:s}
-.steps li::before{content:counter(s);position:absolute;left:0;top:-11px;z-index:1;width:24px;height:24px;display:grid;place-items:center;background:var(--bg);border:2px solid var(--line2);font:700 12px/1 var(--mono);color:var(--dim);transition:color .2s,border-color .2s}
-.steps .chk{display:none}
-.steps .pg{position:absolute;left:0;right:-24px;top:0;height:2px;background:var(--line2);display:block}
-.steps li:last-child .pg{right:0}
-.steps .pg u{display:block;height:100%;width:0;background:var(--b)}
-.steps b{display:block;font-size:clamp(18px,1.5vw,21px);font-weight:650;font-stretch:108%;line-height:1.2;letter-spacing:-.015em;color:var(--mut);transition:color .2s}
-.steps span{display:block;margin-top:8px;font-size:15.5px;line-height:1.45;color:var(--dim)}
-.steps li.act b,.steps li.done b{color:var(--txt)}
-.steps li.act span,.steps li.done span{color:var(--mut)}
-.steps li.act::before{color:var(--bl);border-color:var(--b)}
-.steps li.done::before{color:var(--ink);background:var(--b);border-color:var(--b)}
-.steps li.done .pg u{background:var(--bl)}
 
 /* saves and the queue: one timeline, four seats */
 
 /* quality stepping */
-.q3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 72px;align-items:center}
+.q3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 72px;align-items:start}
 .q3-t .big{margin-top:14px}
 .d3-pic{position:relative;border:1px solid var(--line2);aspect-ratio:960/540;background:#000}
 .d3-pic video,.d3-pic canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -758,17 +746,10 @@ figcaption b{color:var(--txt);font-weight:600}
   .q3-t{order:-1}
   .needs .sp-m{order:2}
   .pp{grid-template-columns:1fr;gap:30px 0}
-  .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .steps li:nth-child(3n) .pg{right:0}
 }
 @media (max-width:700px){
-  .steps{grid-template-columns:1fr;gap:22px}
-  .steps .pg{display:none}
-  .steps li{padding-top:0;padding-left:40px}
-  .steps li::before{top:0}
   .lg-only{display:none}.xs{display:inline}
   .how-h{padding-top:36px}
-  .steps{grid-template-columns:1fr;gap:28px;margin-top:44px}
   .dlg{grid-template-columns:1fr}
   .sheet div{grid-template-columns:1fr;gap:2px}
 }
@@ -837,15 +818,6 @@ figcaption b{color:var(--mut)}
 .dlg-h{font-size:14px;color:#0b2f73}
 .dlg li{font-size:14px}
 .dlg li::before{color:var(--b)}
-.steps{gap:22px 16px;margin-top:48px}
-.steps li::before{background:#fff;border:2px solid #aca899;color:var(--dim)}
-.steps .pg{background:#d2cec0}
-.steps b{font-size:14.5px;font-stretch:normal;color:var(--dim)}
-.steps span{font-size:12.5px}
-.steps li.act::before{color:var(--b);border-color:var(--b)}
-.steps li.done::before{color:#fff;background:var(--b);border-color:var(--b)}
-.steps .pg u{background:var(--b)}
-.steps li.done .pg u{background:var(--b)}
 .q3{gap:0 40px}
 .qs text{fill:var(--mut)}
 .qs .ax{fill:var(--dim)}
@@ -941,11 +913,7 @@ figcaption b{color:var(--mut)}
 .pp-v{min-width:0}
 .pp-v figcaption{max-width:none}
 .pp-v figcaption .xp-btn{margin-left:6px;vertical-align:middle}
-.play2{margin-top:30px}
-@media (min-width:621px){.steps{margin-top:34px}}
-@media (min-width:621px){.steps li{padding-top:34px}}
 @media (max-width:900px){.pp-v{margin-top:14px}}
-.steps b{display:block}
 .needs .sheet{margin-top:10px!important}
 @media (max-width:620px){.nd.sm{height:auto;min-height:64px}}
 /* round 5: group-box sections, the short version strip, technical details */
@@ -957,13 +925,18 @@ figcaption b{color:var(--mut)}
 .how-h p{margin-top:6px;font-size:14.5px;color:var(--mut);max-width:70ch}
 .dlg-h{margin-top:16px}
 .note{margin-top:10px;font-size:12px;color:var(--dim)}
-.trip{display:flex;gap:22px;margin:4px 0 16px;padding:0;list-style:none}
-.trip li{flex:1 1 0;min-width:0;position:relative;padding:10px 12px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.08)}
-.trip li+li::before{content:"";position:absolute;left:-17px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid #316ac5;border-right:0}
-.trip svg{display:block;margin-bottom:6px}
-.trip b{display:block;font-size:13.5px;line-height:1.25;color:#0b2f73}
-.trip span{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--mut)}
-.steps .pg u{width:100%;transform:scaleX(0);transform-origin:0 50%}
+.trip-t{table-layout:auto}
+.lvt.trip-t th:first-child,.lvt.trip-t td:first-child{width:40px;text-align:right}
+.lvt.trip-t td:nth-child(2){width:15em;white-space:normal}
+.lvt.trip-t td,.lvt.reach-t td{white-space:normal;vertical-align:top}
+.lvt.reach-t th:first-child,.lvt.reach-t td:first-child{width:50%}
+.lvt.reach-t td:first-child{border-right:1px solid #eceae2}
+.xp-group>.lvw+.big{margin-top:10px}
+.xp-group>.big+.lvw{margin-top:8px}
+.xp-sheet .pp-l .dlg-h{margin-top:18px;margin-bottom:6px}
+.xp-sheet .q3-t .big:first-of-type{margin-top:0}
+.xp-sheet .dlg{margin-top:6px}
+@media (max-width:900px){.xp-sheet .pp-v{margin-top:18px}}
 .qwrap{position:relative;max-width:660px}
 .qwrap .qs{max-width:none}
 .tech details{background:none;border:0}
@@ -977,10 +950,7 @@ figcaption b{color:var(--mut)}
 .tech .needs .sheet{margin-top:0!important}
 .tech .needs{align-items:start}
 @media (max-width:900px){
-  .trip{flex-direction:column;gap:16px}
-  .trip li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 12px;align-items:start}
-  .trip li svg{grid-row:1/3;margin:0}
-  .trip li+li::before{left:50%;top:-13px;margin:0 0 0 -6px;border:6px solid transparent;border-top:9px solid #316ac5;border-bottom:0}
+  .lvt.trip-t td:nth-child(2){width:auto}
 }
 /* xp-startmenu: shared with welcome/docs/howitworks (spec: header 48px #1f5fd0 -> #3f8cf3, 320px, white left list, #d3e5fa right list, footer same blue, Tahoma 11px / 14px touch) */
 .xp-start-btn.open { filter: brightness(0.86); box-shadow: inset 1px 1px 3px rgba(0, 30, 0, 0.55); }
@@ -1054,13 +1024,16 @@ figcaption b{color:var(--mut)}
 
   <fieldset class="xp-group" aria-labelledby="h-trip"><legend>The short version</legend>
     <h2 id="h-trip" class="vh">What happens between your PC and a friend's screen</h2>
-    <ol class="trip">
-      <li><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="#0054e3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="26" height="17" rx="2"/><path d="M11 28h10M16 22v6"/></svg><b>Your PC draws the frame</b><span>The game runs on your own PC, as it always does.</span></li>
-      <li><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="#0054e3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10 16 4l12 6v12L16 28 4 22z"/><path d="M4 10l12 6 12-6M16 16v12"/></svg><b>It packs the picture</b><span>Your graphics card squeezes it small so it travels fast.</span></li>
-      <li><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="#0054e3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3 5 7v8c0 7 5 12 11 14 6-2 11-7 11-14V7z"/><path d="m11 16 4 4 6-8"/></svg><b>It checks who you are</b><span>Luma's front door lets in only people you have allowed.</span></li>
-      <li><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="#0054e3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="6" cy="16" r="3"/><circle cx="26" cy="9" r="3"/><circle cx="26" cy="23" r="3"/><path d="m9 15 14-5M9 17l14 5"/></svg><b>It crosses the network</b><span>Over the internet or your home network, straight to their device.</span></li>
-      <li><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="#0054e3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="3" width="14" height="26" rx="3"/><path d="M14 25h4"/></svg><b>Their screen shows it</b><span>A phone, laptop or TV, in a browser. Nothing to install.</span></li>
-    </ol>
+    <div class="lvw trip-w"><table class="lvt trip-t">
+      <thead><tr><th scope="col">#</th><th scope="col">Step</th><th scope="col">What happens</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><b>Your PC draws the frame</b></td><td>The game runs on your own PC, as it always does.</td></tr>
+        <tr><td>2</td><td><b>It packs the picture</b></td><td>Your graphics card squeezes it small so it travels fast.</td></tr>
+        <tr><td>3</td><td><b>It checks who you are</b></td><td>Luma's front door lets in only people you have allowed.</td></tr>
+        <tr><td>4</td><td><b>It crosses the network</b></td><td>Over the internet or your home network, straight to their device.</td></tr>
+        <tr><td>5</td><td><b>Their screen shows it</b></td><td>A phone, laptop or TV, in a browser. Nothing to install.</td></tr>
+      </tbody>
+    </table></div>
     <p class="big">On a home network the picture's trip takes about 5 ms, but that is only the picture's trip and not your whole input delay: a friend in another house adds their own internet, typically 22 ms there and back in our play log.</p>
     <p class="big">Their button presses make the same trip in reverse, and the game sees them as a controller plugged into your PC.</p>
   </fieldset>
@@ -1073,17 +1046,7 @@ figcaption b{color:var(--mut)}
         <p class="dlg-h">The dialog a friend sees while the PC gets ready</p>
         <ol class="dlg"><li>Reaching your PC</li><li>Setting up the connection</li><li>Starting ES-DE</li><li>Getting the picture ready</li></ol>
       </div>
-      <figure class="pp-v"><div class="pv" style="--ar:720/390"><video class="v" id="joinClip" data-src="/landing-media/ui/friend-arrives.mp4" data-when="view" poster="/landing-media/ui/friend-arrives.png" muted playsinline preload="none"></video></div><figcaption><b>ES-DE arriving.</b> Recorded from the real app. <button class="xp-btn xp-btn-sm" id="replay" type="button">Replay</button></figcaption></figure>
-    </div>
-    <div class="play2 wait" id="play2" role="img" aria-label="Six steps in order, from sign-in to the game coming up, then leaving.">
-      <ol class="steps" id="d2">
-        <li><i class="chk"></i><em class="pg"><u></u></em><b>Sign in</b><span>the front door checks who you are</span></li>
-        <li><i class="chk"></i><em class="pg"><u></u></em><b>Pick an app</b><span>a game, Steam, ES-DE or any app on the PC</span></li>
-        <li><i class="chk"></i><em class="pg"><u></u></em><b>Speed test</b><span>about 1 second</span></li>
-        <li><i class="chk"></i><em class="pg"><u></u></em><b>The PC gets ready</b><span>loads your saves, resizes its screen to yours, brings the game to the front</span></li>
-        <li><i class="chk"></i><em class="pg"><u></u></em><b>Play</b><span>any controller joins on the first button press</span></li>
-        <li><i class="chk"></i><em class="pg"><u></u></em><b>Leave</b><span>the game waits for you, and saves are snapshotted on close</span></li>
-      </ol>
+      <figure class="pp-v"><div class="pv" style="--ar:720/390"><video class="v" id="joinClip" data-src="/landing-media/ui/friend-arrives.mp4" data-when="view" poster="/landing-media/ui/friend-arrives.png" muted playsinline preload="none"></video></div><figcaption><b>ES-DE arriving</b> on a friend's screen. <button class="xp-btn xp-btn-sm" id="replay" type="button">Replay</button></figcaption></figure>
     </div>
   </fieldset>
 
@@ -1137,15 +1100,14 @@ figcaption b{color:var(--mut)}
   <fieldset class="xp-group" aria-labelledby="h-sec"><legend>What friends can reach</legend>
     <h2 id="h-sec" class="vh">Players can reach your games and nothing else on the PC</h2>
     <p class="big">Friends reach your games and nothing else on the PC. They come in through an encrypted tunnel, and nothing on your router opens.</p>
-    <div class="reach">
-      <div class="rc ok"><h3>Can reach</h3><ul>
-        <li><b>The front door.</b> It handles sign-in, turns, play-time limits and messages. Guest links expire, and accounts have roles.</li>
-        <li><b>Your games,</b> run in a games-only Windows account. Lockdown mode makes only games reachable.</li></ul></div>
-      <div class="rc no"><h3>Can't reach</h3><ul>
-        <li>Your files</li>
-        <li>Your desktop</li>
-        <li>Your other accounts</li></ul></div>
-    </div>
+    <div class="lvw"><table class="lvt reach-t">
+      <thead><tr><th scope="col">Friends can reach</th><th scope="col">Friends can't reach</th></tr></thead>
+      <tbody>
+        <tr><td>The front door, which handles sign-in, turns, play-time limits and messages</td><td>Your files</td></tr>
+        <tr><td>Your games, run in a games-only Windows account</td><td>Your desktop and other accounts</td></tr>
+        <tr><td>Nothing else on the PC</td><td>Windows settings and admin tools, which close while a guest plays</td></tr>
+      </tbody>
+    </table></div>
   </fieldset>
 
   <fieldset class="xp-group final" aria-labelledby="h-cta"><legend>Set it up</legend>
@@ -1166,8 +1128,8 @@ figcaption b{color:var(--mut)}
         <h3>What to bring</h3>
         <div class="needs">
           <figure class="sp-m">
-        <img decoding="async" class="shotimg" src="/landing-media/ui/stats.png" alt="Luma's in-stream quick controls: Fullscreen, Stats, Alt+Tab, Keyboard, Send keys, Windows key, Exit, a volume slider and the list of players, over Forza Horizon 2." width="720" height="406" loading="lazy">
-        <figcaption><b>Quick controls and the stats panel.</b> Luma shows how the connection is doing over a running game, so you can check the numbers above yourself.</figcaption>
+        <img decoding="async" class="shotimg" src="/landing-media/ui/quick-controls-xp.jpg" alt="Luma's quick controls window over Forza Horizon 2: Fullscreen, Stats, Quality, Alt+Tab and Exit, a volume slider and the list of players." width="1280" height="720" loading="lazy">
+        <figcaption><b>Quick controls over a game.</b> Stats opens a small panel over the running game, so you can check the connection yourself.</figcaption>
       </figure>
           <dl class="sheet">
             <div><dt>PC</dt><dd>Windows 10 or 11 (64-bit), or Windows Server. <span>There is a Linux early beta.</span></dd></div>
@@ -1187,10 +1149,10 @@ figcaption b{color:var(--mut)}
       <table class="vs">
         <thead><tr><td></td><th scope="col" class="us">Luma Arcade</th><th scope="col">Moonlight</th><th scope="col">Steam Link</th><th scope="col">Steam Remote Play Together</th></tr></thead>
         <tbody>
-          <tr><th scope="row">What a friend installs</th><td class="us"><b>Just a browser.</b></td><td>The Moonlight app</td><td>The Steam Link app</td><td>Steam, or the Steam Link app</td></tr>
-          <tr><th scope="row">Which games</th><td class="us">Anything on the PC: Steam, other launchers, emulators</td><td>Anything on the PC</td><td>Steam games, plus anything you add to Steam</td><td>Only Steam games with local multiplayer</td></tr>
-          <tr><th scope="row">Players and saves</th><td class="us">Up to 4 players, separate saves for each, and a fair queue</td><td>No per-player saves or queue</td><td>No per-player saves or queue</td><td>No per-player saves or queue</td></tr>
-          <tr><th scope="row">Latency</th><td class="us">A browser is a step behind a native app; for competitive, twitchy play, use one.</td><td>Native, ahead of a browser</td><td>Native, ahead of a browser</td><td>Native Steam client, ahead of a browser</td></tr>
+          <tr><td><b>What a friend installs</b></td><td class="us"><b>Just a browser.</b></td><td>The Moonlight app</td><td>The Steam Link app</td><td>Steam, or the Steam Link app</td></tr>
+          <tr><td><b>Which games</b></td><td class="us">Anything on the PC: Steam, other launchers, emulators</td><td>Anything on the PC</td><td>Steam games, plus anything you add to Steam</td><td>Only Steam games with local multiplayer</td></tr>
+          <tr><td><b>Players and saves</b></td><td class="us">Up to 4 players, separate saves for each, and a fair queue</td><td>No per-player saves or queue</td><td>No per-player saves or queue</td><td>No per-player saves or queue</td></tr>
+          <tr><td><b>Latency</b></td><td class="us">A browser is a step behind a native app; for competitive, twitchy play, use one.</td><td>Native, ahead of a browser</td><td>Native, ahead of a browser</td><td>Native Steam client, ahead of a browser</td></tr>
         </tbody>
       </table>
     </div>
@@ -1317,16 +1279,6 @@ if(RM){
   j.addEventListener('ended',function(){done=true});
   if(b)b.addEventListener('click',function(){done=false;try{j.currentTime=0}catch(e){}j.play().catch(function(){})});
   solo(j,function(){return !done})})();
-
-/* ---------- press play: the steps tick off once, when they come into view, and stay ticked ---------- */
-(function(){
-  var lis=$$('#d2 li'),bars=$$('#d2 .pg u'),stg=$('#play2'),DUR=[1.1,1.3,1.0,1.8,1.6,1.4],TOT=DUR.reduce(function(a,b){return a+b},0),t0=null;
-  function draw(t){var acc=0;
-    lis.forEach(function(li,i){var a=acc,b=acc+DUR[i];acc=b;
-      li.className=t>=b?'done':(t>=a?'act':'');bars[i].style.transform='scaleX('+(t>=b?1:(t>=a?sg(t,a,b):0))+')'})}
-  var it;function run(t){if(!it.seen||t===it.st)return;if(t0===null){t0=t;draw(0);return}var e=t-t0;if(e>=TOT){draw(TOT+1);return false}draw(e)}
-  it=reg(stg,RM?function(){draw(TOT+1)}:run,-1);
-})();
 
 /* ---------- saves and the queue: the seats table steps through a hand-over ---------- */
 (function(){
