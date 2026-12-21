@@ -877,6 +877,7 @@ details .body b{color:var(--txt)}
 .routes li{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:4px 16px;padding:9px 12px;align-items:baseline}
 .routes li+li{border-top:1px solid var(--line2)}
 .routes a{font-weight:700;font-size:14px}
+@media (pointer:coarse){.routes a,.linkbtn,.toc a,.mtoc a{display:flex;align-items:center;min-height:40px;box-sizing:border-box}.routes a,.linkbtn{display:inline-flex}.pgl button{min-height:40px}}
 @media (max-width:620px){.routes li{grid-template-columns:1fr}.routes a,.mtoc a,.linkbtn{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box}.mtoc a{display:flex}}
 .part .intro+h3{margin-top:18px}
 .doc>*,.guide,.pgv,.pgs{min-width:0}
@@ -958,8 +959,9 @@ details .body b{color:var(--txt)}
 
 .xp-systray a{color:#fff;text-decoration:none;font-size:11px}
 .xp-systray a:hover{text-decoration:underline}
+.xp-btn-lg{padding:8px 18px;font-size:13px}
 /* phone: fields at 16px so iOS doesn't zoom, taps at least 40px high */
-@media (max-width:620px){
+@media (max-width:620px),(pointer:coarse){
   input,textarea,select{font-size:16px!important}
   .xp-desktop .xp-btn,.xp-desktop .xp-btn-sm,.xp-desktop .xp-btn-lg,.xp-desktop .xp-tab,.xp-desktop .xp-menu-item,.xp-desktop .xp-start-btn,.xp-desktop .xp-task-pill{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
   .xp-desktop .xp-tab{justify-content:flex-start}
@@ -990,7 +992,7 @@ details .body b{color:var(--txt)}
       </nav>
       <div class="xp-toolbar-actions">
         <a class="xp-btn xp-btn-sm" href="/stream/">Sign in</a>
-        <a class="xp-btn xp-btn-sm xp-btn-blue" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
+        <a class="xp-btn xp-btn-sm xp-btn-primary" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
       </div>
     </div>
       <div class="xp-tabs-wrap">
@@ -1410,7 +1412,7 @@ details .body b{color:var(--txt)}
 
   <div class="end" style="margin-top:48px">
     <h3>Start on the gaming PC: download Setup.</h3>
-    <a class="xp-btn xp-btn-primary" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">&#11015; Download for Windows</a>
+    <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
     <a class="tl" href="https://github.com/Luma-exe/luma-arcade">Source on GitHub</a>
   </div>
 </section>

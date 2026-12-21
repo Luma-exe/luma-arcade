@@ -637,7 +637,7 @@
 
 
 /* ---- welcome page only ---- */
-:root{--p1:#2f6fd8;--p2:#d9573a;--p3:#2b9c23;--p4:#c98a10;--ink:#07101f;--live:#2b9c23}
+:root{--h1:24px;--h2:19px;--p1:#2f6fd8;--p2:#d9573a;--p3:#2b9c23;--p4:#c98a10;--ink:#07101f;--live:#2b9c23}
 .xp-sheet{margin-bottom:0}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
 ul,ol{padding:0;list-style:none}
@@ -657,7 +657,7 @@ video.gone,img.gone{display:none!important}
 .xp-btn-lg.xp-btn-primary{font-size:13px}
 .xp-group{margin:0 0 10px}
 .xp-group>legend{font-size:12.5px}
-.xp-group h2{font-size:15px;line-height:1.25;color:#0b2f73;margin:2px 0 6px}
+.xp-group h2{font-size:var(--h2);line-height:1.15;color:#215dc6;letter-spacing:-.1px;margin:2px 0 6px}
 .big{font-size:12.5px;line-height:1.5;color:#2f2f2f;max-width:60em}
 .big b{color:#111}
 .tl{color:#0046d5;font-weight:700;text-decoration:underline}
@@ -668,7 +668,7 @@ video.gone,img.gone{display:none!important}
 /* hero */
 .stage{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 14px;align-items:stretch;margin-bottom:10px}
 .hl{background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);padding:16px 18px;justify-content:center;box-shadow:inset 0 1px 0 #fff;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-.hl h1{font-size:clamp(22px,2.6vw,29px);line-height:1.15;color:#0b2f73;letter-spacing:-.2px;margin-bottom:8px}
+.hl h1{font-size:var(--h1);line-height:1.15;color:#0b2f73;letter-spacing:-.2px;margin-bottom:8px}
 .lede{font-size:14px;line-height:1.5;color:#2f2f2f;max-width:34em}
 .lede b{color:#111}
 .hl .cta-row{margin-top:12px}
@@ -755,17 +755,16 @@ video.gone,img.gone{display:none!important}
 .wt figcaption b{display:block;font-weight:400;color:#000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wt figcaption span{display:block;color:#6d6b60;font-size:10.5px}
 .xe-status{padding:3px 8px;background:#ece9d8;border-top:1px solid #aca899;font-size:11px;color:#4a483e}
-.pf-l2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);padding:4px 10px}
-.pf-l2 li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px dotted #c8c5b8;font-size:12px;color:#2f2f2f}
-.pf-l2 b{font-weight:700;color:#0b2f73;text-align:right}
-.pf-n{margin-top:6px;font-size:11px;color:#5b594f}
+.fr-log{font-size:12px;line-height:1.45;color:#2f2f2f;margin-top:8px;padding:6px 8px;background:#fff;border:1px solid #7f9db9;max-width:520px}
+.fr-log b{color:#0b2f73}
+.fr-side{min-width:0;display:flex;flex-direction:column;justify-content:center}
 
 /* what a friend sees */
 .fr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 18px;align-items:start}
 .fr-m .pv{max-width:520px}
 .fr-head{grid-column:1/-1}
 .fr-m,.f-pho{min-width:0}
-.f-pho{max-width:520px;align-self:center}
+.f-pho{max-width:520px}
 .fr-safe{grid-column:1/-1;font-size:12px;color:#2f2f2f}
 .fr-safe a{color:#0046d5}
 .fr-head h2{margin:0}
@@ -779,30 +778,6 @@ figcaption b{color:#0b2f73}
 .swap.on img+img{animation-play-state:running}
 @keyframes swp{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 
-/* comparison */
-.cmp h2{max-width:34em}
-.tw{margin-top:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #7f9db9;background:#fff;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
-.tw:focus-visible{outline-offset:-2px}
-.vs{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed;font-size:11.5px}
-.vs th,.vs td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid #eceae2;line-height:1.4;color:#2b2b2b;font-weight:400}
-.vs thead td,.vs thead th{background:linear-gradient(180deg,#faf9f5 0%,#ece9df 75%,#dad6c8 100%);border-bottom:1px solid #b5b1a3;border-right:1px solid #ccc8ba;font-weight:700;font-size:11px;color:#2b2b2b}
-.vs thead td{width:150px}
-.vs tbody th{font-weight:700;color:#10326e;width:150px;background:#f7f6f0}
-.vs .us{background:#e5f1ff;color:#0b2f73}
-.vs thead .us{background:linear-gradient(180deg,#d6e8ff,#b9d6fb);color:#0b2f73}
-.vs td.us b{font-weight:700}
-.cards{display:none}
-.cards details{margin-top:8px}
-.cards summary{cursor:pointer;padding:6px 0;font-weight:700;font-size:12px;color:#0046d5;text-decoration:underline}
-.vc{border:1px solid #7f9db9;background:#fff;padding:6px 10px 2px;margin-top:6px}
-.cards details .vc{margin-top:8px}
-.vc.us{background:#e5f1ff}
-.vc h3{font-size:13px;color:#0b2f73;margin-bottom:4px}
-.vc dl div{padding:5px 0;border-top:1px solid #eceae2}
-.vc dt{font-size:10.5px;color:#5b594f}
-.vc dd{font-size:12px;line-height:1.4;color:#2b2b2b}
-.vc dd b{font-weight:700}
-
 /* get started */
 .flow2{list-style:decimal;padding-left:22px;margin:4px 0 0}
 .flow2 li{padding:0 0 6px 2px;color:#2f2f2f;font-size:12.5px;line-height:1.45}
@@ -815,7 +790,9 @@ figcaption b{color:#0b2f73}
 .notice strong{display:block;color:#111;margin-bottom:2px}
 .notice p{margin:0 0 6px}
 .notice a{font-weight:700}
-#access{margin:0 0 10px}
+#access{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,16,64,.38);overflow:auto}
+#access .win{width:100%;margin:auto;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto}
+#access .xp-btn{min-height:28px}
 .win{background:#ece9d8;border:3px solid #0a4bd4;border-top:0;border-radius:8px 8px 3px 3px;max-width:400px;min-width:0;overflow:hidden;box-shadow:0 6px 18px rgba(4,24,68,.48),inset 0 0 0 1px #7fb2ff;padding-top:30px;position:relative}
 .win::before{content:attr(data-title);position:absolute;top:0;left:0;right:0;height:30px;box-sizing:border-box;padding:0 8px 0 32px;line-height:30px;background:url(/stream/resources/luma-star-32.png) 8px 7px/16px 16px no-repeat,linear-gradient(180deg,#4b94f6 0%,#1864e2 50%,#0d4bc7 100%);border-bottom:1px solid #002e8a;box-shadow:inset 0 1px 0 rgba(255,255,255,.52);color:#fff;font:700 12.5px/30px Tahoma,Verdana,sans-serif;text-shadow:1px 1px 1px rgba(0,24,78,.85)}
 .abody{padding:14px 14px 14px}
@@ -854,7 +831,6 @@ figcaption b{color:#0b2f73}
   .pcwrap{max-width:560px;width:100%;justify-self:center}
   .devs{margin-top:60px}
   .fr{grid-template-columns:1fr}
-  .pf-l2{grid-template-columns:1fr}
   .f-pho{max-width:420px}
   .xe-view{grid-template-columns:repeat(4,minmax(0,1fr))}
   .pcwrap{align-self:start}
@@ -869,18 +845,20 @@ figcaption b{color:#0b2f73}
   .xp-group{padding:8px 8px 9px}
   .hl{padding:10px}
   .cta-row .xp-btn-lg{flex:1 1 100%}
+  .hl h1{font-size:21px}
+  .friend{order:-1;margin:0 0 12px}
+  .now{order:-1;margin:0 0 8px}
   .pillcap{top:32px;font-size:10px;padding:3px 6px}
   .xe-view{grid-template-columns:repeat(3,minmax(0,1fr))}
   .xe-more{display:none}
   .hl{padding:12px}
-  .tw{display:none}.cards{display:block;margin-top:8px}
   .devs{padding:8px}
   .phone{padding:8px 12px;border-radius:22px}
 }
 .xp-systray a{color:#fff;text-decoration:none;font-size:11px}
 .xp-systray a:hover{text-decoration:underline}
 /* phone: fields at 16px so iOS doesn't zoom, taps at least 40px high */
-@media (max-width:620px){
+@media (max-width:620px),(pointer:coarse){
   input,textarea,select{font-size:16px!important}
   .xp-desktop .xp-btn,.xp-desktop .xp-btn-sm,.xp-desktop .xp-btn-lg,.xp-desktop .xp-tab,.xp-desktop .xp-menu-item,.xp-desktop .xp-start-btn,.xp-desktop .xp-task-pill{min-height:40px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center}
   .xp-desktop .xp-tab{justify-content:flex-start}
@@ -913,7 +891,7 @@ figcaption b{color:#0b2f73}
       </nav>
       <div class="xp-toolbar-actions">
         <a class="xp-btn xp-btn-sm" href="/stream/">Sign in</a>
-        <a class="xp-btn xp-btn-sm xp-btn-blue tb-dl" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
+        <a class="xp-btn xp-btn-sm xp-btn-primary tb-dl" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
       </div>
     </div>
     <div class="xp-tabs-wrap">
@@ -930,7 +908,7 @@ figcaption b{color:#0b2f73}
         <h1>Your PC runs the game. Your friends open a link.</h1>
         <p class="lede">Luma Arcade turns a gaming PC you already own into an arcade for up to four players. They play in a browser on a phone, laptop or TV, over the internet too, with no port forwarding.</p>
         <div class="cta-row">
-          <a class="xp-btn xp-btn-primary xp-btn-lg" id="heroDl" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">&#11015; Download for Windows</a>
+          <a class="xp-btn xp-btn-primary xp-btn-lg" id="heroDl" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
           <a class="tl" href="/howitworks/">See how it works</a>
         </div>
         <p class="friend"><b>Got a link from a friend?</b> Just open it. Nothing to download.</p>
@@ -967,7 +945,7 @@ figcaption b{color:#0b2f73}
     </div>
 <fieldset class="xp-group wall" aria-labelledby="h-wall"><legend>Games on this PC</legend>
       <h2 id="h-wall" class="vh">Games on this PC</h2>
-      <p class="big">Luma ships no games: friends pick from what your PC already has. Steam and other launchers show as apps, retro runs in emulators.</p>
+      <p class="big">Friends pick from what your PC already has: Steam and other launchers as apps, retro games in emulators.</p>
       <div class="xp-explorer" role="group" aria-label="Real gameplay frames">
         <div class="xe-bar"><span>Address</span><span class="xe-path">Games on this PC</span></div>
         <ul class="xe-view">
@@ -996,62 +974,13 @@ figcaption b{color:#0b2f73}
         <div class="pv" style="--ar:720/406"><video class="v" id="sessClip" data-src="/landing-media/ui/session.mp4" data-poster="/landing-media/ui/session-poster.png" muted loop playsinline preload="none"></video></div>
         <figcaption><b>In the game.</b> Forza Horizon 2 with the quick controls open, then the Play together dialog.</figcaption>
       </figure>
-      <figure class="f-pho">
+      <div class="fr-side"><figure class="f-pho">
         <div class="phone"><div class="scr swap"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/ui/touch-pad.png" alt="Luma's gamepad touch layout on a phone: sticks, D-pad, A B X Y and bumpers." width="722" height="334"><img decoding="async" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="/landing-media/ui/touch-racing.png" alt="Luma's racing touch layout on a phone, with analog Gas and Brake pedals and tilt to steer." width="722" height="334"></div></div>
         <figcaption><b>The phone is the controller.</b> A gamepad, or pedals with tilt to steer, to suit the game.</figcaption>
       </figure>
+      <p class="fr-log"><b>From our own play log:</b> 14 players, 126 play sessions and about 17 hours on one gaming PC, with 22 ms typical round trip from other houses and 62 fps at 8.8 Mbps on average (28 Sep to 15 Nov 2026).</p></div>
       <p class="fr-safe">It stays your PC: friends reach the games and nothing else, not your files, desktop or saved passwords. <a href="/howitworks/">How that works</a></p>
 </div>
-</fieldset>
-<fieldset class="xp-group proof2" aria-label="Usage from our own play log"><legend>From our play log</legend>
-      <ul class="pf-l2">
-        <li><span>Round trip, friends in other houses</span><b>22 ms typical</b></li>
-        <li><span>Round trip at home</span><b>0.9 ms median</b></li>
-        <li><span>Picture</span><b>62 fps, 8.8 Mbps average</b></li>
-        <li><span>Frames dropped</span><b>0.4%</b></li>
-        <li><span>Players</span><b>14</b></li>
-        <li><span>Play sessions</span><b>126 (41 on guest links)</b></li>
-        <li><span>Time played</span><b>about 17 hours</b></li>
-      </ul>
-      <p class="pf-n">One gaming PC, totals only, 28 Sep to 15 Nov 2026. Round trip is network time, not input lag.</p>
-</fieldset>
-<fieldset class="xp-group cmp" aria-labelledby="h-why"><legend>Comparison</legend>
-    <h2 id="h-why">Moonlight and Steam Link need an app on each screen. Luma needs a browser.</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Comparison table. Scrolls sideways on small screens.">
-      <table class="vs">
-        <thead><tr><td></td><th scope="col" class="us">Luma Arcade</th><th scope="col">Moonlight</th><th scope="col">Steam Link</th><th scope="col">Steam Remote Play Together</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">What a friend installs</th><td class="us"><b>Nothing.</b> They open a link in a browser.</td><td>The Moonlight app</td><td>The Steam Link app</td><td>Steam, or the Steam Link app</td></tr>
-          <tr><th scope="row">Which games</th><td class="us">Anything on the PC: Steam, other launchers, emulators</td><td>Anything on the PC</td><td>Steam games, plus anything you add to Steam</td><td>Only Steam games with local multiplayer</td></tr>
-          <tr><th scope="row">Players and saves</th><td class="us">Up to 4 players, separate saves for each, and a fair queue</td><td>No per-player saves or queue</td><td>No per-player saves or queue</td><td>No per-player saves or queue</td></tr>
-          <tr><th scope="row">Latency</th><td class="us">A browser is a step behind a native app; for competitive, twitchy play, use one.</td><td>Native, ahead of a browser</td><td>Native, ahead of a browser</td><td>Native Steam client, ahead of a browser</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="cards">
-      <article class="vc us"><h3>Luma Arcade</h3><dl>
-        <div><dt>What a friend installs</dt><dd><b>Nothing.</b> They open a link in a browser.</dd></div>
-        <div><dt>Which games</dt><dd>Anything on the PC: Steam, other launchers, emulators</dd></div>
-        <div><dt>Players and saves</dt><dd>Up to 4 players, separate saves for each, and a fair queue</dd></div>
-        <div><dt>Latency</dt><dd>A browser is a step behind a native app; for competitive, twitchy play, use one.</dd></div></dl></article>
-      <details><summary>Compare Moonlight, Steam Link and Remote Play Together</summary>
-<article class="vc"><h3>Moonlight</h3><dl>
-        <div><dt>What a friend installs</dt><dd>The Moonlight app</dd></div>
-        <div><dt>Which games</dt><dd>Anything on the PC</dd></div>
-        <div><dt>Players and saves</dt><dd>No per-player saves or queue</dd></div>
-        <div><dt>Latency</dt><dd>Native, ahead of a browser</dd></div></dl></article>
-            <article class="vc"><h3>Steam Link</h3><dl>
-        <div><dt>What a friend installs</dt><dd>The Steam Link app</dd></div>
-        <div><dt>Which games</dt><dd>Steam games, plus anything you add to Steam</dd></div>
-        <div><dt>Players and saves</dt><dd>No per-player saves or queue</dd></div>
-        <div><dt>Latency</dt><dd>Native, ahead of a browser</dd></div></dl></article>
-      <article class="vc"><h3>Steam Remote Play Together</h3><dl>
-        <div><dt>What a friend installs</dt><dd>Steam, or the Steam Link app</dd></div>
-        <div><dt>Which games</dt><dd>Only Steam games with local multiplayer</dd></div>
-        <div><dt>Players and saves</dt><dd>No per-player saves or queue</dd></div>
-        <div><dt>Latency</dt><dd>Native Steam client, ahead of a browser</dd></div></dl></article>
-      </details>
-    </div>
 </fieldset>
 <fieldset class="xp-group final" aria-labelledby="h-cta"><legend>Get started</legend>
       <h2 id="h-cta" class="vh">Install it on your PC, then send your friends the address</h2>
@@ -1073,7 +1002,7 @@ figcaption b{color:#0b2f73}
 </div>
 </fieldset>
 <section id="access" aria-label="Account requests" hidden>
-  <article class="win" id="request" data-title="Request an account" aria-labelledby="request-title" hidden>
+  <article class="win" role="dialog" aria-modal="true" id="request" data-title="Request an account" aria-labelledby="request-title" hidden>
     <div class="abody">
       <h2 id="request-title">Request an account</h2>
       <p class="lead">An admin gets your request on Discord and sets you up. You can only send one, so say who you are.</p>
@@ -1087,14 +1016,14 @@ figcaption b{color:#0b2f73}
     </div>
   </article>
 
-  <article class="win" id="requested" data-title="Request sent" aria-live="polite" hidden>
+  <article class="win" role="dialog" aria-modal="true" id="requested" data-title="Request sent" aria-live="polite" hidden>
     <div class="abody">
       <div class="done"><i aria-hidden="true"></i><div><strong id="requested-title">Request sent</strong><span id="requested-text">An admin will get back to you. Once you have an account, come back here and sign in.</span></div></div>
-      <div class="acts"><a class="xp-btn" href="/stream/">Sign in</a></div>
+      <div class="acts"><a class="xp-btn" href="/stream/">Sign in</a><button class="xp-btn" type="button" data-close>Close</button></div>
     </div>
   </article>
 
-  <article class="win" id="reset" data-title="Forgot your password?" aria-labelledby="reset-title" hidden>
+  <article class="win" role="dialog" aria-modal="true" id="reset" data-title="Forgot your password?" aria-labelledby="reset-title" hidden>
     <div class="abody">
       <h2 id="reset-title">Forgot your password?</h2>
       <p class="lead">An admin gets your request on Discord and sets a new password for you.</p>
@@ -1108,7 +1037,7 @@ figcaption b{color:#0b2f73}
     </div>
   </article>
 
-  <article class="win" id="reset-private" data-title="Forgot your password?" aria-labelledby="reset-private-title" hidden>
+  <article class="win" role="dialog" aria-modal="true" id="reset-private" data-title="Forgot your password?" aria-labelledby="reset-private-title" hidden>
     <div class="abody">
       <h2 id="reset-private-title">Forgot your password?</h2>
       <p class="lead">This arcade is private, so passwords aren't reset from here. If luma_exe gave you an account, message them on Discord for a new one.</p>
@@ -1119,10 +1048,10 @@ figcaption b{color:#0b2f73}
     </div>
   </article>
 
-  <article class="win" id="reset-sent" data-title="Request sent" aria-live="polite" hidden>
+  <article class="win" role="dialog" aria-modal="true" id="reset-sent" data-title="Request sent" aria-live="polite" hidden>
     <div class="abody">
       <div class="done"><i aria-hidden="true"></i><div><strong id="reset-sent-title">Request sent</strong><span id="reset-sent-text">An admin will send you a new password. Then sign in with it here.</span></div></div>
-      <div class="acts"><a class="xp-btn" href="/stream/">Sign in</a></div>
+      <div class="acts"><a class="xp-btn" href="/stream/">Sign in</a><button class="xp-btn" type="button" data-close>Close</button></div>
     </div>
   </article>
 </section>
@@ -1220,17 +1149,16 @@ if(RM){
   function pic(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src')}
   if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io2.unobserve(e.target);pic(e.target)}})},{rootMargin:'200px 0px'});im.forEach(function(i){io2.observe(i)})}else im.forEach(pic);
   })();
-(function(){var lz=$$('video[data-src]'),SAVE=!!(navigator.connection&&navigator.connection.saveData),idle=false;
+(function(){var lz=$$('video[data-src]'),SAVE=!!(navigator.connection&&navigator.connection.saveData);
   function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');var p=v.getAttribute('data-poster');if(p)v.poster=p;v.src=u;v.load();if(!RM)v.play().catch(function(){})}
   var pb=$('#playClip'),h0=$('.hv');
   if(RM&&h0)lz=lz.filter(function(v){return v!==h0});
   if(pb&&!RM){pb.addEventListener('click',function(){pb.hidden=true;load(h0)});if(SAVE)pb.hidden=false}
   if(SAVE){lz.forEach(function(v){v.removeAttribute('loop');var p=v.getAttribute('data-poster');if(p)v.poster=p});return}
-  var near=[],o='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);if(idle)load(e.target);else near.push(e.target)}})},{rootMargin:'200px 0px'}):null;
-  function go(){idle=true;near.splice(0).forEach(load);if(!o)lz.forEach(load)}
-  function afterLoad(){if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1200)}
-  lz.forEach(function(v){if(o)o.observe(v)});
-  if(D.readyState==='complete')afterLoad();else addEventListener('load',afterLoad,{once:true})})();
+  /* a clip is fetched and started only when it is on screen, and paused again by solo/group when it scrolls off */
+  if(!('IntersectionObserver' in window)){lz.forEach(load);return}
+  var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);load(e.target)}})},{threshold:.25});
+  lz.forEach(function(v){o.observe(v)})})();
 loopWhenVisible('.swap','on');
 (function(){var b=$('#heroDl'),t=$('.tb-dl');if(!b||!t||!('IntersectionObserver' in window))return;
   D.documentElement.classList.add('js-dl');
@@ -1328,12 +1256,29 @@ still();
   const STATES = ["request", "requested", "reset", "reset-private", "reset-sent"];
   const openers = Array.from(document.querySelectorAll(".req-open"));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  // Shows one state in the account panel ("intro" = panel closed).
+  let lastOpener = openers[0];
+  const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  const visibleWin = () => STATES.map($).find((n) => !n.hidden);
+  const focusables = () => { const w = visibleWin(); return w ? Array.from(w.querySelectorAll(FOCUSABLE)).filter((n) => !n.hidden && n.offsetParent !== null) : []; };
+  // Shows one state in the account dialog ("intro" = dialog closed, focus goes back to what opened it).
   const show = (id) => {
+    const wasOpen = !$("access").hidden;
     $("access").hidden = id === "intro";
     STATES.forEach((s) => ($(s).hidden = s !== id));
-    if (id !== "intro") $("access").scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
+    if (id === "intro") { if (wasOpen && lastOpener) lastOpener.focus(); return; }
+    const f = focusables(); if (f[0]) f[0].focus({ preventScroll: true });
   };
+  const closeDialog = () => { if (location.hash === "#reset-password" || location.hash === "#request-account") history.replaceState(null, "", location.pathname); show("intro"); };
+  $("access").addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.preventDefault(); closeDialog(); return; }
+    if (e.key !== "Tab") return;
+    const f = focusables(); if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !visibleWin().contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !visibleWin().contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  });
+  $("access").addEventListener("mousedown", (e) => { if (e.target === $("access")) closeDialog(); });
+  document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeDialog));
   const setOpeners = (text) => openers.forEach((b) => (b.textContent = text));
   // The owner's own arcade: no account requests or password resets, just "set up your own".
   const PRIVATE = document.body.classList.contains("private-server");
@@ -1365,22 +1310,20 @@ still();
     }).catch(() => {});
   }
 
-  let lastOpener = openers[0];
   openers.forEach((b) => b.addEventListener("click", () => {
     lastOpener = b;
     if (remembered()) { showRequested(true); return; }
     show("request");
-    $("name").focus({ preventScroll: true });
   }));
-  $("cancel-request").addEventListener("click", () => { show("intro"); lastOpener.focus(); });
+  $("cancel-request").addEventListener("click", closeDialog);
   $("message").addEventListener("input", () => { $("count").textContent = `${$("message").value.length} / 500`; });
 
   $("request-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = $("form-error");
-    err.hidden = true;
+    err.hidden = true; $("name").removeAttribute("aria-invalid");
     const name = $("name").value.trim();
-    if (!name) { err.textContent = "Write your name first."; err.hidden = false; $("name").focus(); return; }
+    if (!name) { err.textContent = "Write your name first."; err.hidden = false; $("name").setAttribute("aria-invalid", "true"); $("name").focus(); return; }
     const button = $("send-request");
     button.disabled = true;
     button.textContent = "Sending…";
@@ -1413,11 +1356,10 @@ still();
     show("reset-sent");
   }
   function openReset() {
-    if (PRIVATE) { show("reset-private"); $("cancel-reset-private").focus({ preventScroll: true }); return; }
+    if (PRIVATE) { show("reset-private"); return; }
     show("reset");
-    $("reset-name").focus({ preventScroll: true });
   }
-  const closeReset = () => { history.replaceState(null, "", location.pathname); show("intro"); lastOpener && lastOpener.focus(); };
+  const closeReset = closeDialog;
   $("cancel-reset").addEventListener("click", closeReset);
   $("cancel-reset-private").addEventListener("click", closeReset);
   $("reset-message").addEventListener("input", () => { $("reset-count").textContent = `${$("reset-message").value.length} / 500`; });
@@ -1430,9 +1372,9 @@ still();
   $("reset-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const err = $("reset-error");
-    err.hidden = true;
+    err.hidden = true; $("reset-name").removeAttribute("aria-invalid");
     const name = $("reset-name").value.trim();
-    if (!name) { err.textContent = "Write the name you sign in with."; err.hidden = false; $("reset-name").focus(); return; }
+    if (!name) { err.textContent = "Write the name you sign in with."; err.hidden = false; $("reset-name").setAttribute("aria-invalid", "true"); $("reset-name").focus(); return; }
     const button = $("send-reset");
     button.disabled = true;
     button.textContent = "Sending…";
