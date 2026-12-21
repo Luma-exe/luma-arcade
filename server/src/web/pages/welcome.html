@@ -1409,7 +1409,10 @@ still();
   $("cancel-reset-private").addEventListener("click", closeReset);
   $("reset-message").addEventListener("input", () => { $("reset-count").textContent = `${$("reset-message").value.length} / 500`; });
   if (location.hash === "#reset-password") openReset();
-  window.addEventListener("hashchange", () => { if (location.hash === "#reset-password") openReset(); });
+  // The app's sign-in box links here: /#request-account opens the request form.
+  const openRequestFromHash = () => { if (location.hash === "#request-account" && !PRIVATE && openers[0]) openers[0].click(); };
+  openRequestFromHash();
+  window.addEventListener("hashchange", () => { if (location.hash === "#reset-password") openReset(); openRequestFromHash(); });
 
   $("reset-form").addEventListener("submit", async (e) => {
     e.preventDefault();
