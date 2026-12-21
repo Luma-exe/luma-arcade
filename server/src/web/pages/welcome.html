@@ -6,6 +6,7 @@
 <title>Luma Arcade: play together from one gaming PC</title>
 <meta name="description" content="Luma Arcade is a free, open-source arcade you host on your own gaming PC. Friends play in any browser. Nothing to install.">
 <!--link-preview-->
+<link rel="preload" as="image" href="/landing-media/shots/rocket-hd.jpg" fetchpriority="high">
 <link rel="icon" href="/stream/resources/luma-star-64.png" sizes="64x64" type="image/png">
 <link rel="icon" href="/stream/resources/luma-star-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/stream/resources/luma-star-apple-180.png">
@@ -724,7 +725,7 @@ video.gone,img.gone{display:none!important}
 .wt figcaption b{display:block;font-weight:400;color:#000;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wt figcaption span{display:block;color:#6d6b60;font-size:10.5px}
 .xe-status{padding:3px 8px;background:#ece9d8;border-top:1px solid #aca899;font-size:11px;color:#4a483e}
-.fr-log{font-size:12px;line-height:1.45;color:#2f2f2f;margin-top:8px;padding:6px 8px;background:#fff;border:1px solid #7f9db9;max-width:520px}
+.fr-log{font-size:12px;line-height:1.45;color:#2f2f2f;margin:8px 0 0;max-width:520px}
 .fr-log b{color:#0b2f73}
 .fr-side{min-width:0;display:flex;flex-direction:column;justify-content:center}
 
@@ -896,7 +897,7 @@ figcaption b{color:#0b2f73}
     </div>
     <div class="xp-tabs-wrap">
       <nav class="xp-tab-strip" aria-label="Pages">
-        <a class="xp-tab active" aria-current="page" href="/">Home</a>
+        <a class="xp-tab active" aria-current="page" href="/#home">Home</a>
         <a class="xp-tab" href="/docs/">Setup Guide</a>
         <a class="xp-tab" href="/howitworks/">How It Works</a>
       </nav>
@@ -1064,7 +1065,7 @@ figcaption b{color:#0b2f73}
     <div class="sm-head"><img src="/stream/resources/luma-star-64.png" alt=""><b>Luma Arcade</b></div>
     <div class="sm-cols">
       <ul class="sm-left" role="none">
-        <li role="none"><a role="menuitem" href="/" aria-current="page"><span class="sm-ic home"></span>Home</a></li>
+        <li role="none"><a role="menuitem" href="/#home" aria-current="page"><span class="sm-ic home"></span>Home</a></li>
         <li role="none"><a role="menuitem" href="/docs/"><span class="sm-ic guide"></span>Setup Guide</a></li>
         <li role="none"><a role="menuitem" href="/howitworks/"><span class="sm-ic how"></span>How It Works</a></li>
       </ul>
@@ -1133,13 +1134,16 @@ function group(vs,node){var g={vs:vs,m:vs[0],busy:false,on:false,node:node};
     Promise.all(vs.map(waitReady)).then(function(){return Promise.all(vs.map(function(v){return v.play().catch(function(){})}))}).then(function(){g.busy=false})};
   groups.push(g);return g}
 function solo(v,want){watch(v.parentNode);solos.push({v:v,want:want})}
+function hideAll(){groups.forEach(function(g){if(g.on){g.vs.forEach(function(v){v.pause()});g.on=false}});solos.forEach(function(s){if(!s.v.paused)s.v.pause()})}
+D.addEventListener('visibilitychange',function(){if(D.hidden)hideAll()});
 if(RM){
   $$('video').forEach(function(v){v.removeAttribute('autoplay');v.pause();
     function seek(){try{v.currentTime=2.6}catch(e){}}
     if(v.readyState>=1)seek();else v.addEventListener('loadedmetadata',seek,{once:true});
     v.addEventListener('play',function(){v.pause()})});
 }else setInterval(function(){
-  if(D.hidden)return;
+  /* a hidden tab plays nothing: everything pauses, and the groups start over when the tab is back */
+  if(D.hidden){hideAll();return}
   groups.forEach(function(g){var on=shown(g.m)&&VIS.get(g.node)!==false;
     if(!on){if(g.on){g.vs.forEach(function(v){v.pause()});g.on=false}return}
     if(!g.on){g.on=true;g.restart();return}
@@ -1166,9 +1170,12 @@ if(RM){
   if(pb&&!RM){pb.addEventListener('click',function(){pb.hidden=true;load(h0)});if(SAVE)pb.hidden=false}
   if(SAVE){lz.forEach(function(v){v.removeAttribute('loop');var p=v.getAttribute('data-poster');if(p)v.poster=p});return}
   /* a clip is fetched and started only when it is on screen, and paused again by solo/group when it scrolls off */
-  if(!('IntersectionObserver' in window)){lz.forEach(load);return}
+  /* nothing is fetched until the page has loaded and the browser is idle: the poster paints first, the clip follows */
+  function afterIdle(fn){function go(){if('requestIdleCallback' in window)requestIdleCallback(fn,{timeout:2000});else setTimeout(fn,300)}
+    if(D.readyState==='complete')go();else addEventListener('load',go,{once:true})}
+  if(!('IntersectionObserver' in window)){afterIdle(function(){lz.forEach(load)});return}
   var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);load(e.target)}})},{threshold:.25});
-  lz.forEach(function(v){o.observe(v)})})();
+  afterIdle(function(){lz.forEach(function(v){o.observe(v)})})})();
 loopWhenVisible('.swap','on');
 (function(){var b=$('#heroDl'),t=$('.tb-dl');if(!b||!t||!('IntersectionObserver' in window))return;
   D.documentElement.classList.add('js-dl');
@@ -1251,7 +1258,14 @@ still();
   const signedIn = fetch("/stream/luma-api/me", { credentials: "same-origin", cache: "no-store" })
     .then((r) => r.ok).catch(() => false);
   // The page shows straight away; if the check says signed in, redirect when it returns.
-  signedIn.then((yes) => { if (yes) location.replace("/stream/"); });
+  // "/#home" (the Home tab and Start item on every page) is someone choosing to read this page: no redirect, and "Sign in" says "Open the arcade".
+  signedIn.then((yes) => {
+    if (!yes) return;
+    if (location.hash !== "#home") { location.replace("/stream/"); return; }
+    for (const a of document.querySelectorAll('a[href="/stream/"]')) {
+      for (let n = a.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.nodeValue.trim() === "Sign in") n.nodeValue = "Open the arcade";
+    }
+  });
 
   // Asked before (this browser, or this address)?
   if (!PRIVATE) {

@@ -1011,7 +1011,7 @@ figcaption b{color:var(--mut)}
     </div>
       <div class="xp-tabs-wrap">
         <nav class="xp-tab-strip" aria-label="Pages">
-        <a class="xp-tab back" href="/">Home</a>
+        <a class="xp-tab back" href="/#home">Home</a>
         <a class="xp-tab" href="/docs/">Setup Guide</a>
         <a class="xp-tab active" aria-current="page" href="/howitworks/">How It Works</a>
       </nav>
@@ -1202,7 +1202,7 @@ figcaption b{color:var(--mut)}
     <div class="sm-head"><img src="/stream/resources/luma-star-64.png" alt=""><b>Luma Arcade</b></div>
     <div class="sm-cols">
       <ul class="sm-left" role="none">
-        <li role="none"><a role="menuitem" href="/"><span class="sm-ic home"></span>Home</a></li>
+        <li role="none"><a role="menuitem" href="/#home"><span class="sm-ic home"></span>Home</a></li>
         <li role="none"><a role="menuitem" href="/docs/"><span class="sm-ic guide"></span>Setup Guide</a></li>
         <li role="none"><a role="menuitem" href="/howitworks/" aria-current="page"><span class="sm-ic how"></span>How It Works</a></li>
       </ul>
@@ -1223,6 +1223,10 @@ figcaption b{color:var(--mut)}
 </div>
 <script>
 (function(){var c=document.getElementById("xpClock");if(!c)return;function t(){try{c.textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}catch(e){}}t();setInterval(t,15000)})();
+</script>
+<script>
+/* Signed in already: Sign in becomes Open the arcade. */
+(function(){fetch("/stream/luma-api/me",{credentials:"same-origin",cache:"no-store"}).then(function(r){if(!r.ok)return;var l=document.querySelectorAll('a[href="/stream/"]');for(var i=0;i<l.length;i++)for(var n=l[i].firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim()==="Sign in")n.nodeValue="Open the arcade"}).catch(function(){})})();
 </script>
 <script>
 (function(){

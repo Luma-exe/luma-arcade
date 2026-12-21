@@ -875,11 +875,12 @@ details .body b{color:var(--txt)}
 
 /* head: plain contents-style list instead of cards */
 .routes{margin:14px 0 0;padding:0;list-style:none;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);color:var(--mut);font-size:13px}
-.routes li{display:grid;grid-template-columns:minmax(150px,230px) 1fr;gap:4px 16px;padding:9px 12px;align-items:baseline}
+.routes li{display:grid;grid-template-columns:minmax(150px,230px) 1fr auto;gap:4px 16px;padding:9px 12px;align-items:center}
+.routes b{color:var(--txt);font-size:13.5px}
+.routes a.xp-btn{text-decoration:none;white-space:nowrap}
 .routes li+li{border-top:1px solid var(--line2)}
-.routes a{font-weight:700;font-size:14px}
-@media (pointer:coarse){.routes a,.linkbtn,.toc a,.mtoc a{display:flex;align-items:center;min-height:40px;box-sizing:border-box}.routes a,.linkbtn{display:inline-flex}.pgl button{min-height:40px}}
-@media (max-width:620px){.routes li{grid-template-columns:1fr}.routes a,.mtoc a,.linkbtn{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box}.mtoc a{display:flex}}
+@media (pointer:coarse){.routes a.xp-btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center}.linkbtn,.toc a,.mtoc a{display:flex;align-items:center;min-height:40px;box-sizing:border-box}.routes a,.linkbtn{display:inline-flex}.pgl button{min-height:40px}}
+@media (max-width:620px){.routes li{grid-template-columns:1fr}.routes a.xp-btn{justify-self:start;min-width:44px}.mtoc a,.linkbtn{display:inline-flex;align-items:center;min-height:40px;box-sizing:border-box}.mtoc a{display:flex}}
 .part .intro+h3{margin-top:18px}
 .doc>*,.guide,.pgv,.pgs{min-width:0}
 .sheet-list,.check{margin:0}
@@ -889,9 +890,8 @@ details .body b{color:var(--txt)}
 .check li:first-child{border-top:0}
 .check li::before{content:"";position:absolute;left:10px;top:9px;width:13px;height:13px;border:1px solid #1c5180;background:#fff;box-shadow:inset 1px 1px 1px rgba(0,0,0,.2)}
 .check li::after{content:"";position:absolute;left:15px;top:10px;width:4px;height:8px;border:solid #21a121;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.check li b{color:#0b2f73;font-size:13.5px;font-weight:400}
-.check li:first-child b,.check li:nth-child(2) b{font-weight:700}
-.check li b .opt{color:var(--warn);font:700 10.5px/1 var(--sans);border:1px solid currentColor;padding:2px 5px;margin-left:6px;vertical-align:1px}
+.check li b{color:var(--txt);font-size:13.5px;font-weight:700}
+.check li b .opt{color:var(--mut);font:inherit;font-weight:400;margin-left:2px}
 /* setup wizard: one step at a time with Back / Next (only when the script runs) */
 .wz-bar,.wz-hint{display:none}
 .js-wiz .wz-hint{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
@@ -899,7 +899,7 @@ details .body b{color:var(--txt)}
 .js-wiz .part.cur,.js-wiz.all .part{display:block}
 .js-wiz:not(.all) .wz-bar{display:flex}
 .wz-bar{align-items:center;justify-content:space-between;gap:10px;margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line2)}
-.wz-bar.top{margin:6px 0 12px;padding-top:0;border-top:0}
+legend .of{margin-left:8px;color:var(--mut);font-size:12px;font-weight:400}
 .wz-bar .wz-pos{color:var(--mut);font-size:12.5px;text-align:center;flex:1}
 .wz-bar .xp-btn{min-width:84px;text-align:center;text-decoration:none}
 .wz-bar .gap{min-width:84px}
@@ -1032,7 +1032,7 @@ details .body b{color:var(--txt)}
     </div>
       <div class="xp-tabs-wrap">
         <nav class="xp-tab-strip" aria-label="Pages">
-        <a class="xp-tab" href="/">Home</a>
+        <a class="xp-tab" href="/#home">Home</a>
         <a class="xp-tab active" aria-current="page" href="/docs/">Setup Guide</a>
         <a class="xp-tab" href="/howitworks/">How It Works</a>
       </nav>
@@ -1043,8 +1043,8 @@ details .body b{color:var(--txt)}
     <h1>Set up Luma Arcade on your PC</h1>
     <p class="lede">One installer does the work. Click <b>Next</b> about a dozen times, sign in once, and send your friends a link. Every page of Setup is shown below with what to pick.</p>
     <ul class="routes" aria-label="Choose your route">
-      <li><a href="#before">Playing at home</a><span>Steps 1 to 5. About 20 minutes, no extra accounts.</span></li>
-      <li><a href="#p-away">Friends in other houses too</a><span>Adds a domain you own and 15 minutes in Cloudflare.</span></li>
+      <li><b>Playing at home</b><span>Steps 1 to 5. About 20 minutes, no extra accounts.</span><a class="xp-btn xp-btn-sm" href="#before">Start at step 1</a></li>
+      <li><b>Friends in other houses too</b><span>Adds a domain you own and 15 minutes in Cloudflare.</span><a class="xp-btn xp-btn-sm" href="#p-away">Go to step 5</a></li>
     </ul>
     </div>
 
@@ -1086,21 +1086,21 @@ details .body b{color:var(--txt)}
 
 <!-- 1 ============================================================== -->
 <fieldset class="xp-group part" id="before" style="--c:var(--p1)">
-  <legend><span class="n">1</span>Check your PC</legend><h2 class="vh">Check your PC</h2>
+  <legend><span class="n">1</span>Check your PC <span class="of">Step 1 of 8</span></legend><h2 class="vh">Check your PC</h2>
   <p class="intro">Luma Arcade runs on the PC you already game on. If it plays modern games, it almost certainly has everything below.</p>
   <ul class="check">
     <li><b>A Windows PC</b> Windows 10 (version 2004 or newer) or Windows 11, 64-bit. Windows Server 2022 or 2025 works too. You need an administrator account to install.</li>
     <li><b>A graphics card that can encode video</b> NVIDIA (NVENC), AMD (VCE/VCN), or Intel Quick Sync on 6th-gen Core or newer. Nearly every gaming PC has one. Setup checks for you.</li>
     <li><b>Internet while installing</b> Setup downloads Sunshine, ES-DE and the emulators from their official releases. For playing, plan on about <b>10 to 15 Mbps of upload per player</b>.</li>
     <li><b>Friends: just a browser</b> On a phone, tablet, laptop or TV. Chrome or Edge work best. Nothing to install on their side.</li>
-    <li><b>To play away from home <span class="opt">optional</span></b> A free Cloudflare account and <b>a domain name you own</b> (any registrar; often about $10 a year). No router settings, no opened ports. Without it, everything still works on your home network, and you can add it later.</li>
+    <li><b>To play away from home <span class="opt">(optional)</span></b> A free Cloudflare account and <b>a domain name you own</b> (any registrar; often about $10 a year). No router settings, no opened ports. Without it, everything still works on your home network, and you can add it later.</li>
     <li><b>Games you own</b> Steam and other launchers work as they are. For retro consoles you add your own games (ROMs) and BIOS files. Luma Arcade ships no games.</li>
   </ul>
 </fieldset>
 
 <!-- 2 ============================================================== -->
 <fieldset class="xp-group part" id="setup" style="--c:var(--p2)">
-  <legend><span class="n">2</span>Run Setup</legend><h2 class="vh">Run Setup</h2>
+  <legend><span class="n">2</span>Run Setup <span class="of">Step 2 of 8</span></legend><h2 class="vh">Run Setup</h2>
   <p class="intro">Setup asks a few questions first, then installs everything in one go. Nothing is changed on your PC until you press <b>Install</b> on the last page.</p>
 
   <h3 id="s-download" style="margin-bottom:16px">Download and open it</h3>
@@ -1220,7 +1220,7 @@ details .body b{color:var(--txt)}
 
 <!-- 3 ============================================================== -->
 <fieldset class="xp-group part" id="signin" style="--c:var(--p3)">
-  <legend><span class="n">3</span>Sign in on the PC</legend><h2 class="vh">Sign in on the PC</h2>
+  <legend><span class="n">3</span>Sign in on the PC <span class="of">Step 3 of 8</span></legend><h2 class="vh">Sign in on the PC</h2>
   <p class="intro">Open a browser on the gaming PC and go to <code>http://localhost:7777</code>. Sign in with the admin name and password from page 9.</p>
   <div class="two">
     <figure><img decoding="async" class="ui" src="/docs/img/signin-xp.jpg" alt="Luma Arcade's sign-in window" width="1100" height="700" loading="lazy"><figcaption class="cap"><b>The sign-in page.</b> Your friends see this too, at your arcade's address.</figcaption></figure>
@@ -1246,7 +1246,7 @@ details .body b{color:var(--txt)}
 
 <!-- 4 ============================================================== -->
 <fieldset class="xp-group part" id="games" style="--c:var(--p4)">
-  <legend><span class="n">4</span>Add your games</legend><h2 class="vh">Add your games</h2>
+  <legend><span class="n">4</span>Add your games <span class="of">Step 4 of 8</span></legend><h2 class="vh">Add your games</h2>
   <p class="intro">PC games need nothing extra. Retro games go in folders, one per console.</p>
   <div class="two">
     <div>
@@ -1284,7 +1284,7 @@ details .body b{color:var(--txt)}
 
 <!-- 5 ============================================================== -->
 <fieldset class="xp-group part" id="play" style="--c:var(--p1)">
-  <legend><span class="n">5</span>Play from other devices</legend><h2 class="vh">Play from other devices</h2>
+  <legend><span class="n">5</span>Play from other devices <span class="of">Step 5 of 8</span></legend><h2 class="vh">Play from other devices</h2>
   <p class="intro">There are two addresses: one for devices in your house, and one for friends anywhere.</p>
 
   <figure class="ill net" aria-label="Diagram: devices at home reach the PC directly on port 7778. Friends away from home reach it through a Cloudflare Tunnel at your own address, with no ports opened.">
@@ -1382,7 +1382,7 @@ details .body b{color:var(--txt)}
 
 <!-- 6 ============================================================== -->
 <fieldset class="xp-group part" id="invite" style="--c:var(--p2)">
-  <legend><span class="n">6</span>Invite friends</legend><h2 class="vh">Invite friends</h2>
+  <legend><span class="n">6</span>Invite friends <span class="of">Step 6 of 8</span></legend><h2 class="vh">Invite friends</h2>
   <p class="intro">Three ways in, depending on how often someone plays.</p>
   <div class="two">
     <ul class="rows">
@@ -1403,7 +1403,7 @@ details .body b{color:var(--txt)}
 
 <!-- 7 ============================================================== -->
 <fieldset class="xp-group part" id="after" style="--c:var(--p3)">
-  <legend><span class="n">7</span>Updates and extras</legend><h2 class="vh">Updates and extras</h2>
+  <legend><span class="n">7</span>Updates and extras <span class="of">Step 7 of 8</span></legend><h2 class="vh">Updates and extras</h2>
   <ul class="rows" style="margin-top:22px">
     <li><h3>Updating: from the tray</h3><p>Right-click the Luma Arcade star by the clock, then <b>Check for updates…</b>. One window lists Luma Arcade, Sunshine, the tunnel, ES-DE and every emulator: tick what you want and press <b>Update selected</b>. It checks once a day by itself and puts an orange dot on the star when something's ready. <b>Tested versions</b> (the default) are ones checked to work with the arcade. Settings and saves are kept. A program that's open waits until it's closed.</p></li>
     <li><h3>Or run the new Setup</h3><p>Download the latest Setup and run it. It sees the arcade and offers <b>Update</b>, <b>Repair</b> or <b>Uninstall</b>. Accounts, settings, games and saves are kept.</p></li>
@@ -1414,7 +1414,7 @@ details .body b{color:var(--txt)}
 
 <!-- 8 ============================================================== -->
 <fieldset class="xp-group part" id="help" style="--c:var(--p4)">
-  <legend><span class="n">8</span>If something's wrong</legend><h2 class="vh">If something's wrong</h2>
+  <legend><span class="n">8</span>If something's wrong <span class="of">Step 8 of 8</span></legend><h2 class="vh">If something's wrong</h2>
   <p class="intro">Start with <b>Settings &gt; Host health</b> on the arcade. It checks Sunshine, the drivers and the helper scripts, and most problems show up there with a fix.</p>
   <details>
     <summary>"Windows protected your PC" when opening Setup</summary>
@@ -1472,7 +1472,7 @@ details .body b{color:var(--txt)}
     <div class="sm-head"><img src="/stream/resources/luma-star-64.png" alt=""><b>Luma Arcade</b></div>
     <div class="sm-cols">
       <ul class="sm-left" role="none">
-        <li role="none"><a role="menuitem" href="/"><span class="sm-ic home"></span>Home</a></li>
+        <li role="none"><a role="menuitem" href="/#home"><span class="sm-ic home"></span>Home</a></li>
         <li role="none"><a role="menuitem" href="/docs/" aria-current="page"><span class="sm-ic guide"></span>Setup Guide</a></li>
         <li role="none"><a role="menuitem" href="/howitworks/"><span class="sm-ic how"></span>How It Works</a></li>
       </ul>
@@ -1493,6 +1493,10 @@ details .body b{color:var(--txt)}
 </div>
 <script>
 (function(){var c=document.getElementById("xpClock");if(!c)return;function t(){try{c.textContent=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}catch(e){}}t();setInterval(t,15000)})();
+</script>
+<script>
+/* Signed in already: Sign in becomes Open the arcade. */
+(function(){fetch("/stream/luma-api/me",{credentials:"same-origin",cache:"no-store"}).then(function(r){if(!r.ok)return;var l=document.querySelectorAll('a[href="/stream/"]');for(var i=0;i<l.length;i++)for(var n=l[i].firstChild;n;n=n.nextSibling)if(n.nodeType===3&&n.nodeValue.trim()==="Sign in")n.nodeValue="Open the arcade"}).catch(function(){})})();
 </script>
 <script>
 /* The guide as a setup wizard: one step at a time with Back / Next, the contents list on the left, the 14 Setup
@@ -1539,8 +1543,8 @@ details .body b{color:var(--txt)}
   parts.forEach(function(p,i){
     var title=(p.querySelector("h2")||{}).textContent||"";
     function bar(top){var d=D.createElement("div");d.className="wz-bar"+(top?" top":"");d.setAttribute("aria-label","Step "+(i+1)+" of "+parts.length);
-      d.innerHTML=(i>0?'<a class="xp-btn" href="#'+parts[i-1].id+'">&lt; Back</a>':'<span class="gap"></span>')+'<span class="wz-pos">Step '+(i+1)+' of '+parts.length+': '+esc(title)+'</span>'+(i<parts.length-1?'<a class="xp-btn xp-btn-primary" href="#'+parts[i+1].id+'">Next &gt;</a>':'<span class="gap"></span>');return d}
-    var h=p.querySelector("h2.vh");if(h)h.insertAdjacentElement("afterend",bar(true));p.appendChild(bar(false))});
+      d.innerHTML=(i>0?'<a class="xp-btn" href="#'+parts[i-1].id+'">&lt; Back</a>':'<span class="gap"></span>')+'<span class="wz-pos"></span>'+(i<parts.length-1?'<a class="xp-btn xp-btn-primary" href="#'+parts[i+1].id+'">Next &gt;</a>':'<span class="gap"></span>');return d}
+    p.appendChild(bar(false))});
 
   /* show all steps / one at a time */
   var links=[];
