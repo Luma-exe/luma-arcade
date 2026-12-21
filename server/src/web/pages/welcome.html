@@ -666,81 +666,48 @@ video.gone,img.gone{display:none!important}
 .note{margin-top:10px;font-size:11px;color:#4a483e}
 
 /* hero */
-.stage{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 14px;align-items:stretch;margin-bottom:10px}
-.hl{background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);padding:16px 18px;justify-content:center;box-shadow:inset 0 1px 0 #fff;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.xp-statusbar .now b{margin-right:6px;color:#165522}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px 22px;align-items:center;margin-bottom:12px}
+.hl{background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12);padding:16px 18px;display:flex;flex-direction:column;align-items:flex-start;min-width:0;align-self:center}
 .hl h1{font-size:var(--h1);line-height:1.15;color:#0b2f73;letter-spacing:-.2px;margin-bottom:8px}
 .lede{font-size:14px;line-height:1.5;color:#2f2f2f;max-width:34em}
 .lede b{color:#111}
 .hl .cta-row{margin-top:12px}
-.friend{margin-top:16px;padding:6px 8px;background:#ffffe1;border:1px solid #c9c389;border-radius:3px;font-size:12px;line-height:1.4;color:#363315;align-self:stretch}
-.now{margin-top:8px;border:1px solid #96cb92;background:#e6f6e4;border-radius:2px;padding:4px 8px;align-self:stretch}
-.now li{font-size:11.5px;color:#165522}
-.pcwrap{min-width:0;align-self:center}
+.friend{margin-top:14px;padding:6px 8px;background:#ffffe1;border:1px solid #c9c389;border-radius:3px;font-size:12px;line-height:1.4;color:#363315;align-self:stretch}
+.pcwrap{min-width:0;position:relative}
 .playclip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;min-height:24px;white-space:nowrap}
 .tb-dl{display:inline-flex}
 .js-dl .xp-toolbar-actions .tb-dl{display:none!important}
 .js-dl .xp-toolbar-actions .tb-dl.show{display:inline-flex!important}
 .pcwrap .scr{--ar:16/9}
-.cap{margin-top:6px;font-size:11px;line-height:1.35;color:#2f2f2f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cap em{font-style:normal;color:#5b594f}
-.devs{grid-column:1/-1;display:grid;grid-template-columns:.92fr 1.08fr 1.2fr;gap:24px;align-items:end;margin-top:36px;padding:14px 10px 8px;width:auto;justify-self:stretch;box-sizing:border-box;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.12)}
-.dev{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
-.base{height:11px}
-.cn{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5}
-.cn path.ln{fill:none;stroke-width:2;opacity:.8}
-.cn .pls{fill:none;stroke-width:4;opacity:0}
-.cn .pls.dn{stroke-width:4.5}
-.cn .pls.up{stroke:var(--p1);stroke-width:5;filter:drop-shadow(0 0 4px var(--p1))}
+.bez{border:1px solid #3a4764;padding:3px;background:#05070b;box-shadow:0 2px 6px rgba(10,32,82,.35)}
+/* phone, laptop and TV: three plain framed screenshots with a caption each. Their widths follow their shapes, so all three are the same height and share one baseline. */
+.devs{grid-column:1/-1;display:grid;grid-template-columns:2.16fr 1.6fr 1.778fr;gap:20px;align-items:end;margin-top:6px}
+.dev{display:flex;flex-direction:column;min-width:0}
+.fr-pic{border:1px solid #3a4764;padding:3px;background:#05070b;box-shadow:0 2px 6px rgba(10,32,82,.3)}
+.dev figcaption{margin-top:6px;font-size:11.5px;line-height:1.35;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev figcaption em{font-style:normal;color:#5b594f}
 .mir{background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat}
-.legend{grid-column:1/-1;margin-top:6px;font-size:11.5px;color:#2f2f2f}
-.legend b{color:#111}
+.phone{background:#05070b;border:2px solid #3a4764;border-radius:24px;padding:9px 16px;position:relative}
+.phone::before{content:"";position:absolute;left:5px;top:50%;width:4px;height:26px;margin-top:-13px;background:#2a3550;border-radius:2px}
+.phone .scr{border-radius:10px;--ar:2.16}
 .pill{position:absolute;left:8px;top:8px;z-index:3;display:flex;align-items:center;padding:0 3px;height:22px;border-radius:3px;background:rgba(12,14,20,.82);color:#e9edf4;font:11px/1 Tahoma,Verdana,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
 .pillcap{position:absolute;left:8px;top:36px;z-index:3;padding:3px 7px;border-radius:3px;background:rgba(12,14,20,.82);color:#e9edf4;font:10.5px/1.2 Tahoma,Verdana,sans-serif;pointer-events:none}
 .pill span{padding:0 7px;border-left:1px solid rgba(233,237,244,.22)}
 .pill span:first-child{border-left:0;color:#5cf08a;font-weight:700;padding-left:6px}
 .pill span:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#5cf08a;margin-right:5px}
-.chip{display:inline-block;font:700 10px/1 Tahoma,Verdana,sans-serif;padding:3px 5px;background:var(--c);color:#fff;margin-right:6px;border-radius:2px;transition:transform .1s,box-shadow .1s}
-.chip.on{transform:translateY(-2px);box-shadow:0 0 0 2px var(--c)}
-.chip.nb{background:#ece9d8;color:#4a483e;border:1px solid #aca899;padding:2px 4px}
-.ptags{position:absolute;right:0;top:0;z-index:3;display:flex}
-.ptags b{font:700 10px/1 Tahoma,Verdana,sans-serif;padding:6px 8px 4px;background:rgba(9,11,16,.9);color:#e9edf4;border-bottom:3px solid var(--c);transition:background .12s,color .12s}
-.ptags b.on{background:var(--c);color:#fff}
-.ptags b.open{color:#9aa6bb}
-/* device frames (hardware: they stay dark) */
-.scr{position:relative;aspect-ratio:var(--ar,4/3);background:#000;overflow:hidden}
-.scr.hit::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--c,#8cc8ff);z-index:4;pointer-events:none}
-.mon .bez{border:2px solid #3a4764;border-radius:6px;padding:8px;background:#05070b;box-shadow:0 2px 6px rgba(10,32,82,.35)}
-.mon .bez .scr{border-radius:2px}
-.mon .neck{width:11%;height:clamp(10px,1.8vw,22px);margin:0 auto;background:linear-gradient(90deg,#8a93a6,#c9cfdc,#8a93a6)}
-.mon .foot2{width:30%;height:8px;margin:0 auto;background:#8a93a6;border-radius:4px 4px 2px 2px}
-.phone{background:#05070b;border:2px solid #3a4764;border-radius:24px;padding:9px 16px;position:relative}
-.phone.s1{border-color:#2f6db8}.lid.s2{border-color:#a9604f}.tvb.s3{border-color:#6b7690}
-.phone::before{content:"";position:absolute;left:5px;top:50%;width:4px;height:26px;margin-top:-13px;background:#2a3550;border-radius:2px}
-.phone .scr{border-radius:10px;--ar:2.16;container-type:inline-size}
-.lid{border:2px solid #3a4764;border-bottom:0;border-radius:9px 9px 0 0;padding:8px 8px 6px;background:#05070b}
-.lid .scr{border-radius:2px}
-.deck{height:11px;margin:0 -4.5%;background:linear-gradient(#aab2c3,#7f889c);border-radius:0 0 12px 12px;position:relative}
-.deck::after{content:"";position:absolute;left:50%;top:0;width:15%;height:4px;margin-left:-7.5%;background:#4a5266;border-radius:0 0 6px 6px}
-.tvb{border:2px solid #3a4764;border-radius:4px;padding:5px;background:#05070b}
-.feet{display:flex;justify-content:space-between;width:56%;margin:0 auto}
-.feet i{display:block;width:16%;height:8px;background:#8a93a6}
-.feet i:first-child{transform:skewX(-28deg);transform-origin:top}
-.feet i:last-child{transform:skewX(28deg);transform-origin:top}
-.url{font:10px/1 'Lucida Console','Courier New',monospace;color:#c3cce0;background:#0b0f17;border:1px solid #232b3a;padding:4px 7px;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.url::before{content:"\1F512\FE0E";margin-right:5px;font-size:9px;opacity:.7}
+.scr{position:relative;aspect-ratio:var(--ar,4/3);background:#000;overflow:hidden;container-type:inline-size}
 .tc{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(transparent 55%,rgba(5,9,18,.5))}
 .tc i{position:absolute;display:grid;place-items:center;font:700 4.6cqw/1 Tahoma,Verdana,sans-serif;color:#e9edf4;font-style:normal}
 .tc .stk{left:4cqw;bottom:7cqw;width:23cqw;height:23cqw;border-radius:50%;background:rgba(233,237,244,.14);border:1.5px solid rgba(233,237,244,.55)}
 .tc .dpd{left:31cqw;bottom:6cqw;width:15cqw;height:15cqw}
 .tc .dpd::before,.tc .dpd::after{content:"";position:absolute;background:rgba(233,237,244,.4)}
 .tc .dpd::before{left:0;right:0;top:34%;height:32%}.tc .dpd::after{top:0;bottom:0;left:34%;width:32%}
-.tc .fb{width:11cqw;height:11cqw;border-radius:50%;border:1.5px solid var(--c);background:rgba(9,11,16,.35);transition:transform .08s,background .08s,color .08s}
+.tc .fb{width:11cqw;height:11cqw;border-radius:50%;border:1.5px solid var(--c);background:rgba(9,11,16,.35)}
 .tc .fb.y{--c:#e2b04a;right:11cqw;bottom:25cqw}
 .tc .fb.x{--c:#2f8cff;right:19cqw;bottom:16cqw}
 .tc .fb.b{--c:#e8765c;right:3cqw;bottom:16cqw}
 .tc .fb.a{--c:#4cc2a1;right:11cqw;bottom:7cqw}
-.tc .fb.down{background:var(--c);color:#07101f;transform:scale(.86)}
-.tc .fb.a.down{--c:#2f8cff;color:#fff;box-shadow:0 0 0 3px rgba(47,140,255,.45),0 0 14px #2f8cff}
 
 /* games: an Explorer thumbnail view in one window */
 .wall .big{margin-bottom:8px}
@@ -823,17 +790,15 @@ figcaption b{color:#0b2f73}
 
 @media (max-width:1100px){
   .stage{gap:0 10px}
-  .devs{gap:16px}
+  .devs{gap:14px}
   .xe-view{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media (max-width:900px){
-  .stage{grid-template-columns:1fr;gap:10px 0}
-  .pcwrap{max-width:560px;width:100%;justify-self:center}
-  .devs{margin-top:60px}
+  .stage{grid-template-columns:1fr;gap:12px 0}
+  .pcwrap{width:100%}
   .fr{grid-template-columns:1fr}
   .f-pho{max-width:420px}
   .xe-view{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .pcwrap{align-self:start}
 }
 @media (max-width:760px){
   .devs{grid-template-columns:1fr}
@@ -846,13 +811,11 @@ figcaption b{color:#0b2f73}
   .hl{padding:10px}
   .cta-row .xp-btn-lg{flex:1 1 100%}
   .hl h1{font-size:21px}
-  .friend{order:-1;margin:0 0 12px}
-  .now{order:-1;margin:0 0 8px}
   .pillcap{top:32px;font-size:10px;padding:3px 6px}
   .xe-view{grid-template-columns:repeat(3,minmax(0,1fr))}
   .xe-more{display:none}
   .hl{padding:12px}
-  .devs{padding:8px}
+  .friend{order:-1;margin:0 0 12px}
   .phone{padding:8px 12px;border-radius:22px}
 }
 .xp-systray a{color:#fff;text-decoration:none;font-size:11px}
@@ -865,6 +828,7 @@ figcaption b{color:#0b2f73}
   .xp-taskbar{min-height:40px}
   .xp-start-btn{height:40px}
   .abody input{min-height:40px}
+  #access .xp-btn{min-height:40px}
   .skip{display:inline-flex;align-items:center;min-height:40px}
   .tl,.handle,.xp-desktop .foot a,.xp-desktop .back,.xp-desktop .xp-group a.kofi{display:inline-flex;align-items:center;min-height:40px}
   .xp-desktop p a,.xp-desktop li a,.xp-desktop figcaption a{padding:0}
@@ -874,6 +838,40 @@ figcaption b{color:#0b2f73}
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
 
+/* xp-startmenu: shared with welcome/docs/howitworks (spec: header 48px #1f5fd0 -> #3f8cf3, 320px, white left list, #d3e5fa right list, footer same blue, Tahoma 11px / 14px touch) */
+.xp-start-btn.open { filter: brightness(0.86); box-shadow: inset 1px 1px 3px rgba(0, 30, 0, 0.55); }
+.xp-startmenu { position: absolute; left: 0; bottom: 100%; z-index: 60; width: 320px; max-width: calc(100% - 16px); margin: 0; border: 1px solid #0a3da6; border-bottom: 0; border-radius: 8px 8px 0 0; background: #fff; box-shadow: 3px -3px 8px rgba(0, 20, 70, 0.45); overflow: hidden; font: 11px/1.3 Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif; color: #111; }
+.xp-startmenu[hidden] { display: none; }
+.xp-startmenu ul { list-style: none; margin: 0; padding: 0; }
+.xp-desktop .xp-startmenu a { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+.sm-head { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: linear-gradient(180deg, #1f5fd0, #3f8cf3); border-bottom: 2px solid #e68b2c; color: #fff; }
+.sm-head img { width: 32px; height: 32px; border: 2px solid #fff; border-radius: 4px; background: #fff; display: block; }
+.sm-head b { font-size: 14px; text-shadow: 1px 1px 1px rgba(0, 24, 78, 0.85); }
+.sm-cols { display: grid; grid-template-columns: 1.15fr 1fr; }
+.sm-left { background: #fff; padding: 6px 0; }
+.sm-right { background: #d3e5fa; border-left: 1px solid #95bdee; padding: 6px 0; }
+.sm-cols a { padding: 6px 10px; min-height: 34px; }
+.sm-left a { font-weight: 700; }
+.xp-desktop .sm-cols a:hover, .xp-desktop .sm-cols a:focus-visible, .xp-desktop .sm-foot a:hover, .xp-desktop .sm-foot a:focus-visible { background: #316ac5; color: #fff; outline: 0; }
+.xp-desktop .sm-foot a:hover, .xp-desktop .sm-foot a:focus-visible { background: rgba(255, 255, 255, 0.28); }
+.xp-startmenu a[aria-current="page"] { text-decoration: underline; }
+.sm-foot { display: flex; justify-content: flex-end; padding: 4px 8px; background: linear-gradient(180deg, #1f5fd0, #3f8cf3); border-top: 1px solid #0a3da6; }
+.xp-desktop .sm-foot a { padding: 5px 10px; min-height: 30px; color: #fff; font-weight: 700; border-radius: 3px; }
+.sm-ic { flex: none; width: 24px; height: 24px; background: center / contain no-repeat; }
+.sm-right .sm-ic, .sm-foot .sm-ic { width: 18px; height: 18px; }
+.sm-ic.home { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2 12h3v9h5v-6h4v6h5v-9h3z' fill='%23e68b2c' stroke='%237a3d00'/%3E%3C/svg%3E"); }
+.sm-ic.guide { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h10l5 5v15H5z' fill='%23fff' stroke='%23316ac5' stroke-width='1.5'/%3E%3Cpath d='M8 12h9M8 15h9M8 18h6' stroke='%23316ac5' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.sm-ic.how { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%232f6fe0' stroke='%230a3da6'/%3E%3Cpath d='M12 10.5v6' stroke='%23fff' stroke-width='2.4'/%3E%3Ccircle cx='12' cy='7.3' r='1.5' fill='%23fff'/%3E%3C/svg%3E"); }
+.sm-ic.dl { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='3' fill='%2344b137' stroke='%23155c10'/%3E%3Cpath d='M12 6v8m-4-3 4 4 4-4M7 18h10' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E"); }
+.sm-ic.code { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='4' width='20' height='16' rx='2' fill='%23333' stroke='%23000'/%3E%3Cpath d='m9 9-3 3 3 3m6-6 3 3-3 3' stroke='%23fff' stroke-width='1.8' fill='none'/%3E%3C/svg%3E"); }
+.sm-ic.heart { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-9-6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 12-9 12z' fill='%23df5034' stroke='%23801a0a'/%3E%3C/svg%3E"); }
+.sm-ic.user { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.5' fill='%23fff'/%3E%3Cpath d='M3 22c0-6 4-9 9-9s9 3 9 9z' fill='%23fff'/%3E%3C/svg%3E"); }
+@media (max-width: 620px), (pointer: coarse) {
+  .xp-startmenu { font-size: 14px; }
+  .xp-desktop .sm-cols a, .xp-desktop .sm-foot a { min-height: 40px; }
+}
+@media (max-width: 400px) { .sm-cols { grid-template-columns: 1fr 1fr; } .sm-cols a { padding: 6px 8px; gap: 6px; } }
+@media (prefers-reduced-motion: no-preference) { .xp-startmenu { animation: smin .08s ease-out; } @keyframes smin { from { opacity: 0; transform: translateY(4px); } } }
 </style>
 </head>
 <body>
@@ -902,7 +900,7 @@ figcaption b{color:#0b2f73}
       </nav>
       <div class="xp-sheet">
 <main id="main">
-<div class="stage" id="stage" role="group" aria-label="Diagram: a Rocket League match from Steam runs on your PC. When player 1 presses A on the phone, the press travels up the wire to the PC, and the frame travels back down to the phone, a laptop (player 2) and a TV that is only watching.">
+<div class="stage" id="stage" role="group" aria-label="A Rocket League match from Steam runs on your PC. The same picture shows on a phone, a laptop and a TV.">
 
       <div class="hl">
         <h1>Your PC runs the game. Your friends open a link.</h1>
@@ -912,36 +910,29 @@ figcaption b{color:#0b2f73}
           <a class="tl" href="/howitworks/">See how it works</a>
         </div>
         <p class="friend"><b>Got a link from a friend?</b> Just open it. Nothing to download.</p>
-        <section class="now" id="now" aria-label="Now playing" aria-live="polite" hidden><ul id="now-list"></ul></section>
       </div>
 
-      <div class="pcwrap mon" id="pcWin">
+      <div class="pcwrap" id="pcWin">
         <div class="bez"><div class="scr"><video class="v hv" data-src="/landing-media/clips/rocket.mp4" poster="/landing-media/shots/rocket-hd.jpg" muted loop playsinline preload="none"></video>
           <button class="xp-btn xp-btn-sm playclip" id="playClip" type="button" hidden>&#9654; Play the clip</button>
-          <div class="pill" aria-label="Luma's stats pill: Great, 62 frames per second, 22 milliseconds network round trip, 8.8 megabits per second"><span>Great</span><span>62 fps</span><span>22 ms</span><span>8.8 Mbps</span></div><div class="pillcap">a typical guest over the internet</div>
-          <div class="ptags" id="pcTags" aria-hidden="true"><b style="--c:var(--p1)">P1</b><b style="--c:var(--p2)">P2</b><b class="open" style="--c:var(--p3)">P3</b><b class="open" style="--c:var(--p4)">P4</b></div></div></div>
-        <div class="neck"></div><div class="foot2"></div>
+          <div class="pill" aria-label="Luma's stats pill: Great, 62 frames per second, 22 milliseconds network round trip, 8.8 megabits per second"><span>Great</span><span>62 fps</span><span>22 ms</span><span>8.8 Mbps</span></div><div class="pillcap">a typical guest over the internet</div></div></div>
       </div>
 
       <div class="devs" id="devs">
-        <div class="dev" id="dPhone">
-          <div class="phone s1"><div class="scr" style="--c:var(--p1)"><canvas class="v mir" aria-hidden="true" style="background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat"></canvas>
-            <div class="tc"><i class="stk">L</i><i class="dpd"></i><i class="fb y">Y</i><i class="fb x">X</i><i class="fb b">B</i><i class="fb a" id="aBtn">A</i></div></div></div>
-          <div class="base"></div>
-          <p class="cap"><span class="chip" style="--c:var(--p1)">P1</span>phone <em>&middot; touch controls</em></p>
-        </div>
-        <div class="dev" id="dLap">
-          <div class="lid s2"><div class="url" aria-hidden="true">arcade.your-domain.com</div><div class="scr" style="--ar:16/10;--c:var(--p2)"><canvas class="v mir" aria-hidden="true"></canvas></div></div>
-          <div class="deck"></div>
-          <p class="cap"><span class="chip" style="--c:var(--p2)">P2</span>laptop <em>&middot; keyboard or gamepad</em></p>
-        </div>
-        <div class="dev" id="dTv">
-          <div class="tvb s3"><div class="url" aria-hidden="true">arcade.your-domain.com</div><div class="scr" style="--ar:16/9"><canvas class="v mir" aria-hidden="true"></canvas></div></div>
-          <div class="feet"><i></i><i></i></div>
-          <p class="cap"><span class="chip nb">watching</span>TV <em>&middot; same picture</em></p>
-        </div>
+        <figure class="dev" id="dPhone" style="--ar:2.16">
+          <div class="fr-pic"><div class="scr"><canvas class="v mir" aria-hidden="true" style="background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat"></canvas>
+            <div class="tc"><i class="stk">L</i><i class="dpd"></i><i class="fb y">Y</i><i class="fb x">X</i><i class="fb b">B</i><i class="fb a">A</i></div></div></div>
+          <figcaption>Phone <em>&middot; touch controls</em></figcaption>
+        </figure>
+        <figure class="dev" id="dLap" style="--ar:1.6">
+          <div class="fr-pic"><div class="scr"><canvas class="v mir" aria-hidden="true"></canvas></div></div>
+          <figcaption>Laptop <em>&middot; keyboard or gamepad</em></figcaption>
+        </figure>
+        <figure class="dev" id="dTv" style="--ar:1.778">
+          <div class="fr-pic"><div class="scr"><canvas class="v mir" aria-hidden="true"></canvas></div></div>
+          <figcaption>TV <em>&middot; same picture, watching</em></figcaption>
+        </figure>
       </div>
-            <svg class="cn" id="cn" aria-hidden="true"></svg>
     </div>
 <fieldset class="xp-group wall" aria-labelledby="h-wall"><legend>Games on this PC</legend>
       <h2 id="h-wall" class="vh">Games on this PC</h2>
@@ -1061,13 +1052,30 @@ figcaption b{color:#0b2f73}
     </div>
     <div class="xp-statusbar">
       <span class="xp-status-cell"><span class="led green"></span>Ready.</span>
+      <span class="xp-status-cell now" id="now" role="status" aria-live="polite" hidden><b>Now playing</b><span id="now-list"></span></span>
       <span class="xp-status-cell xp-mono">{{VERSION}}</span>
     </div>
   </div>
 </div>
 <div class="xp-taskbar" role="contentinfo">
+  <div class="xp-startmenu" id="startMenu" role="menu" aria-label="Start menu" hidden>
+    <div class="sm-head"><img src="/stream/resources/luma-star-64.png" alt=""><b>Luma Arcade</b></div>
+    <div class="sm-cols">
+      <ul class="sm-left" role="none">
+        <li role="none"><a role="menuitem" href="/" aria-current="page"><span class="sm-ic home"></span>Home</a></li>
+        <li role="none"><a role="menuitem" href="/docs/"><span class="sm-ic guide"></span>Setup Guide</a></li>
+        <li role="none"><a role="menuitem" href="/howitworks/"><span class="sm-ic how"></span>How It Works</a></li>
+      </ul>
+      <ul class="sm-right" role="none">
+        <li role="none"><a role="menuitem" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe"><span class="sm-ic dl"></span>Download</a></li>
+        <li role="none"><a role="menuitem" href="https://github.com/Luma-exe/luma-arcade" target="_blank" rel="noopener"><span class="sm-ic code"></span>GitHub</a></li>
+        <li role="none"><a role="menuitem" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener"><span class="sm-ic heart"></span>Support on Ko-fi</a></li>
+      </ul>
+    </div>
+    <div class="sm-foot"><a role="menuitem" href="/stream/"><span class="sm-ic user"></span>Sign in</a></div>
+  </div>
   <div class="xp-taskbar-left">
-    <a class="xp-start-btn" href="/" title="Luma Arcade home"><img src="/stream/resources/luma-star-64.png" alt=""><span>start</span></a>
+    <button class="xp-start-btn" type="button" title="Start"><img src="/stream/resources/luma-star-64.png" alt=""><span>start</span></button>
     <div class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt=""><span>Luma Arcade - Welcome</span></div>
   </div>
   <div class="xp-systray"><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
@@ -1171,67 +1179,15 @@ solo($('#sessClip'));
   function jump(){try{v.currentTime=2.6}catch(e){}}
   if(v.readyState>=1)jump();else v.addEventListener('loadedmetadata',jump,{once:true});
   v.addEventListener('ended',function(){jump();v.play().catch(function(){})})})();
-var CSS=getComputedStyle(D.documentElement),SEAT=[CSS.getPropertyValue('--p1').trim()||'#2f8cff',CSS.getPropertyValue('--p2').trim()||'#e8765c','#6b7690'];
-var cn=$('#cn'),paths=[],aBtn=$('#aBtn');
-var devScr=[$('#dPhone .scr'),$('#dLap .scr')],devTag=[$('#dPhone .chip')],pcChips=$$('#pcTags b');
-function rounded(p,r){var d='M'+p[0][0]+' '+p[0][1],i;
-  for(i=1;i<p.length-1;i++){var a=p[i-1],b=p[i],c=p[i+1];
-    var l1=Math.hypot(b[0]-a[0],b[1]-a[1]),l2=Math.hypot(c[0]-b[0],c[1]-b[1]),r1=Math.min(r,l1/2),r2=Math.min(r,l2/2);
-    d+=' L'+(b[0]+(a[0]-b[0])/l1*r1)+' '+(b[1]+(a[1]-b[1])/l1*r1)+' Q'+b[0]+' '+b[1]+' '+(b[0]+(c[0]-b[0])/l2*r2)+' '+(b[1]+(c[1]-b[1])/l2*r2)}
-  var e=p[p.length-1];return d+' L'+e[0]+' '+e[1]}
-function heroBuild(){
-  if(!shown(stage))return;
-  var sr=stage.getBoundingClientRect();
-  function B(e){var r=e.getBoundingClientRect();return{l:r.left-sr.left,r:r.right-sr.left,t:r.top-sr.top,b:r.bottom-sr.top,cx:(r.left+r.right)/2-sr.left,cy:(r.top+r.bottom)/2-sr.top}}
-  var pc=B($('#pcWin'));
-  /* a device that is hidden at this width (laptop and TV on a phone) gets no wire */
-  var ds=[$('#dPhone .phone'),$('#dLap .lid'),$('#dTv .tvb')].map(function(e){return shown(e)?B(e):null});
-  var top=Math.min.apply(null,ds.filter(Boolean).map(function(d){return d.t}));
-  while(cn.firstChild)cn.removeChild(cn.firstChild);
-  cn.setAttribute('viewBox','0 0 '+sr.width+' '+sr.height);
-  paths=[];
-  var busY=pc.b+(top-pc.b)*.74;
-  ds.forEach(function(d,i){
-    if(!d){paths.push(null);return}
-    var pts=[[pc.cx,pc.b],[pc.cx,busY],[d.cx,busY],[d.cx,d.t]];
-    pts=pts.filter(function(p,j){return !(j&&Math.abs(p[0]-pts[j-1][0])<.5&&Math.abs(p[1]-pts[j-1][1])<.5)});
-    var dd=rounded(pts,10),path=el('path',{d:dd,'class':'ln',stroke:SEAT[i]},cn);
-    paths.push({p:path,pts:pts,L:path.getTotalLength(),dn:null,up:null});
-  });
-  paths.forEach(function(P,i){
-    if(!P)return;
-    P.dn=el('path',{d:P.p.getAttribute('d'),'class':'pls dn',stroke:SEAT[i]},cn);
-    if(i===0)P.up=el('path',{d:rounded(P.pts.slice().reverse(),10),'class':'pls up'},cn)});
-  frame(RM?4.5:(performance.now()-T0)/1000);
-}
-/* one pulse: a bright run of the wire. k 0..1 is how far along it has gone */
-function pls(P,n,k){
-  if(!n)return;
-  if(k<=0||k>=1){n.style.opacity=0;return}
-  var S=Math.min(80,P.L*.3),h=k*(P.L+S);
-  n.style.strokeDasharray=S+' '+(P.L+S+20);n.style.strokeDashoffset=S-h;n.style.opacity=1}
-var CYC=6.8;
-function frame(t){
-  if(RM)t=4.5;else t=((t%CYC)+CYC)%CYC;
-  var P0=paths[0];
-  var down=!RM&&t<.45;
-  if(aBtn)aBtn.classList.toggle('down',down);
-  if(devTag[0])devTag[0].classList.toggle('on',down);
-  if(devScr[0])devScr[0].classList.toggle('hit',down||(!RM&&t>3.1&&t<3.7));
-  if(P0)pls(P0,P0.up,eio(sg(t,.3,1.4)));
-  paths.forEach(function(P){if(P)pls(P,P.dn,eio(sg(t,1.95,3.05)))});
-  if(pcChips[0])pcChips[0].classList.toggle('on',!RM&&t>1.35&&t<2.1);
-}
-reg(stage,frame,4.5);
-if('ResizeObserver' in window)new ResizeObserver(function(){heroBuild();if(RM)still()}).observe(stage);
-
-
 /* the phone, the laptop and the TV show the one decoded picture from the PC's video (one decode, not two), so every screen is on the same frame */
 /* a screen's pixel size, kept from its ResizeObserver instead of read every frame */
 function mirSize(c){var dpr=Math.min(devicePixelRatio||1,2);c._w=Math.round(c.clientWidth*dpr);c._h=Math.round(c.clientHeight*dpr)}
 var mirRO='ResizeObserver' in window?new ResizeObserver(function(es){es.forEach(function(e){mirSize(e.target)})}):null;
 mirs.forEach(function(c){mirSize(c);if(mirRO)mirRO.observe(c)});
-function drawMir(){var m=hv[0];if(!m||m.readyState<2||!m.videoWidth||D.hidden)return;
+/* the mirrors repaint at most 30 times a second (the clip is 60) */
+var mirLast=0;
+function drawMir(force){var m=hv[0];if(!m||m.readyState<2||!m.videoWidth||D.hidden)return;
+  var nw=performance.now();if(force!==true&&nw-mirLast<32)return;mirLast=nw;
   var t=m.currentTime;
   mirs.forEach(function(c){if(!shown(c))return;
     if(!mirRO)mirSize(c);
@@ -1241,11 +1197,10 @@ function drawMir(){var m=hv[0];if(!m||m.readyState<2||!m.videoWidth||D.hidden)re
     if(c.width!==w||c.height!==h){c.width=w;c.height=h}
     var vw=m.videoWidth,vh=m.videoHeight,k=Math.max(w/vw,h/vh),sw=w/k,sh=h/k;
     try{c.getContext('2d').drawImage(m,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h);c._t=t}catch(e){}})}
-reg(stage,drawMir,0);
-if(hv[0]){['seeked','loadeddata','playing'].forEach(function(n){hv[0].addEventListener(n,drawMir)})}
-requestAnimationFrame(function(){heroBuild();still()});
-if(D.fonts&&D.fonts.ready)D.fonts.ready.then(function(){heroBuild();if(RM)still()});
-addEventListener('load',function(){heroBuild();still()});
+reg(stage,function(){drawMir()},0);
+if(hv[0]){['seeked','loadeddata','playing'].forEach(function(n){hv[0].addEventListener(n,function(){drawMir(true)})})}
+requestAnimationFrame(still);
+addEventListener('load',still);
 still();
 })();
 </script>
@@ -1408,7 +1363,7 @@ still();
     try {
       const data = await (await fetch("/api/public/playing", { cache: "no-store" })).json();
       const list = (data && data.playing) || [];
-      $("now-list").replaceChildren(...list.map((p) => { const li = document.createElement("li"); li.textContent = nowText(p); return li; }));
+      $("now-list").textContent = list.map(nowText).join(" \u00b7 ");
       $("now").hidden = list.length === 0;
     } catch {}
   }
@@ -1442,6 +1397,27 @@ still();
 (function(){var c=document.getElementById('xpClock');if(!c)return;
 function t(){try{c.textContent=new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}catch(e){}}
 t();setInterval(t,15000)})();
+</script>
+<script>
+/* Start menu: opens above the Start button; Up/Down/Home/End move, Enter follows a link, Esc closes and gives focus back, a click outside closes */
+(function(){var b=document.querySelector(".xp-start-btn"),m=document.getElementById("startMenu");if(!b||!m)return;
+b.setAttribute("aria-haspopup","menu");b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls","startMenu");
+var items=[].slice.call(m.querySelectorAll("a[role=menuitem]"));
+function open(f){m.hidden=false;b.classList.add("open");b.setAttribute("aria-expanded","true");if(f!==false)(items[Math.max(0,f|0)]||items[0]).focus()}
+function close(back){if(m.hidden)return;m.hidden=true;b.classList.remove("open");b.setAttribute("aria-expanded","false");if(back)b.focus()}
+b.addEventListener("click",function(e){if(m.hidden)open(e.detail===0?0:false);else close(false)});
+b.addEventListener("keydown",function(e){if(e.key==="ArrowUp"){e.preventDefault();open(items.length-1)}else if(e.key==="ArrowDown"){e.preventDefault();open(0)}});
+m.addEventListener("keydown",function(e){var i=items.indexOf(document.activeElement),k=e.key;
+if(k==="Escape"){e.preventDefault();close(true)}
+else if(k==="ArrowDown"){e.preventDefault();items[(i+1)%items.length].focus()}
+else if(k==="ArrowUp"){e.preventDefault();items[(i-1+items.length)%items.length].focus()}
+else if(k==="Home"){e.preventDefault();items[0].focus()}
+else if(k==="End"){e.preventDefault();items[items.length-1].focus()}
+else if(k==="Tab")close(false)});
+document.addEventListener("pointerdown",function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))close(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden&&!m.contains(document.activeElement))close(true)});
+m.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))close(false)});
+})();
 </script>
 </body>
 </html>

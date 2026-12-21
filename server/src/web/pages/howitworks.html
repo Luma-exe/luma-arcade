@@ -646,7 +646,6 @@ img{display:block}
 .skip:focus{left:8px}
 .v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
 .v.fit{object-fit:contain}
-.disp{text-wrap:balance;font-stretch:125%;font-weight:700;letter-spacing:-.025em}
 
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;margin-top:30px}
 .tl{color:var(--txt);font-weight:600;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:6px;text-decoration-thickness:2px;transition:text-decoration-color .15s,color .15s}
@@ -656,54 +655,16 @@ img{display:block}
 .chip{display:inline-block;font:800 12px/1 var(--sans);letter-spacing:.02em;padding:5px 7px;background:var(--c);color:var(--ink);margin-right:6px;transition:transform .1s,box-shadow .1s}
 .chip.on{transform:translateY(-2px);box-shadow:0 0 0 2px var(--c)}
 .chip.nb{background:transparent;color:var(--mut);border:1px solid var(--line2);padding:4px 6px;font-weight:600}
-.seatrow{display:inline-flex;gap:4px;vertical-align:middle}
-.seatrow .chip{margin:0}
-.ptags{position:absolute;left:0;top:0;z-index:3;display:flex}
-.ptags b{font:800 11px/1 var(--sans);padding:7px 9px 5px;background:rgba(9,11,16,.9);color:var(--txt);border-bottom:3px solid var(--c);transition:background .12s,color .12s}
-.ptags b.on{background:var(--c);color:var(--ink)}
-.ptags b.open{color:var(--dim)}
 
 /* device frames */
 .scr{position:relative;aspect-ratio:var(--ar,4/3);background:#000;overflow:hidden}
 .scr.hit::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 3px var(--c,var(--bl));z-index:4;pointer-events:none}
-.mon .bez{border:2px solid #3a4764;border-radius:8px;padding:10px;background:#05070b}
-.mon .bez .scr{border-radius:2px}
-.mon .neck{width:11%;height:clamp(14px,2.4vw,34px);margin:0 auto;background:linear-gradient(90deg,#1b2233,#323d57,#1b2233)}
-.mon .foot2{width:30%;height:9px;margin:0 auto;background:#323d57;border-radius:4px 4px 2px 2px}
-.phone{background:#05070b;border:2px solid #3a4764;border-radius:28px;padding:10px 18px;position:relative}
-.phone::before{content:"";position:absolute;left:6px;top:50%;width:4px;height:30px;margin-top:-15px;background:#2a3550;border-radius:2px}
-.phone .scr{border-radius:12px;--ar:2.16;container-type:inline-size}
-.lid{border:2px solid #3a4764;border-bottom:0;border-radius:11px 11px 0 0;padding:10px 10px 8px;background:#05070b}
-.lid .scr{border-radius:2px}
-.deck{height:13px;margin:0 -4.5%;background:linear-gradient(#323d57,#1b2233);border-radius:0 0 14px 14px;position:relative}
-.deck::after{content:"";position:absolute;left:50%;top:0;width:15%;height:5px;margin-left:-7.5%;background:#0a0d14;border-radius:0 0 7px 7px}
-.tvb{border:2px solid #3a4764;border-radius:4px;padding:6px;background:#05070b}
-.feet{display:flex;justify-content:space-between;width:56%;margin:0 auto}
-.feet i{display:block;width:16%;height:9px;background:#323d57}
-.feet i:first-child{transform:skewX(-28deg);transform-origin:top}
-.feet i:last-child{transform:skewX(28deg);transform-origin:top}
 .shot{border:1px solid var(--line2);background:#000;display:block;width:100%}
 .shot.rnd{border-radius:6px}
-.tc{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(transparent 55%,rgba(5,9,18,.5))}
-.tc i{position:absolute;display:grid;place-items:center;font:800 4.6cqw/1 var(--sans);color:#e9edf4;font-style:normal}
-.tc .stk{left:4cqw;bottom:7cqw;width:23cqw;height:23cqw;border-radius:50%;background:rgba(233,237,244,.14);border:1.5px solid rgba(233,237,244,.55)}
-.tc .dpd{left:31cqw;bottom:6cqw;width:15cqw;height:15cqw}
-.tc .dpd::before,.tc .dpd::after{content:"";position:absolute;background:rgba(233,237,244,.4)}
-.tc .dpd::before{left:0;right:0;top:34%;height:32%}.tc .dpd::after{top:0;bottom:0;left:34%;width:32%}
-.tc .fb{width:11cqw;height:11cqw;border-radius:50%;border:1.5px solid var(--c);background:rgba(9,11,16,.35);transition:transform .08s,background .08s,color .08s}
-.tc .fb.y{--c:var(--p4);right:11cqw;bottom:25cqw}
-.tc .fb.x{--c:var(--p1);right:19cqw;bottom:16cqw}
-.tc .fb.b{--c:var(--p2);right:3cqw;bottom:16cqw}
-.tc .fb.a{--c:var(--p3);right:11cqw;bottom:7cqw}
-.tc .fb.down{background:var(--c);color:var(--ink);transform:scale(.86)}
-.tc .fb.a.down{--c:var(--p1);color:#fff;box-shadow:0 0 0 3px rgba(47,140,255,.45),0 0 14px var(--p1)}
 
 /* type: one voice, Archivo. The h1 is the widest and largest, the h2s the same family a step narrower and smaller */
 h2{font-size:clamp(25px,2.5vw,35px);line-height:1.14;font-weight:700;font-stretch:112%;letter-spacing:-.022em;text-wrap:balance}
 h3{font:650 18px/1.25 var(--sans);font-stretch:100%;letter-spacing:-.01em}
-.sec{padding-top:104px}
-.sec-h{max-width:44em}
-.sec-h .big{margin-top:14px}
 .big{font-size:clamp(18px,1.55vw,21px);line-height:1.5;color:var(--mut)}
 .big b{color:var(--txt);font-weight:600}
 .foot{padding-top:80px;padding-bottom:56px;font-size:14px;line-height:1.75;color:var(--dim)}
@@ -724,43 +685,10 @@ figcaption b{color:var(--txt);font-weight:600}
 /* hero: the round trip */
 .how-h{padding-top:72px;max-width:calc(var(--max) + var(--g)*2)}
 .how-h h1{font-size:clamp(32px,4.4vw,62px);line-height:1.03;max-width:12em}
-.how-h p{margin-top:22px;color:var(--mut);font-size:19px;max-width:36em}
-.rtsec{padding-top:56px}
-.rt{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 4px}
-.rt svg{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
-.rt .ln0{stroke:var(--line2);stroke-width:2;fill:none}
-.rt .lit{stroke:var(--b);stroke-width:3;fill:none;filter:drop-shadow(0 0 5px var(--b))}
-.rt .lit.ret{stroke:var(--p1);stroke-width:4}
-.nd{position:relative;z-index:1;background:var(--win);border:1px solid var(--line2);text-align:center;transition:border-color .2s,background .2s}
-.nd.sm{padding:16px 12px;min-width:0;flex:1 1 0;max-width:210px}
-.nd.sm b{display:block;font-size:15.5px;font-weight:600;line-height:1.2}
-.nd.sm small{display:block;margin-top:4px;font-size:13px;line-height:1.3;color:var(--dim)}
-.nd .ms{display:block;margin-top:8px;font:700 20px/1 var(--sans);font-style:normal;font-variant-numeric:tabular-nums;color:var(--dim);transition:color .15s}
-.nd.on{border-color:var(--b);background:#0f1e36}
-.nd.on .ms{color:#fff}
-.nd .nl{padding:9px 0 0;font:600 13.5px/1.2 var(--sans);color:var(--mut);text-align:center}
-.nd .nl em{display:block;margin-top:5px;font:700 20px/1 var(--sans);font-style:normal;color:var(--dim);transition:color .15s}
-.nd.on .nl em{color:#fff}
-.nd .nl .st{display:block;margin-top:9px;min-height:2.7em;font:500 13.5px/1.35 var(--sans);color:var(--bl)}
-.nd.big{width:clamp(220px,25vw,340px);flex:none;border:0;background:none}
-.nd.ph{width:clamp(200px,22vw,300px);flex:none;border:0;background:none}
-.nd.big.on .bez,.nd.ph.on .phone{border-color:var(--b)}
-.nd.big .neck{height:12px}
-.pdot{position:absolute;z-index:4;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#d6eaff;box-shadow:0 0 12px 2px rgba(140,200,255,.8);opacity:0}
-.pdot.r{background:var(--p1);box-shadow:0 0 14px 3px rgba(47,140,255,.9)}
-.read{display:grid;grid-template-columns:minmax(0,1fr);gap:18px 56px;margin-top:26px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--mut)}
-.read .tot{color:var(--txt);font-weight:600}
-.read .tot.pulse b{color:#fff;text-shadow:0 0 14px rgba(47,140,255,.9)}
-.read .tot b{transition:text-shadow .2s}
-.read .tot b{font-size:22px;margin-right:6px;font-variant-numeric:tabular-nums}
-.read small{display:block;max-width:34em;margin-top:4px;font-size:15px;line-height:1.45;font-weight:400;color:var(--mut)}
-.read .tot2{color:var(--txt);font-weight:600}
-.read .tot2 b{font-size:22px;margin-right:6px;font-variant-numeric:tabular-nums}
 
 /* press play: the real recording, the dialog as text, then the steps */
 .pp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,720px);gap:0 64px;align-items:center}
 .pp-l{display:flex;flex-direction:column;min-width:0}
-.pp-l .big{margin-top:14px;max-width:30em}
 .pp-v figcaption{margin-top:12px}
 .dlg-h{margin-top:28px;font-size:16px;font-weight:600;color:var(--txt)}
 .dlg{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 28px;counter-reset:d;max-width:32em}
@@ -820,44 +748,29 @@ figcaption b{color:var(--txt);font-weight:600}
 
 
 /* the ending: plain text beside the heading, no card */
-.final{padding-top:104px}
-.fin2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 72px;align-items:start;border-top:1px solid var(--line2);padding-top:48px}
-.final p.s{color:var(--mut);max-width:34em;font-size:18px}
-.final .cta-row{margin-top:26px}
-.final .note{margin-top:16px;font-size:14.5px;color:var(--dim)}
 
 @media (max-width:1100px){
   :root{--g:32px}
   .q3,.needs{gap:0 44px}
 }
 @media (max-width:900px){
-  .sec{padding-top:80px}.final{padding-top:80px}
   .q3,.needs{grid-template-columns:1fr;gap:30px 0}
   .q3-t{order:-1}
   .needs .sp-m{order:2}
   .pp{grid-template-columns:1fr;gap:30px 0}
   .steps{grid-template-columns:repeat(3,minmax(0,1fr))}
   .steps li:nth-child(3n) .pg{right:0}
-  .fin2{grid-template-columns:1fr;gap:24px 0}
 }
 @media (max-width:700px){
-  .read small{max-width:none}
   .steps{grid-template-columns:1fr;gap:22px}
   .steps .pg{display:none}
   .steps li{padding-top:0;padding-left:40px}
   .steps li::before{top:0}
   .lg-only{display:none}.xs{display:inline}
   .how-h{padding-top:36px}
-  .how-h p{font-size:17px}
-  .rtsec{padding-top:36px}
-  .rt{flex-direction:column;gap:30px}
-  .nd.sm{max-width:none;width:100%;flex:none;padding:10px 8px}
-  .nd.big,.nd.ph{width:min(240px,80%)}
   .steps{grid-template-columns:1fr;gap:28px;margin-top:44px}
   .dlg{grid-template-columns:1fr}
   .sheet div{grid-template-columns:1fr;gap:2px}
-  .fin2{padding-top:36px}
-  .sec{padding-top:72px}.final{padding-top:72px}
 }
 .xp-systray a{color:#fff;text-decoration:none;font-size:11px}
 .xp-systray a:hover{text-decoration:underline}
@@ -899,7 +812,6 @@ figcaption b{color:var(--txt);font-weight:600}
 .skip:focus{left:8px}
 :focus-visible{outline:2px dotted #000;outline-offset:2px}
 ::selection{background:#316ac5;color:#fff}
-.disp{font-stretch:normal}
 .tl{color:var(--bl);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .tl:hover{color:#0b2c68}
 .cta-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:16px}
@@ -908,13 +820,8 @@ figcaption b{color:var(--txt);font-weight:600}
 /* sections as group boxes */
 .how-h{padding:2px 0 0;max-width:none}
 .how-h h1{font-size:24px;line-height:1.15;max-width:none;color:#0b2f73;letter-spacing:-.2px;font-stretch:normal}
-.how-h p{margin-top:8px;font-size:14.5px;color:var(--mut);max-width:70ch}
-.rtsec,.sec,.final{margin-top:12px;padding:12px 14px 16px;border:1px solid #aca899;border-radius:4px;background:linear-gradient(180deg,#fff,#f7f6f0 40px);box-shadow:inset 0 1px 0 #fff}
-.rtsec{background:#fff}
 h2{font-size:19px;line-height:1.15;color:#215dc6;font-stretch:normal;letter-spacing:-.1px;text-wrap:balance}
 h3{font:700 15px/1.25 var(--sans);color:#0b2f73}
-.sec-h{max-width:64em}
-.sec-h .big{margin-top:6px}
 .big{font-size:14.5px;line-height:1.5;color:var(--mut)}
 .big b{color:var(--txt)}
 figcaption{font-size:12px;color:var(--dim);max-width:44em}
@@ -925,23 +832,7 @@ figcaption b{color:var(--mut)}
 .foot .kofi{color:var(--bl);font-weight:700}
 
 .chip{color:#fff}
-.chip[style*="--p4"]{color:#111}
 .chip.nb{color:var(--mut);border:1px solid #aca899;background:#fff}
-.nd{background:#fff;border:1px solid #aca899}
-.nd.sm b{font-size:14px}
-.nd.sm small{font-size:12px}
-.nd .ms{font-size:18px}
-.nd.on{background:#e5f1ff;border-color:var(--b)}
-.nd.on .ms,.nd.on .nl em{color:var(--b)}
-.nd .nl{color:var(--mut);font-size:12.5px}
-.nd .nl .st{font-size:12.5px;color:#215dc6}
-.rt .lit{filter:none}
-.pdot{background:#fff;border:2px solid var(--b);box-shadow:0 0 8px 2px rgba(0,84,227,.45)}
-.pdot.r{background:#e68b2c;border-color:#b85d00;box-shadow:0 0 8px 2px rgba(230,139,44,.55)}
-.read{font-size:13.5px}
-.read .tot.pulse b{color:var(--b);text-shadow:none}
-.read .tot b,.read .tot2 b{font-size:20px}
-.read small{font-size:13px}
 .pp{grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:0 36px}
 .dlg-h{font-size:14px;color:#0b2f73}
 .dlg li{font-size:14px}
@@ -976,13 +867,9 @@ figcaption b{color:var(--mut)}
 .sheet dt{font:700 12.5px/1.5 var(--sans);color:#215dc6}
 .sheet dd{font-size:13.5px;color:var(--txt)}
 .sheet dd span{color:var(--mut)}
-.fin2{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px 36px;border-top:0;padding-top:0}
-.final p.s{font-size:14.5px}
-.final .note{font-size:12px;color:var(--dim)}
 @media (max-width:900px){.pp{grid-template-columns:1fr}.needs{grid-template-columns:1fr}.fin2{grid-template-columns:1fr}}
 @media (max-width:620px){
   .xp-desktop{font-size:14px}
-  .rtsec,.sec,.final{padding:10px 10px 14px}
   .how-h h1{font-size:21px}
   .sheet div{grid-template-columns:1fr}
 }
@@ -1045,16 +932,7 @@ figcaption b{color:var(--mut)}
 .rc li::before{content:"";position:absolute;left:2px;top:.75em;width:7px;height:7px}
 .rc.ok li::before{background:#2b9c23}.rc.no li::before{background:#b92812}
 @media (max-width:700px){.reach{grid-template-columns:1fr}}
-.backrow{font-size:12px;margin:0 0 6px}
 /* round trip: three equal boxes on one centreline, an outline (not a tint) on the active node */
-.rt{align-items:center}
-.nd.sm{height:96px;display:flex;flex-direction:column;justify-content:center;padding:6px 10px}
-.nd.big.on,.nd.ph.on{background:none}
-.nd.big.on .bez,.nd.ph.on .phone{border-color:var(--b);outline:2px solid var(--b);outline-offset:1px}
-.nd.big .nl,.nd.ph .nl{margin-top:2px}
-.read{display:block}
-.read .tot{display:block}
-.read small{max-width:none;margin-top:6px}
 /* press Play: text on the left from the top, the clip beside it, no empty cell */
 .pp{align-items:start}
 @media (min-width:901px){.pp{grid-template-columns:minmax(0,1fr) minmax(0,440px)}}
@@ -1070,6 +948,74 @@ figcaption b{color:var(--mut)}
 .steps b{display:block}
 .needs .sheet{margin-top:10px!important}
 @media (max-width:620px){.nd.sm{height:auto;min-height:64px}}
+/* round 5: group-box sections, the short version strip, technical details */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.xp-group{margin:0 0 10px}
+.xp-group>.big{margin:2px 0 8px}
+.xp-group>.big:last-of-type{margin-bottom:0}
+.how-h{margin-bottom:12px}
+.how-h p{margin-top:6px;font-size:14.5px;color:var(--mut);max-width:70ch}
+.dlg-h{margin-top:16px}
+.note{margin-top:10px;font-size:12px;color:var(--dim)}
+.trip{display:flex;gap:22px;margin:4px 0 16px;padding:0;list-style:none}
+.trip li{flex:1 1 0;min-width:0;position:relative;padding:10px 12px;background:#fff;border:1px solid #7f9db9;box-shadow:inset 1px 1px 2px rgba(0,0,0,.08)}
+.trip li+li::before{content:"";position:absolute;left:-17px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:9px solid #316ac5;border-right:0}
+.trip svg{display:block;margin-bottom:6px}
+.trip b{display:block;font-size:13.5px;line-height:1.25;color:#0b2f73}
+.trip span{display:block;margin-top:3px;font-size:12.5px;line-height:1.4;color:var(--mut)}
+.steps .pg u{width:100%;transform:scaleX(0);transform-origin:0 50%}
+.qwrap{position:relative;max-width:660px}
+.qwrap .qs{max-width:none}
+.tech details{background:none;border:0}
+.tech summary{cursor:pointer;display:inline-block;padding:2px 0;color:#0046d5;font-weight:700;text-decoration:underline;font-size:13px}
+.tech summary::marker{color:#0046d5}
+.tech .tbody{margin-top:10px}
+.tech .tbody h3{margin:16px 0 6px}
+.tech .tbody h3:first-child{margin-top:4px}
+.tech .tbody>p,.tech .cmp>p{font-size:13.5px;line-height:1.5;color:var(--mut);max-width:70ch}
+.tech .cmp .tw,.tech .cmp .cards{margin-top:8px}
+.tech .needs .sheet{margin-top:0!important}
+.tech .needs{align-items:start}
+@media (max-width:900px){
+  .trip{flex-direction:column;gap:16px}
+  .trip li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 12px;align-items:start}
+  .trip li svg{grid-row:1/3;margin:0}
+  .trip li+li::before{left:50%;top:-13px;margin:0 0 0 -6px;border:6px solid transparent;border-top:9px solid #316ac5;border-bottom:0}
+}
+/* xp-startmenu: shared with welcome/docs/howitworks (spec: header 48px #1f5fd0 -> #3f8cf3, 320px, white left list, #d3e5fa right list, footer same blue, Tahoma 11px / 14px touch) */
+.xp-start-btn.open { filter: brightness(0.86); box-shadow: inset 1px 1px 3px rgba(0, 30, 0, 0.55); }
+.xp-startmenu { position: absolute; left: 0; bottom: 100%; z-index: 60; width: 320px; max-width: calc(100% - 16px); margin: 0; border: 1px solid #0a3da6; border-bottom: 0; border-radius: 8px 8px 0 0; background: #fff; box-shadow: 3px -3px 8px rgba(0, 20, 70, 0.45); overflow: hidden; font: 11px/1.3 Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif; color: #111; }
+.xp-startmenu[hidden] { display: none; }
+.xp-startmenu ul { list-style: none; margin: 0; padding: 0; }
+.xp-desktop .xp-startmenu a { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+.sm-head { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: linear-gradient(180deg, #1f5fd0, #3f8cf3); border-bottom: 2px solid #e68b2c; color: #fff; }
+.sm-head img { width: 32px; height: 32px; border: 2px solid #fff; border-radius: 4px; background: #fff; display: block; }
+.sm-head b { font-size: 14px; text-shadow: 1px 1px 1px rgba(0, 24, 78, 0.85); }
+.sm-cols { display: grid; grid-template-columns: 1.15fr 1fr; }
+.sm-left { background: #fff; padding: 6px 0; }
+.sm-right { background: #d3e5fa; border-left: 1px solid #95bdee; padding: 6px 0; }
+.sm-cols a { padding: 6px 10px; min-height: 34px; }
+.sm-left a { font-weight: 700; }
+.xp-desktop .sm-cols a:hover, .xp-desktop .sm-cols a:focus-visible, .xp-desktop .sm-foot a:hover, .xp-desktop .sm-foot a:focus-visible { background: #316ac5; color: #fff; outline: 0; }
+.xp-desktop .sm-foot a:hover, .xp-desktop .sm-foot a:focus-visible { background: rgba(255, 255, 255, 0.28); }
+.xp-startmenu a[aria-current="page"] { text-decoration: underline; }
+.sm-foot { display: flex; justify-content: flex-end; padding: 4px 8px; background: linear-gradient(180deg, #1f5fd0, #3f8cf3); border-top: 1px solid #0a3da6; }
+.xp-desktop .sm-foot a { padding: 5px 10px; min-height: 30px; color: #fff; font-weight: 700; border-radius: 3px; }
+.sm-ic { flex: none; width: 24px; height: 24px; background: center / contain no-repeat; }
+.sm-right .sm-ic, .sm-foot .sm-ic { width: 18px; height: 18px; }
+.sm-ic.home { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2 12h3v9h5v-6h4v6h5v-9h3z' fill='%23e68b2c' stroke='%237a3d00'/%3E%3C/svg%3E"); }
+.sm-ic.guide { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h10l5 5v15H5z' fill='%23fff' stroke='%23316ac5' stroke-width='1.5'/%3E%3Cpath d='M8 12h9M8 15h9M8 18h6' stroke='%23316ac5' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.sm-ic.how { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%232f6fe0' stroke='%230a3da6'/%3E%3Cpath d='M12 10.5v6' stroke='%23fff' stroke-width='2.4'/%3E%3Ccircle cx='12' cy='7.3' r='1.5' fill='%23fff'/%3E%3C/svg%3E"); }
+.sm-ic.dl { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='3' fill='%2344b137' stroke='%23155c10'/%3E%3Cpath d='M12 6v8m-4-3 4 4 4-4M7 18h10' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E"); }
+.sm-ic.code { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='4' width='20' height='16' rx='2' fill='%23333' stroke='%23000'/%3E%3Cpath d='m9 9-3 3 3 3m6-6 3 3-3 3' stroke='%23fff' stroke-width='1.8' fill='none'/%3E%3C/svg%3E"); }
+.sm-ic.heart { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-9-6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 12-9 12z' fill='%23df5034' stroke='%23801a0a'/%3E%3C/svg%3E"); }
+.sm-ic.user { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.5' fill='%23fff'/%3E%3Cpath d='M3 22c0-6 4-9 9-9s9 3 9 9z' fill='%23fff'/%3E%3C/svg%3E"); }
+@media (max-width: 620px), (pointer: coarse) {
+  .xp-startmenu { font-size: 14px; }
+  .xp-desktop .sm-cols a, .xp-desktop .sm-foot a { min-height: 40px; }
+}
+@media (max-width: 400px) { .sm-cols { grid-template-columns: 1fr 1fr; } .sm-cols a { padding: 6px 8px; gap: 6px; } }
+@media (prefers-reduced-motion: no-preference) { .xp-startmenu { animation: smin .08s ease-out; } @keyframes smin { from { opacity: 0; transform: translateY(4px); } } }
 </style>
 </head>
 <body>
@@ -1101,52 +1047,49 @@ figcaption b{color:var(--mut)}
       </nav>
         <div class="xp-sheet">
 <main id="main">
-<!-- ================================ HOW ================================ -->
-
   <div class="wrap how-h">
-    <h1 class="disp">How it works</h1>
-    <p>Your PC runs the game and streams it to a browser. Button presses travel back.</p>
+    <h1>How it works</h1>
+    <p>Your PC runs the game and sends the picture to your friend's browser. Their button presses go back the other way.</p>
   </div>
 
-  <section class="wrap rtsec" aria-label="Round trip diagram">
-    <div role="img" aria-label="Animation: a frame leaves your PC through the GPU encoder, the front door and the network to a phone, adding up to about 5 milliseconds of stream delay on a home network: host encode 3.1, server 0.7, network 0.5, decode 0.4. The player on the phone presses A, the press travels back to the PC, and a new frame travels out to the phone.">
-      <div class="rt" id="rt">
-        <svg id="rtSvg" aria-hidden="true"><path class="ln0" id="rtLn"/><path class="lit" id="rtLit"/></svg>
-        <div class="nd big" data-i="0"><div class="mon"><div class="bez"><div class="scr" id="rtPcScr"><video class="v rv" data-src="/landing-media/clips/rocket.mp4" poster="/landing-media/shots/rocket-hd.jpg" autoplay muted loop playsinline preload="none"></video></div></div><div class="neck"></div><div class="foot2"></div></div><div class="nl">your PC</div></div>
-        <div class="nd sm" data-i="1" data-v="3.1"><b>Encode</b><small>H.265 on the GPU</small><em class="ms">3.1 ms</em></div>
-        <div class="nd sm" data-i="2" data-v="0.7"><b>Front door</b><small>sign-in, turns</small><em class="ms">0.7 ms</em></div>
-        <div class="nd sm" data-i="3" data-v="0.5"><b>Network</b><small>direct UDP, WebRTC</small><em class="ms">0.5 ms</em></div>
-        <div class="nd ph" data-i="4" data-v="0.4"><div class="phone"><div class="scr" id="rtPhScr"><canvas class="v mir" aria-hidden="true" style="background:#000 url(/landing-media/shots/rocket-hd.jpg) center/cover no-repeat"></canvas><div class="tc"><i class="dpd"></i><i class="fb a" id="rtA">A</i></div></div></div><div class="nl">phone<em>decode 0.4 ms</em><span class="st" id="rtSt">frame out</span></div></div>
-        <i class="pdot" id="rtP"></i>
-      </div>
-      <div class="read"><span class="tot"><b id="rtMs">&asymp;5 ms</b>stream delay, home network<small>One real session, read from Luma's stats panel: the frame's trip from the encoder to the browser's screen buffer (3.1 + 0.7 + 0.5 + 0.4 ms). It is not total input lag. A friend in another house adds their own trip across the internet: 22 ms there and back, typically, in our play log.</small></span></div>
-    </div>
-  </section>
+  <fieldset class="xp-group" aria-labelledby="h-trip"><legend>The short version</legend>
+    <h2 id="h-trip" class="vh">What happens between your PC and a friend's screen</h2>
+    <ol class="trip">
+      <li><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="#0054e3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="5" width="26" height="17" rx="2"/><path d="M11 28h10M16 22v6"/></svg><b>Your PC draws the frame</b><span>The game runs on your own PC, as it always does.</span></li>
+      <li><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="#0054e3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 10 16 4l12 6v12L16 28 4 22z"/><path d="M4 10l12 6 12-6M16 16v12"/></svg><b>It packs the picture</b><span>Your graphics card squeezes it small so it travels fast.</span></li>
+      <li><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="#0054e3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3 5 7v8c0 7 5 12 11 14 6-2 11-7 11-14V7z"/><path d="m11 16 4 4 6-8"/></svg><b>It checks who you are</b><span>Luma's front door lets in only people you have allowed.</span></li>
+      <li><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="#0054e3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><circle cx="6" cy="16" r="3"/><circle cx="26" cy="9" r="3"/><circle cx="26" cy="23" r="3"/><path d="m9 15 14-5M9 17l14 5"/></svg><b>It crosses the network</b><span>Over the internet or your home network, straight to their device.</span></li>
+      <li><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" fill="none" stroke="#0054e3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="3" width="14" height="26" rx="3"/><path d="M14 25h4"/></svg><b>Their screen shows it</b><span>A phone, laptop or TV, in a browser. Nothing to install.</span></li>
+    </ol>
+    <p class="big">On a home network the picture's trip takes about 5 ms, but that is only the picture's trip and not your whole input delay: a friend in another house adds their own internet, typically 22 ms there and back in our play log.</p>
+    <p class="big">Their button presses make the same trip in reverse, and the game sees them as a controller plugged into your PC.</p>
+  </fieldset>
 
-  <section class="wrap sec" aria-labelledby="t2">
+  <fieldset class="xp-group" aria-labelledby="t2"><legend>When you press Play</legend>
     <div class="pp">
       <div class="pp-l">
-        <h2 id="t2">What happens when you press Play</h2>
-        <p class="big">One click on an app and the PC gets ready while a dialog counts the steps off.</p>
+        <h2 id="t2" class="vh">What happens when you press Play</h2>
+        <p class="big">One click on a game and your PC gets ready while a dialog counts off the steps. Say a friend picks ES-DE, a free menu that lists all your retro games: a few seconds later its menu is on their screen.</p>
         <p class="dlg-h">The dialog a friend sees while the PC gets ready</p>
         <ol class="dlg"><li>Reaching your PC</li><li>Setting up the connection</li><li>Starting ES-DE</li><li>Getting the picture ready</li></ol>
       </div>
-      <figure class="pp-v"><div class="pv" style="--ar:720/390"><video class="v" id="joinClip" data-src="/landing-media/ui/friend-arrives.mp4" data-when="view" poster="/landing-media/ui/friend-arrives.png" muted playsinline preload="none"></video></div><figcaption><b>ES-DE arriving.</b> A friend picks ES-DE in the lobby; a few seconds later its menu is on their screen. Recorded from the real app. <button class="xp-btn xp-btn-sm" id="replay" type="button">Replay</button></figcaption></figure>
+      <figure class="pp-v"><div class="pv" style="--ar:720/390"><video class="v" id="joinClip" data-src="/landing-media/ui/friend-arrives.mp4" data-when="view" poster="/landing-media/ui/friend-arrives.png" muted playsinline preload="none"></video></div><figcaption><b>ES-DE arriving.</b> Recorded from the real app. <button class="xp-btn xp-btn-sm" id="replay" type="button">Replay</button></figcaption></figure>
     </div>
-    <div class="play2 wait" id="play2" role="img" aria-label="Animation: six steps tick off in order, from sign-in to the game coming up, then leaving.">
+    <div class="play2 wait" id="play2" role="img" aria-label="Six steps in order, from sign-in to the game coming up, then leaving.">
       <ol class="steps" id="d2">
         <li><i class="chk"></i><em class="pg"><u></u></em><b>Sign in</b><span>the front door checks who you are</span></li>
-        <li><i class="chk"></i><em class="pg"><u></u></em><b>Pick an app</b><span>ES-DE, Steam, Xbox app and friends</span></li>
+        <li><i class="chk"></i><em class="pg"><u></u></em><b>Pick an app</b><span>a game, Steam, ES-DE or any app on the PC</span></li>
         <li><i class="chk"></i><em class="pg"><u></u></em><b>Speed test</b><span>about 1 second</span></li>
         <li><i class="chk"></i><em class="pg"><u></u></em><b>The PC gets ready</b><span>loads your saves, resizes its screen to yours, brings the game to the front</span></li>
         <li><i class="chk"></i><em class="pg"><u></u></em><b>Play</b><span>any controller joins on the first button press</span></li>
         <li><i class="chk"></i><em class="pg"><u></u></em><b>Leave</b><span>the game waits for you, and saves are snapshotted on close</span></li>
       </ol>
     </div>
-  </section>
+  </fieldset>
 
-  <section class="wrap sec" aria-labelledby="t5">
-    <div class="sec-h"><h2 id="t5">Four seats, their own saves, and a fair queue</h2><p class="big">Up to four people share one game. Each has their own saves, and a queue hands out free seats in order.</p></div>
+  <fieldset class="xp-group" aria-labelledby="t5"><legend>Seats, saves and the queue</legend>
+    <h2 id="t5" class="vh">Four seats, their own saves, and a fair queue</h2>
+    <p class="big">Up to four people share one game. Each has their own saves, and a queue hands out free seats in order.</p>
     <div class="lvw" id="tl" role="group" aria-label="Seats table: four seats held by you, Ben, Phoebe and Slurpy, each on their own save. Partway through, Ben leaves and Sam, next in the queue, takes seat P2 with a save of their own.">
       <table class="lvt">
         <thead><tr><th scope="col">Seat</th><th scope="col">Player</th><th scope="col">Save</th><th scope="col">Status</th></tr></thead>
@@ -1160,16 +1103,16 @@ figcaption b{color:var(--mut)}
       </table>
       <p class="lv-st" id="tlSt">All four seats are taken. Everyone plays on their own save.</p>
     </div>
-  </section>
+  </fieldset>
 
-  <section class="wrap sec" aria-labelledby="t3">
+  <fieldset class="xp-group" aria-labelledby="t3"><legend>Picture quality</legend>
     <div class="q3">
-      <div class="d3-pic" id="d3"><video class="solo" id="v3" data-src="/landing-media/clips/forza.mp4" poster="/landing-media/shots/forza.jpg" autoplay muted loop playsinline preload="none"></video><canvas id="gQ" aria-label="The same clip at the current quality level"></canvas><span class="lv" id="d3lv">HIGH</span></div>
+      <div class="d3-pic" id="d3"><video class="solo" id="v3" data-src="/landing-media/clips/forza.mp4" poster="/landing-media/shots/forza.jpg" data-in=".6" muted loop playsinline preload="none"></video><canvas id="gQ" aria-label="The same clip at the current quality level"></canvas><span class="lv" id="d3lv">HIGH</span></div>
       <div class="q3-t">
-        <h2 id="t3">The picture steps up and down</h2>
-        <p class="big">Every 2 seconds Luma checks the connection and steps the picture up or down; the game keeps running.</p>
+        <h2 id="t3" class="vh">The picture steps up and down</h2>
+        <p class="big">Every 2 seconds Luma checks the connection and steps the picture up or down. The game keeps running.</p>
         <figure class="qc">
-          <svg class="qs" id="qs" viewBox="0 0 660 250" role="img" aria-label="Chart: available bandwidth in megabits per second over twelve seconds, checked every 2 seconds. It starts near 16, drops to 8 and then 3, which is below the 10 Mbps comfort mark, so the picture steps down to medium and then low, then recovers to 15 and steps back up to high.">
+          <div class="qwrap"><svg class="qs" id="qs" viewBox="0 0 660 250" role="img" aria-label="Chart: available bandwidth in megabits per second over twelve seconds, checked every 2 seconds. It starts near 16, drops to 8 and then 3, which is below the 10 Mbps comfort mark, so the picture steps down to medium and then low, then recovers to 15 and steps back up to high.">
           <text x="0" y="12" class="ax">Mbps</text>
           <rect x="56" y="24" width="456" height="166" class="bg"/><g class="vg"><line x1="56" x2="56" y1="24" y2="190"/><line x1="132" x2="132" y1="24" y2="190"/><line x1="208" x2="208" y1="24" y2="190"/><line x1="284" x2="284" y1="24" y2="190"/><line x1="360" x2="360" y1="24" y2="190"/><line x1="436" x2="436" y1="24" y2="190"/><line x1="512" x2="512" y1="24" y2="190"/></g>
           <rect id="qcw" x="56" y="24" width="76" height="166" class="cw"/>
@@ -1179,41 +1122,21 @@ figcaption b{color:var(--mut)}
           <line x1="56" x2="512" y1="148.5" y2="148.5" class="th lo"/>
           <text x="524" y="105.0" class="thl">10 Mbps</text><text x="524" y="120.0" class="ths">steps down below</text>
           <text x="524" y="152.5" class="ths">and again here</text>
-          <line id="qsw" x1="56" x2="56" y1="20" y2="190" class="sw"/>
+          
           <text x="56" y="208" text-anchor="middle">0s</text><text x="132" y="208" text-anchor="middle">2s</text><text x="208" y="208" text-anchor="middle">4s</text><text x="284" y="208" text-anchor="middle">6s</text><text x="360" y="208" text-anchor="middle">8s</text><text x="436" y="208" text-anchor="middle">10s</text><text x="512" y="208" text-anchor="middle">12s</text>
           <g id="qlb" class="lb"><text x="94" y="226" text-anchor="middle">HIGH</text><text x="170" y="226" text-anchor="middle">HIGH</text><text x="246" y="226" text-anchor="middle">MEDIUM</text><text x="322" y="226" text-anchor="middle">LOW</text><text x="398" y="226" text-anchor="middle">MEDIUM</text><text x="474" y="226" text-anchor="middle">HIGH</text></g>
           <text x="56" y="246" class="ax">time, one check every 2 seconds</text>
-        </svg>
-          <figcaption>Illustration of one connection dipping and recovering. 10 Mbps is the comfortable level for 1080p60; Luma picks the real steps itself.</figcaption>
+        </svg></div>
+          <figcaption>Illustration of one connection dipping and recovering. Around 10 Mbps is comfortable for a smooth HD picture; Luma picks the real steps itself.</figcaption>
         </figure>
         <p class="evt" id="d3ev"></p>
       </div>
     </div>
-  </section>
+  </fieldset>
 
-  <section class="wrap sec" aria-labelledby="h-need">
-    <div class="needs">
-      <figure class="sp-m">
-        <img decoding="async" class="shotimg" src="/landing-media/ui/stats.png" alt="Luma's in-stream quick controls: Fullscreen, Stats, Alt+Tab, Keyboard, Send keys, Windows key, Exit, a volume slider and the list of players, over Forza Horizon 2." width="720" height="406" loading="lazy">
-        <figcaption><b>Quick controls and the stats panel.</b> Luma shows how the connection is doing over a running game, so you can check the numbers above yourself.</figcaption>
-      </figure>
-      <div>
-        <h2 id="h-need">What to bring: one PC and about twenty minutes</h2>
-        <dl class="sheet">
-          <div><dt>PC</dt><dd>Windows 10 or 11 (64-bit), or Windows Server. <span>There is a Linux early beta.</span></dd></div>
-          <div><dt>GPU</dt><dd>One with a hardware video encoder: NVIDIA NVENC, AMD VCE/VCN, or Intel Quick Sync on 6th-gen or newer.</dd></div>
-          <div><dt>Setup</dt><dd>About 20 minutes, mostly downloads. <span>Admin rights to install.</span></dd></div>
-          <div><dt>Picture</dt><dd>1080p60 at 10 to 15 Mbps is comfortable on a wired host with a modern GPU.</dd></div>
-          <div><dt>Friends</dt><dd>A browser on a phone, laptop or TV. <span>Phones get on-screen touch controls, and gamepads work too.</span></dd></div>
-          <div><dt>Away from home</dt><dd>A free Cloudflare account and a domain you own. <span>Optional: without it, the arcade works on your home network.</span></dd></div>
-          <div><dt>Under it</dt><dd>Sunshine encodes on your GPU, WebRTC carries it to the browser, and a Cloudflare Tunnel is the way in. <span>No port forwarding, all open source.</span></dd></div>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <section class="wrap sec" aria-labelledby="h-sec">
-    <div class="sec-h"><h2 id="h-sec">Players can reach your games and nothing else on the PC</h2><p class="big">Friends connect through an encrypted Cloudflare Tunnel, and nothing on your router opens.</p></div>
+  <fieldset class="xp-group" aria-labelledby="h-sec"><legend>What friends can reach</legend>
+    <h2 id="h-sec" class="vh">Players can reach your games and nothing else on the PC</h2>
+    <p class="big">Friends reach your games and nothing else on the PC. They come in through an encrypted tunnel, and nothing on your router opens.</p>
     <div class="reach">
       <div class="rc ok"><h3>Can reach</h3><ul>
         <li><b>The front door.</b> It handles sign-in, turns, play-time limits and messages. Guest links expire, and accounts have roles.</li>
@@ -1223,25 +1146,44 @@ figcaption b{color:var(--mut)}
         <li>Your desktop</li>
         <li>Your other accounts</li></ul></div>
     </div>
-  </section>
+  </fieldset>
 
-  <section class="wrap final" aria-labelledby="h-cta">
-    <div class="fin2">
-      <h2 id="h-cta">Set it up in about 20 minutes</h2>
-      <div>
-        <p class="s">Run the installer on the PC with admin rights, then send your friends the link. The setup guide walks through it.</p>
-        <div class="cta-row">
-          <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
-          <a class="tl" href="/docs/">Read the setup guide</a>
-        </div>
-        <p class="note">{{VERSION}} &middot; Windows 10/11 or Windows Server &middot; GPL-3.0 &middot; free and open source</p>
-      </div>
+  <fieldset class="xp-group final" aria-labelledby="h-cta"><legend>Set it up</legend>
+    <h2 id="h-cta" class="vh">Set it up in about 20 minutes</h2>
+    <p class="big">Run the installer on the PC with admin rights, then send your friends the link. The setup guide walks through it.</p>
+    <div class="cta-row">
+      <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
+      <a class="tl" href="/docs/">Read the setup guide</a>
     </div>
-  </section>
+    <p class="note">{{VERSION}} &middot; Windows 10/11 or Windows Server &middot; GPL-3.0 &middot; free and open source</p>
+  </fieldset>
 
-  <section class="wrap sec cmp" aria-labelledby="h-why">
-    <h2 id="h-why">Moonlight and Steam Link need an app on each screen. Luma needs a browser.</h2>
-    <div class="tw" tabindex="0" role="region" aria-label="Comparison table. Scrolls sideways on small screens.">
+  <fieldset class="xp-group tech" aria-labelledby="h-tech"><legend>Technical details</legend>
+    <h2 id="h-tech" class="vh">Technical details</h2>
+    <details>
+      <summary>What the PC needs, the parts underneath, and how Luma compares</summary>
+      <div class="tbody">
+        <h3>What to bring</h3>
+        <div class="needs">
+          <figure class="sp-m">
+        <img decoding="async" class="shotimg" src="/landing-media/ui/stats.png" alt="Luma's in-stream quick controls: Fullscreen, Stats, Alt+Tab, Keyboard, Send keys, Windows key, Exit, a volume slider and the list of players, over Forza Horizon 2." width="720" height="406" loading="lazy">
+        <figcaption><b>Quick controls and the stats panel.</b> Luma shows how the connection is doing over a running game, so you can check the numbers above yourself.</figcaption>
+      </figure>
+          <dl class="sheet">
+            <div><dt>PC</dt><dd>Windows 10 or 11 (64-bit), or Windows Server. <span>There is a Linux early beta.</span></dd></div>
+            <div><dt>GPU</dt><dd>One with a hardware video encoder: NVIDIA NVENC, AMD VCE/VCN, or Intel Quick Sync on 6th-gen or newer.</dd></div>
+            <div><dt>Setup</dt><dd>About 20 minutes, mostly downloads. <span>Admin rights to install.</span></dd></div>
+            <div><dt>Picture</dt><dd>1080p60 at 10 to 15 Mbps is comfortable on a wired host with a modern GPU.</dd></div>
+            <div><dt>Friends</dt><dd>A browser on a phone, laptop or TV. <span>Phones get on-screen touch controls, and gamepads work too.</span></dd></div>
+            <div><dt>Away from home</dt><dd>A free Cloudflare account and a domain you own. <span>Optional: without it, the arcade works on your home network.</span></dd></div>
+          </dl>
+        </div>
+        <h3>The parts underneath</h3>
+        <p>Sunshine encodes the game on your GPU (H.265 where it can), WebRTC carries it to the browser over a direct UDP connection, and a Cloudflare Tunnel is the way in, so there is no port forwarding. All of it is open source. Read from Luma's stats panel in one real session, the picture's trip on a home network was encode 3.1 ms, front door 0.7 ms, network 0.5 ms and decode 0.4 ms: about 5 ms, which is not total input lag.</p>
+        <div class="cmp">
+          <h3>How Luma compares</h3>
+          <p>Moonlight and Steam Link need an app on each screen. Luma needs a browser.</p>
+          <div class="tw" tabindex="0" role="region" aria-label="Comparison table. Scrolls sideways on small screens.">
       <table class="vs">
         <thead><tr><td></td><th scope="col" class="us">Luma Arcade</th><th scope="col">Moonlight</th><th scope="col">Steam Link</th><th scope="col">Steam Remote Play Together</th></tr></thead>
         <tbody>
@@ -1276,7 +1218,10 @@ figcaption b{color:var(--mut)}
         <div><dt>Latency</dt><dd>Native Steam client, ahead of a browser</dd></div></dl></article>
       </details>
     </div>
-</section>
+        </div>
+      </div>
+    </details>
+  </fieldset>
 </main>
 <div class="foot">
   <p>Luma Arcade is made by luma_exe. Source code: <a href="https://github.com/Luma-exe/luma-arcade">github.com/Luma-exe/luma-arcade</a></p>
@@ -1291,8 +1236,24 @@ figcaption b{color:var(--mut)}
     </div>
   </div>
   <div class="xp-taskbar">
+  <div class="xp-startmenu" id="startMenu" role="menu" aria-label="Start menu" hidden>
+    <div class="sm-head"><img src="/stream/resources/luma-star-64.png" alt=""><b>Luma Arcade</b></div>
+    <div class="sm-cols">
+      <ul class="sm-left" role="none">
+        <li role="none"><a role="menuitem" href="/"><span class="sm-ic home"></span>Home</a></li>
+        <li role="none"><a role="menuitem" href="/docs/"><span class="sm-ic guide"></span>Setup Guide</a></li>
+        <li role="none"><a role="menuitem" href="/howitworks/" aria-current="page"><span class="sm-ic how"></span>How It Works</a></li>
+      </ul>
+      <ul class="sm-right" role="none">
+        <li role="none"><a role="menuitem" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe"><span class="sm-ic dl"></span>Download</a></li>
+        <li role="none"><a role="menuitem" href="https://github.com/Luma-exe/luma-arcade" target="_blank" rel="noopener"><span class="sm-ic code"></span>GitHub</a></li>
+        <li role="none"><a role="menuitem" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener"><span class="sm-ic heart"></span>Support on Ko-fi</a></li>
+      </ul>
+    </div>
+    <div class="sm-foot"><a role="menuitem" href="/stream/"><span class="sm-ic user"></span>Sign in</a></div>
+  </div>
     <div class="xp-taskbar-left">
-      <a class="xp-start-btn" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="15" height="15">start</a>
+      <button class="xp-start-btn" type="button" title="Start"><img src="/stream/resources/luma-star-64.png" alt="" width="15" height="15"><span>start</span></button>
       <span class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt="" width="13" height="13"><span>Luma Arcade - How It Works</span></span>
     </div>
     <div class="xp-systray"><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
@@ -1309,47 +1270,32 @@ var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function $(s){return D.querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||D).querySelectorAll(s))}
 function cl(x,a,b){return x<a?a:x>b?b:x}
-function lp(a,b,k){return a+(b-a)*k}
 function sg(t,a,b){return cl((t-a)/(b-a),0,1)}
-function eio(k){return k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2}
-var NS='http://www.w3.org/2000/svg';
-function el(n,a,p){var e=D.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
 function shown(n){return n.offsetParent!==null}
 
 /* ---------- animate only what is on screen ---------- */
 var items=[];
-function reg(node,fn,st){var it={node:node,fn:fn,st:st,vis:true};items.push(it);
-  if('IntersectionObserver' in window)new IntersectionObserver(function(es){it.vis=es[0].isIntersecting;if(it.vis)wake()}).observe(node);
+/* fn(t) runs every frame while node is on screen; fn may return false to stop for good (a one-off animation) */
+function reg(node,fn,st){var it={node:node,fn:fn,st:st,vis:true,seen:!('IntersectionObserver' in window),off:false};items.push(it);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(es){it.vis=es[0].isIntersecting;if(it.vis){it.seen=true;wake()}}).observe(node);
   return it}
 function still(){items.forEach(function(it){if(shown(it.node))it.fn(it.st)})}
 var T0=performance.now();
 /* the frame loop runs only while something that moves is on screen in a visible tab; otherwise it sleeps (no idle frames) */
 var raf=0;
 function tick(now){raf=0;var t=(now-T0)/1000,any=false;
-  for(var i=0;i<items.length;i++){var it=items[i];if(it.vis&&shown(it.node)){any=true;it.fn(t)}}
+  for(var i=0;i<items.length;i++){var it=items[i];if(it.off||!it.vis||!shown(it.node))continue;
+    if(it.fn(t)===false){it.off=true;continue}any=true}
   if(any&&!D.hidden)raf=requestAnimationFrame(tick)}
 function wake(){if(!RM&&!raf&&!D.hidden)raf=requestAnimationFrame(tick)}
 D.addEventListener('visibilitychange',wake);
 if(RM){addEventListener('resize',still)}else wake();
-/* CSS loops (the crossfade, the travelling spark) play only while on screen in a visible tab, never with reduced motion */
-function loopWhenVisible(sel,cls){var ns=$$(sel);if(!ns.length||RM||!('IntersectionObserver' in window))return;var vis=new Set();
-  function apply(){ns.forEach(function(n){n.classList.toggle(cls,vis.has(n)&&!D.hidden)})}
-  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)vis.add(e.target);else vis.delete(e.target)});apply()});
-  ns.forEach(function(n){io.observe(n)});D.addEventListener('visibilitychange',apply)}
 
-/* ---------- real footage: synced groups and solo loops ---------- */
+/* ---------- real footage: poster first, a clip is fetched and started only once it is on screen ---------- */
 var VIS=new WeakMap(),IO='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){VIS.set(e.target,e.isIntersecting)})}):null;
 function watch(n){VIS.set(n,true);if(IO)IO.observe(n)}
 function onScreen(v){return shown(v)&&VIS.get(v.parentNode)!==false}
-function waitReady(v){return new Promise(function(res){var t=setTimeout(res,2200);
-  (function chk(){if(v.readyState>=3&&!v.seeking){clearTimeout(t);res()}else setTimeout(chk,40)})()})}
-var groups=[],solos=[];
-function group(vs,node){var g={vs:vs,m:vs[0],busy:false,on:false,node:node};
-  vs.forEach(function(v){v.removeAttribute('loop')});watch(node);
-  g.restart=function(){if(g.busy)return;g.busy=true;
-    vs.forEach(function(v){v.pause();try{v.currentTime=0}catch(e){}});
-    Promise.all(vs.map(waitReady)).then(function(){return Promise.all(vs.map(function(v){return v.play().catch(function(){})}))}).then(function(){g.busy=false})};
-  groups.push(g);return g}
+var solos=[];
 function solo(v,want){watch(v.parentNode);solos.push({v:v,want:want})}
 if(RM){
   $$('video').forEach(function(v){v.removeAttribute('autoplay');v.pause();
@@ -1358,102 +1304,28 @@ if(RM){
     v.addEventListener('play',function(){v.pause()})});
 }else setInterval(function(){
   if(D.hidden)return;
-  groups.forEach(function(g){var on=shown(g.m)&&VIS.get(g.node)!==false;
-    if(!on){if(g.on){g.vs.forEach(function(v){v.pause()});g.on=false}return}
-    if(!g.on){g.on=true;g.restart();return}
-    if(g.busy)return;
-    var m=g.m;
-    if(m.ended||(m.duration&&m.currentTime>=m.duration-.06)){g.restart();return}
-    g.vs.forEach(function(v){if(v!==m&&Math.abs(v.currentTime-m.currentTime)>.1)try{v.currentTime=m.currentTime}catch(e){}})});
-  solos.forEach(function(s){var on=onScreen(s.v)&&(!s.want||s.want());
+  solos.forEach(function(s){var on=!s.v.hasAttribute('data-src')&&onScreen(s.v)&&(!s.want||s.want());
     if(on&&s.v.paused)s.v.play().catch(function(){});else if(!on&&!s.v.paused)s.v.pause()})
 },150);
-
-
-/* ---------- HERO: the round trip, on real footage and real numbers ---------- */
-var rt=$('#rt'),rtSvg=$('#rtSvg'),rtLn=$('#rtLn'),rtLit=$('#rtLit'),rtP=$('#rtP'),rtA=$('#rtA'),rtMs=$('#rtMs'),rtTotEl=$('.read .tot'),rtSt=$('#rtSt');
-var rtNodes=$$('.nd',rt),rtPts=[],rtCum=[],rtTot=1,rtPc=$('#rtPcScr'),rtPh=$('#rtPhScr');
-var rtV=rtNodes.map(function(n){return parseFloat(n.getAttribute('data-v'))||0});
-/* below-the-fold clips only fetch once they get near the screen */
+/* the first clip loads when a quarter of it shows, the second only when it is mostly in view (data-in) */
 (function(){var lz=$$('video[data-src]'),SAVE=!!(navigator.connection&&navigator.connection.saveData);
   function load(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');var p=v.getAttribute('data-poster');if(p)v.poster=p;v.src=u;v.load();if(!RM)v.play().catch(function(){})}
-  /* every clip is fetched and started only once it is on screen; its poster stands in until then, and solo/group pause it when it scrolls off */
-  if(SAVE){lz.forEach(function(v){v.removeAttribute('autoplay');v.removeAttribute('loop');var p=v.getAttribute('data-poster');if(p)v.poster=p});return}
+  if(SAVE){lz.forEach(function(v){v.removeAttribute('loop');var p=v.getAttribute('data-poster');if(p)v.poster=p});return}
   if(!('IntersectionObserver' in window)){lz.forEach(load);return}
-  var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.unobserve(e.target);load(e.target)}})},{threshold:.25});
-  lz.forEach(function(v){o.observe(v)})})();
-var rv=$$('.rv'),mirs=$$('.mir');
-group(rv,rt);
-/* the phone shows the PC's one decoded picture (one decode, not two) */
-/* a screen's pixel size, kept from its ResizeObserver instead of read every frame */
-function mirSize(c){var dpr=Math.min(devicePixelRatio||1,2);c._w=Math.round(c.clientWidth*dpr);c._h=Math.round(c.clientHeight*dpr)}
-var mirRO='ResizeObserver' in window?new ResizeObserver(function(es){es.forEach(function(e){mirSize(e.target)})}):null;
-mirs.forEach(function(c){mirSize(c);if(mirRO)mirRO.observe(c)});
-function drawMir(){var m=rv[0];if(!m||m.readyState<2||!m.videoWidth||D.hidden)return;
-  var t=m.currentTime;
-  mirs.forEach(function(c){if(!shown(c))return;
-    if(!mirRO)mirSize(c);
-    var w=c._w,h=c._h;if(!w||!h)return;
-    /* nothing to do while the picture and the size are the same as last time */
-    if(c._t===t&&c.width===w&&c.height===h)return;
-    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-    var vw=m.videoWidth,vh=m.videoHeight,k=Math.max(w/vw,h/vh),sw=w/k,sh=h/k;
-    try{c.getContext('2d').drawImage(m,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,w,h);c._t=t}catch(e){}})}
-reg(rt,drawMir,0);
-if(rv[0]){['seeked','loadeddata','playing'].forEach(function(n){rv[0].addEventListener(n,drawMir)})}
+  lz.forEach(function(v){var o=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){o.disconnect();load(e.target)}})},{threshold:parseFloat(v.getAttribute('data-in'))||.25});o.observe(v)})})();
 (function(){var j=$('#joinClip'),done=false,b=$('#replay');if(!j)return;
   j.addEventListener('ended',function(){done=true});
   if(b)b.addEventListener('click',function(){done=false;try{j.currentTime=0}catch(e){}j.play().catch(function(){})});
   solo(j,function(){return !done})})();
-function rtBuild(){
-  if(!shown(rt))return;
-  var r0=rt.getBoundingClientRect();
-  var cy=(function(){var r=rtNodes[1].getBoundingClientRect();return(r.top+r.bottom)/2-r0.top})();
-  rtPts=rtNodes.map(function(n){var r=n.getBoundingClientRect();return[(r.left+r.right)/2-r0.left,cy]});
-  rtCum=[0];for(var i=1;i<rtPts.length;i++)rtCum.push(rtCum[i-1]+Math.hypot(rtPts[i][0]-rtPts[i-1][0],rtPts[i][1]-rtPts[i-1][1]));
-  rtTot=rtCum[rtCum.length-1];
-  rtLn.setAttribute('d','M'+rtPts.map(function(p){return p.join(' ')}).join(' L'));
-  rtSvg.setAttribute('viewBox','0 0 '+r0.width+' '+r0.height);
-  rtDraw(RM?5.9:(performance.now()-T0)/1000%7);
-}
-function rtAt(u){var d=u*rtTot,i=1;while(i<rtCum.length-1&&rtCum[i]<d)i++;
-  var k=(d-rtCum[i-1])/((rtCum[i]-rtCum[i-1])||1),a=rtPts[i-1],b=rtPts[i];return[lp(a[0],b[0],k),lp(a[1],b[1],k)]}
-function rtLitTo(u,rev){
-  var pts=[],d=u*rtTot,i;
-  if(!rev){pts.push(rtPts[0]);for(i=1;i<rtPts.length;i++){if(rtCum[i]<d)pts.push(rtPts[i]);else break}pts.push(rtAt(u))}
-  else{pts.push(rtPts[rtPts.length-1]);for(i=rtPts.length-2;i>=0;i--){if(rtCum[i]>d)pts.push(rtPts[i]);else break}pts.push(rtAt(u))}
-  return 'M'+pts.map(function(p){return p[0]+' '+p[1]}).join(' L')}
-function rtDraw(t){
-  if(!rtPts.length)return;
-  t=t%7;var u=null,rev=false,st='frame out',out=null;
-  if(t<1.6){u=eio(t/1.6);out=u}
-  else if(t<2.4){st='the friend sees the frame'}
-  else if(t<2.7){st='press A'}
-  else if(t<4.0){u=1-eio((t-2.7)/1.3);rev=true;st='the press travels back'}
-  else if(t<4.4){st='virtual controller to game'}
-  else if(t<5.8){u=eio((t-4.4)/1.4);out=u;st='the PC encodes the next frame'}
-  else st=t<6.6?'new frame arrives':'';
-  rtA.classList.toggle('down',t>=2.4&&t<2.75);
-  rtPc.classList.toggle('hit',t>=4.0&&t<4.8);
-  rtPh.classList.toggle('hit',t>=5.8&&t<6.6);
-  /* the figure is always the real one; it only lights up while a frame is on its way out */
-  rtTotEl.classList.toggle('pulse',out!==null&&out>.6);
-  rtSt.textContent=st;
-  if(u!==null){var p=rtAt(u);rtP.style.left=p[0]+'px';rtP.style.top=p[1]+'px';rtP.style.opacity=1;rtP.className='pdot'+(rev?' r':'');
-    rtLit.setAttribute('d',rtLitTo(u,rev));rtLit.setAttribute('class','lit'+(rev?' ret':''));
-    rtNodes.forEach(function(n,i){var nu=rtCum[i]/rtTot,near=Math.abs((rev?1-nu:nu)-(rev?1-u:u))<.09||(rev?nu>=u:nu<=u)&&Math.abs(nu-u)<.2;n.classList.toggle('on',near)})}
-  else{rtP.style.opacity=0;rtLit.setAttribute('d','');rtNodes.forEach(function(n,i){n.classList.toggle('on',(t>=2.4&&t<2.8&&i===4)||(t>=4&&t<4.6&&i===0))})}
-}
-reg(rt,rtDraw,5.9);
-if('ResizeObserver' in window)new ResizeObserver(rtBuild).observe(rt);
 
-/* ---------- press play: the steps tick off ---------- */
+/* ---------- press play: the steps tick off once, when they come into view, and stay ticked ---------- */
 (function(){
-  var lis=$$('#d2 li'),bars=$$('#d2 .pg u'),stg=$('#play2'),DUR=[1.1,1.3,1.0,1.8,1.6,1.4],TOT=DUR.reduce(function(a,b){return a+b},0)+1.2;
-  function draw(t){t=t%TOT;var acc=0;
+  var lis=$$('#d2 li'),bars=$$('#d2 .pg u'),stg=$('#play2'),DUR=[1.1,1.3,1.0,1.8,1.6,1.4],TOT=DUR.reduce(function(a,b){return a+b},0),t0=null;
+  function draw(t){var acc=0;
     lis.forEach(function(li,i){var a=acc,b=acc+DUR[i];acc=b;
-      li.className=t>=b?'done':(t>=a?'act':'');bars[i].style.width=(t>=b?100:(t>=a?sg(t,a,b)*100:0))+'%'})}
-  reg(stg,draw,TOT-.3);
+      li.className=t>=b?'done':(t>=a?'act':'');bars[i].style.transform='scaleX('+(t>=b?1:(t>=a?sg(t,a,b):0))+')'})}
+  var it;function run(t){if(!it.seen||t===it.st)return;if(t0===null){t0=t;draw(0);return}var e=t-t0;if(e>=TOT){draw(TOT+1);return false}draw(e)}
+  it=reg(stg,RM?function(){draw(TOT+1)}:run,-1);
 })();
 
 /* ---------- saves and the queue: the seats table steps through a hand-over ---------- */
@@ -1481,14 +1353,17 @@ if('ResizeObserver' in window)new ResizeObserver(rtBuild).observe(rt);
 
 /* ---------- auto quality, a real clip at real resolutions ---------- */
 (function(){
-  var v=$('#v3'),cv=$('#gQ'),ctx=cv.getContext('2d'),cw=$('#qcw'),sw=$('#qsw'),lbs=$$('#qlb text'),lv=$('#d3lv'),ev=$('#d3ev'),X0=56,W=76;
-  solo(v);
-  var seq=[2,2,1,0,1,2],names=['LOW','MEDIUM','HIGH'],res=[160,400,960],evs=['','','stepping down: medium','stepping down: low','stepping up: medium','stepping up: high'],last=-1;
+  var v=$('#v3'),cv=$('#gQ'),ctx=cv.getContext('2d'),cw=$('#qcw'),lbs=$$('#qlb text'),lv=$('#d3lv'),ev=$('#d3ev'),X0=56,W=76;
+  solo(v,function(){return !v.hasAttribute('data-src')});
+  var seq=[2,2,1,0,1,2],names=['LOW','MEDIUM','HIGH'],res=[160,400,960],evs=['','','stepping down: medium','stepping down: low','stepping up: medium','stepping up: high'],last=-1,lastDraw=0;
+  
   function f(t){var T=seq.length*2,tt=t%T,idx=Math.floor(tt/2),q=seq[idx];
     if(idx!==last){last=idx;cw.setAttribute('x',X0+idx*W);
       lbs.forEach(function(l,i){l.setAttribute('class',i===idx?'on':'')});lv.textContent=names[q];ev.textContent=evs[idx]}
-    var x=X0+tt/T*W*6;sw.setAttribute('x1',x);sw.setAttribute('x2',x);
+    
     if(v.readyState<2)return;
+    /* the copy repaints at most 30 times a second */
+    var nw=performance.now();if(nw-lastDraw<32)return;lastDraw=nw;
     var w=res[q],h=Math.round(w*v.videoHeight/v.videoWidth);
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
     try{ctx.drawImage(v,0,0,w,h)}catch(e){}}
@@ -1497,9 +1372,8 @@ if('ResizeObserver' in window)new ResizeObserver(rtBuild).observe(rt);
   v.addEventListener('loadeddata',function(){if(RM)still()});
 })();
 
-requestAnimationFrame(function(){rtBuild();still()});
-if(D.fonts&&D.fonts.ready)D.fonts.ready.then(function(){rtBuild();if(RM)still()});
-addEventListener('load',function(){rtBuild();still()});
+requestAnimationFrame(still);
+addEventListener('load',still);
 still();
 })();
 </script>

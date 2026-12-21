@@ -690,10 +690,9 @@ html{scroll-padding-top:12px;scroll-behavior:smooth}
 .mtoc a:hover,.mtoc a:focus-visible{color:#0046d5;border-left-color:#e68b2c}
 .mtoc a.sub{padding-left:26px;font-size:13px}
 
-section.part{padding-bottom:30px;margin-bottom:28px;border-bottom:1px solid var(--line2)}
-section.part:last-of-type{border-bottom:0;margin-bottom:0;padding-bottom:0}
-.part-h{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:5px 8px;background:linear-gradient(90deg,#fff,#c6d3f7);border:1px solid #aebfe8;border-radius:3px}
-.part-h .n{font:700 12px/1 var(--sans);color:#fff;background:linear-gradient(180deg,#5da4ff,#1c62d8);border:1px solid #073387;border-radius:3px;padding:4px 7px;flex:none;text-shadow:0 1px 1px rgba(0,26,80,.6)}
+fieldset.part{margin:0 0 14px;padding:10px 14px 14px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+legend .n{margin-right:8px;font:700 12px/1 var(--sans);color:#fff;background:linear-gradient(180deg,#5da4ff,#1c62d8);border:1px solid #073387;border-radius:3px;padding:4px 7px;flex:none;text-shadow:0 1px 1px rgba(0,26,80,.6)}
 h2{font-size:19px;line-height:1.15;color:#215dc6;letter-spacing:-.1px}
 .intro{color:var(--mut);margin-bottom:16px;font-size:14px}
 h3{font-size:15px;line-height:1.25;color:#0b2f73}
@@ -888,17 +887,17 @@ details .body b{color:var(--txt)}
 .check li:first-child{border-top:0}
 .check li::before{content:"";position:absolute;left:10px;top:9px;width:13px;height:13px;border:1px solid #1c5180;background:#fff;box-shadow:inset 1px 1px 1px rgba(0,0,0,.2)}
 .check li::after{content:"";position:absolute;left:15px;top:10px;width:4px;height:8px;border:solid #21a121;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.check li b{color:#0b2f73;font-size:13.5px}
+.check li b{color:#0b2f73;font-size:13.5px;font-weight:400}
+.check li:first-child b,.check li:nth-child(2) b{font-weight:700}
 .check li b .opt{color:var(--warn);font:700 10.5px/1 var(--sans);border:1px solid currentColor;padding:2px 5px;margin-left:6px;vertical-align:1px}
 /* setup wizard: one step at a time with Back / Next (only when the script runs) */
 .wz-bar,.wz-hint{display:none}
 .js-wiz .wz-hint{display:block;margin-top:10px;font-size:12.5px;color:var(--mut)}
-.js-wiz .part{display:none;border-bottom:0;margin-bottom:0;padding-bottom:0}
+.js-wiz .part{display:none}
 .js-wiz .part.cur,.js-wiz.all .part{display:block}
-.js-wiz.all .part{padding-bottom:30px;margin-bottom:28px;border-bottom:1px solid var(--line2)}
 .js-wiz:not(.all) .wz-bar{display:flex}
 .wz-bar{align-items:center;justify-content:space-between;gap:10px;margin:18px 0 0;padding-top:10px;border-top:1px solid var(--line2)}
-.wz-bar.top{margin:0 0 12px;padding-top:0;border-top:0}
+.wz-bar.top{margin:6px 0 12px;padding-top:0;border-top:0}
 .wz-bar .wz-pos{color:var(--mut);font-size:12.5px;text-align:center;flex:1}
 .wz-bar .xp-btn{min-width:84px;text-align:center;text-decoration:none}
 .wz-bar .gap{min-width:84px}
@@ -921,7 +920,7 @@ details .body b{color:var(--txt)}
 @media print{
   .xp-desktop{background:#fff!important}
   .xp-taskbar,.xp-titlebar,.xp-toolbar-row,.xp-tabs-wrap>nav,.toc,.mtoc,.wz-bar,.wz-hint,.pgl,.pgn,.pgs .gen,.xp-statusbar{display:none!important}
-  .js-wiz .part{display:block!important;padding-bottom:20px;margin-bottom:20px}
+  .js-wiz .part{display:block!important}
   .js-wiz .pgs .step{display:grid!important}
   .js-wiz .pgs .step.gen{display:none!important}
   .js-wiz .nextrow .thumbs{display:grid!important}
@@ -972,6 +971,40 @@ details .body b{color:var(--txt)}
   .tl,.handle,.xp-desktop .foot a,.xp-desktop .back,.xp-desktop .xp-group a.kofi{display:inline-flex;align-items:center;min-height:40px}
   .xp-desktop p a,.xp-desktop li a,.xp-desktop figcaption a{padding:0}
 }
+/* xp-startmenu: shared with welcome/docs/howitworks (spec: header 48px #1f5fd0 -> #3f8cf3, 320px, white left list, #d3e5fa right list, footer same blue, Tahoma 11px / 14px touch) */
+.xp-start-btn.open { filter: brightness(0.86); box-shadow: inset 1px 1px 3px rgba(0, 30, 0, 0.55); }
+.xp-startmenu { position: absolute; left: 0; bottom: 100%; z-index: 60; width: 320px; max-width: calc(100% - 16px); margin: 0; border: 1px solid #0a3da6; border-bottom: 0; border-radius: 8px 8px 0 0; background: #fff; box-shadow: 3px -3px 8px rgba(0, 20, 70, 0.45); overflow: hidden; font: 11px/1.3 Tahoma, 'Segoe UI', Geneva, Verdana, sans-serif; color: #111; }
+.xp-startmenu[hidden] { display: none; }
+.xp-startmenu ul { list-style: none; margin: 0; padding: 0; }
+.xp-desktop .xp-startmenu a { display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit; }
+.sm-head { height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 10px; background: linear-gradient(180deg, #1f5fd0, #3f8cf3); border-bottom: 2px solid #e68b2c; color: #fff; }
+.sm-head img { width: 32px; height: 32px; border: 2px solid #fff; border-radius: 4px; background: #fff; display: block; }
+.sm-head b { font-size: 14px; text-shadow: 1px 1px 1px rgba(0, 24, 78, 0.85); }
+.sm-cols { display: grid; grid-template-columns: 1.15fr 1fr; }
+.sm-left { background: #fff; padding: 6px 0; }
+.sm-right { background: #d3e5fa; border-left: 1px solid #95bdee; padding: 6px 0; }
+.sm-cols a { padding: 6px 10px; min-height: 34px; }
+.sm-left a { font-weight: 700; }
+.xp-desktop .sm-cols a:hover, .xp-desktop .sm-cols a:focus-visible, .xp-desktop .sm-foot a:hover, .xp-desktop .sm-foot a:focus-visible { background: #316ac5; color: #fff; outline: 0; }
+.xp-desktop .sm-foot a:hover, .xp-desktop .sm-foot a:focus-visible { background: rgba(255, 255, 255, 0.28); }
+.xp-startmenu a[aria-current="page"] { text-decoration: underline; }
+.sm-foot { display: flex; justify-content: flex-end; padding: 4px 8px; background: linear-gradient(180deg, #1f5fd0, #3f8cf3); border-top: 1px solid #0a3da6; }
+.xp-desktop .sm-foot a { padding: 5px 10px; min-height: 30px; color: #fff; font-weight: 700; border-radius: 3px; }
+.sm-ic { flex: none; width: 24px; height: 24px; background: center / contain no-repeat; }
+.sm-right .sm-ic, .sm-foot .sm-ic { width: 18px; height: 18px; }
+.sm-ic.home { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 2 12h3v9h5v-6h4v6h5v-9h3z' fill='%23e68b2c' stroke='%237a3d00'/%3E%3C/svg%3E"); }
+.sm-ic.guide { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h10l5 5v15H5z' fill='%23fff' stroke='%23316ac5' stroke-width='1.5'/%3E%3Cpath d='M8 12h9M8 15h9M8 18h6' stroke='%23316ac5' stroke-width='1.5'/%3E%3C/svg%3E"); }
+.sm-ic.how { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='10' fill='%232f6fe0' stroke='%230a3da6'/%3E%3Cpath d='M12 10.5v6' stroke='%23fff' stroke-width='2.4'/%3E%3Ccircle cx='12' cy='7.3' r='1.5' fill='%23fff'/%3E%3C/svg%3E"); }
+.sm-ic.dl { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='3' fill='%2344b137' stroke='%23155c10'/%3E%3Cpath d='M12 6v8m-4-3 4 4 4-4M7 18h10' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E"); }
+.sm-ic.code { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='4' width='20' height='16' rx='2' fill='%23333' stroke='%23000'/%3E%3Cpath d='m9 9-3 3 3 3m6-6 3 3-3 3' stroke='%23fff' stroke-width='1.8' fill='none'/%3E%3C/svg%3E"); }
+.sm-ic.heart { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-9-6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 12-9 12z' fill='%23df5034' stroke='%23801a0a'/%3E%3C/svg%3E"); }
+.sm-ic.user { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='8' r='4.5' fill='%23fff'/%3E%3Cpath d='M3 22c0-6 4-9 9-9s9 3 9 9z' fill='%23fff'/%3E%3C/svg%3E"); }
+@media (max-width: 620px), (pointer: coarse) {
+  .xp-startmenu { font-size: 14px; }
+  .xp-desktop .sm-cols a, .xp-desktop .sm-foot a { min-height: 40px; }
+}
+@media (max-width: 400px) { .sm-cols { grid-template-columns: 1fr 1fr; } .sm-cols a { padding: 6px 8px; gap: 6px; } }
+@media (prefers-reduced-motion: no-preference) { .xp-startmenu { animation: smin .08s ease-out; } @keyframes smin { from { opacity: 0; transform: translateY(4px); } } }
 </style>
 </head>
 <body>
@@ -1008,8 +1041,8 @@ details .body b{color:var(--txt)}
     <h1>Set up Luma Arcade on your PC</h1>
     <p class="lede">One installer does the work. Click <b>Next</b> about a dozen times, sign in once, and send your friends a link. Every page of Setup is shown below with what to pick.</p>
     <ul class="routes" aria-label="Choose your route">
-      <li><a href="#before">Playing at home</a><span>Steps 1 to 4, then "At home" in step 5. About 20 minutes, no extra accounts. Most people start here.</span></li>
-      <li><a href="#p-away">Friends in other houses too</a><span>Also choose "Away from home" in step 5. You need a domain you own (about $10 a year) and 15 minutes in Cloudflare. A techy friend can do this part for you.</span></li>
+      <li><a href="#before">Playing at home</a><span>Steps 1 to 5. About 20 minutes, no extra accounts.</span></li>
+      <li><a href="#p-away">Friends in other houses too</a><span>Adds a domain you own and 15 minutes in Cloudflare.</span></li>
     </ul>
     </div>
 
@@ -1050,8 +1083,8 @@ details .body b{color:var(--txt)}
     <div class="guide">
 
 <!-- 1 ============================================================== -->
-<section class="part" id="before" style="--c:var(--p1)">
-  <div class="part-h"><span class="n">1</span><h2>Check your PC</h2></div>
+<fieldset class="xp-group part" id="before" style="--c:var(--p1)">
+  <legend><span class="n">1</span>Check your PC</legend><h2 class="vh">Check your PC</h2>
   <p class="intro">Luma Arcade runs on the PC you already game on. If it plays modern games, it almost certainly has everything below.</p>
   <ul class="check">
     <li><b>A Windows PC</b> Windows 10 (version 2004 or newer) or Windows 11, 64-bit. Windows Server 2022 or 2025 works too. You need an administrator account to install.</li>
@@ -1061,11 +1094,11 @@ details .body b{color:var(--txt)}
     <li><b>To play away from home <span class="opt">optional</span></b> A free Cloudflare account and <b>a domain name you own</b> (any registrar; often about $10 a year). No router settings, no opened ports. Without it, everything still works on your home network, and you can add it later.</li>
     <li><b>Games you own</b> Steam and other launchers work as they are. For retro consoles you add your own games (ROMs) and BIOS files. Luma Arcade ships no games.</li>
   </ul>
-</section>
+</fieldset>
 
 <!-- 2 ============================================================== -->
-<section class="part" id="setup" style="--c:var(--p2)">
-  <div class="part-h"><span class="n">2</span><h2>Run Setup</h2></div>
+<fieldset class="xp-group part" id="setup" style="--c:var(--p2)">
+  <legend><span class="n">2</span>Run Setup</legend><h2 class="vh">Run Setup</h2>
   <p class="intro">Setup asks a few questions first, then installs everything in one go. Nothing is changed on your PC until you press <b>Install</b> on the last page.</p>
 
   <h3 id="s-download" style="margin-bottom:16px">Download and open it</h3>
@@ -1181,11 +1214,11 @@ details .body b{color:var(--txt)}
   </div>
 
   
-</section>
+</fieldset>
 
 <!-- 3 ============================================================== -->
-<section class="part" id="signin" style="--c:var(--p3)">
-  <div class="part-h"><span class="n">3</span><h2>Sign in on the PC</h2></div>
+<fieldset class="xp-group part" id="signin" style="--c:var(--p3)">
+  <legend><span class="n">3</span>Sign in on the PC</legend><h2 class="vh">Sign in on the PC</h2>
   <p class="intro">Open a browser on the gaming PC and go to <code>http://localhost:7777</code>. Sign in with the admin name and password from page 9.</p>
   <div class="two">
     <figure><img decoding="async" class="ui" src="/docs/img/signin.png" alt="Luma Arcade's sign-in page" width="1100" height="700" loading="lazy"><figcaption class="cap"><b>The sign-in page.</b> Your friends see this too, at your arcade's address.</figcaption></figure>
@@ -1207,11 +1240,11 @@ details .body b{color:var(--txt)}
       </details>
     </div>
   </div>
-</section>
+</fieldset>
 
 <!-- 4 ============================================================== -->
-<section class="part" id="games" style="--c:var(--p4)">
-  <div class="part-h"><span class="n">4</span><h2>Add your games</h2></div>
+<fieldset class="xp-group part" id="games" style="--c:var(--p4)">
+  <legend><span class="n">4</span>Add your games</legend><h2 class="vh">Add your games</h2>
   <p class="intro">PC games need nothing extra. Retro games go in folders, one per console.</p>
   <div class="two">
     <div>
@@ -1245,11 +1278,11 @@ details .body b{color:var(--txt)}
   </table>
   </div>
   </details>
-</section>
+</fieldset>
 
 <!-- 5 ============================================================== -->
-<section class="part" id="play" style="--c:var(--p1)">
-  <div class="part-h"><span class="n">5</span><h2>Play from other devices</h2></div>
+<fieldset class="xp-group part" id="play" style="--c:var(--p1)">
+  <legend><span class="n">5</span>Play from other devices</legend><h2 class="vh">Play from other devices</h2>
   <p class="intro">There are two addresses: one for devices in your house, and one for friends anywhere.</p>
 
   <figure class="ill net" aria-label="Diagram: devices at home reach the PC directly on port 7778. Friends away from home reach it through a Cloudflare Tunnel at your own address, with no ports opened.">
@@ -1343,11 +1376,11 @@ details .body b{color:var(--txt)}
     </li>
   </ol>
   <p class="tip">No ports are opened on your router: the PC connects out to Cloudflare, and friends come in through that connection.</p>
-</section>
+</fieldset>
 
 <!-- 6 ============================================================== -->
-<section class="part" id="invite" style="--c:var(--p2)">
-  <div class="part-h"><span class="n">6</span><h2>Invite friends</h2></div>
+<fieldset class="xp-group part" id="invite" style="--c:var(--p2)">
+  <legend><span class="n">6</span>Invite friends</legend><h2 class="vh">Invite friends</h2>
   <p class="intro">Three ways in, depending on how often someone plays.</p>
   <div class="two">
     <ul class="rows">
@@ -1364,22 +1397,22 @@ details .body b{color:var(--txt)}
     <figure><img decoding="async" class="ui" src="/docs/img/touch-racing.png" alt="Phone screen with the racing layout: analog gas and brake pedals" width="722" height="334" loading="lazy"><figcaption class="cap"><b>Racing layout.</b> Analog gas and brake pedals; tilt the phone to steer.</figcaption></figure>
   </div>
   <p class="tip" style="margin-top:22px">Bluetooth and USB gamepads work in the browser too. Turn the phone sideways for the full picture.</p>
-</section>
+</fieldset>
 
 <!-- 7 ============================================================== -->
-<section class="part" id="after" style="--c:var(--p3)">
-  <div class="part-h"><span class="n">7</span><h2>Updates and extras</h2></div>
+<fieldset class="xp-group part" id="after" style="--c:var(--p3)">
+  <legend><span class="n">7</span>Updates and extras</legend><h2 class="vh">Updates and extras</h2>
   <ul class="rows" style="margin-top:22px">
     <li><h3>Updating: from the tray</h3><p>Right-click the Luma Arcade star by the clock, then <b>Check for updates…</b>. One window lists Luma Arcade, Sunshine, the tunnel, ES-DE and every emulator: tick what you want and press <b>Update selected</b>. It checks once a day by itself and puts an orange dot on the star when something's ready. <b>Tested versions</b> (the default) are ones checked to work with the arcade. Settings and saves are kept. A program that's open waits until it's closed.</p></li>
     <li><h3>Or run the new Setup</h3><p>Download the latest Setup and run it. It sees the arcade and offers <b>Update</b>, <b>Repair</b> or <b>Uninstall</b>. Accounts, settings, games and saves are kept.</p></li>
     <li><h3>Private mode is on to start</h3><p>New arcades don't take account requests from visitors and store nothing from them. To let people ask for an account, turn it off in <b>Settings</b>.</p></li>
     <li><h3>Extra seats, for more people at once</h3><p><b>Settings &gt; Extra seats</b>: "Get this PC ready", then "Add a seat" with a Windows 10 or 11 Pro .iso. Each seat needs about 6 GB of memory and builds itself in about an hour.</p></li>
   </ul>
-</section>
+</fieldset>
 
 <!-- 8 ============================================================== -->
-<section class="part" id="help" style="--c:var(--p4)">
-  <div class="part-h"><span class="n">8</span><h2>If something's wrong</h2></div>
+<fieldset class="xp-group part" id="help" style="--c:var(--p4)">
+  <legend><span class="n">8</span>If something's wrong</legend><h2 class="vh">If something's wrong</h2>
   <p class="intro">Start with <b>Settings &gt; Host health</b> on the arcade. It checks Sunshine, the drivers and the helper scripts, and most problems show up there with a fix.</p>
   <details>
     <summary>"Windows protected your PC" when opening Setup</summary>
@@ -1415,7 +1448,7 @@ details .body b{color:var(--txt)}
     <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
     <a class="tl" href="https://github.com/Luma-exe/luma-arcade">Source on GitHub</a>
   </div>
-</section>
+</fieldset>
 
     </div>
   </div>
@@ -1433,8 +1466,24 @@ details .body b{color:var(--txt)}
     </div>
   </div>
   <div class="xp-taskbar">
+  <div class="xp-startmenu" id="startMenu" role="menu" aria-label="Start menu" hidden>
+    <div class="sm-head"><img src="/stream/resources/luma-star-64.png" alt=""><b>Luma Arcade</b></div>
+    <div class="sm-cols">
+      <ul class="sm-left" role="none">
+        <li role="none"><a role="menuitem" href="/"><span class="sm-ic home"></span>Home</a></li>
+        <li role="none"><a role="menuitem" href="/docs/" aria-current="page"><span class="sm-ic guide"></span>Setup Guide</a></li>
+        <li role="none"><a role="menuitem" href="/howitworks/"><span class="sm-ic how"></span>How It Works</a></li>
+      </ul>
+      <ul class="sm-right" role="none">
+        <li role="none"><a role="menuitem" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe"><span class="sm-ic dl"></span>Download</a></li>
+        <li role="none"><a role="menuitem" href="https://github.com/Luma-exe/luma-arcade" target="_blank" rel="noopener"><span class="sm-ic code"></span>GitHub</a></li>
+        <li role="none"><a role="menuitem" href="https://ko-fi.com/lumaexe" target="_blank" rel="noopener"><span class="sm-ic heart"></span>Support on Ko-fi</a></li>
+      </ul>
+    </div>
+    <div class="sm-foot"><a role="menuitem" href="/stream/"><span class="sm-ic user"></span>Sign in</a></div>
+  </div>
     <div class="xp-taskbar-left">
-      <a class="xp-start-btn" href="/"><img src="/stream/resources/luma-star-64.png" alt="" width="15" height="15">start</a>
+      <button class="xp-start-btn" type="button" title="Start"><img src="/stream/resources/luma-star-64.png" alt="" width="15" height="15"><span>start</span></button>
       <span class="xp-task-pill"><img src="/stream/resources/luma-star-64.png" alt="" width="13" height="13"><span>Luma Arcade - Setup Guide</span></span>
     </div>
     <div class="xp-systray"><span id="xpClock" aria-label="Your local time">&nbsp;</span></div>
@@ -1447,7 +1496,7 @@ details .body b{color:var(--txt)}
 /* The guide as a setup wizard: one step at a time with Back / Next, the contents list on the left, the 14 Setup
    pages as a thumbnail strip. Without this script (or when printing) every step and picture is simply on the page. */
 (function(){
-  var D=document,H=D.documentElement,parts=[].slice.call(D.querySelectorAll("section.part"));
+  var D=document,H=D.documentElement,parts=[].slice.call(D.querySelectorAll(".part"));
   if(!parts.length)return;
   H.classList.add("js-wiz");
   var KEY="lumaGuideAll",all=false;try{all=sessionStorage.getItem(KEY)==="1"}catch(e){}
@@ -1489,7 +1538,7 @@ details .body b{color:var(--txt)}
     var title=(p.querySelector("h2")||{}).textContent||"";
     function bar(top){var d=D.createElement("div");d.className="wz-bar"+(top?" top":"");d.setAttribute("aria-label","Step "+(i+1)+" of "+parts.length);
       d.innerHTML=(i>0?'<a class="xp-btn" href="#'+parts[i-1].id+'">&lt; Back</a>':'<span class="gap"></span>')+'<span class="wz-pos">Step '+(i+1)+' of '+parts.length+': '+esc(title)+'</span>'+(i<parts.length-1?'<a class="xp-btn xp-btn-primary" href="#'+parts[i+1].id+'">Next &gt;</a>':'<span class="gap"></span>');return d}
-    var h=p.querySelector(".part-h");if(h)h.insertAdjacentElement("afterend",bar(true));p.appendChild(bar(false))});
+    var h=p.querySelector("h2.vh");if(h)h.insertAdjacentElement("afterend",bar(true));p.appendChild(bar(false))});
 
   /* show all steps / one at a time */
   var links=[];
@@ -1500,13 +1549,12 @@ details .body b{color:var(--txt)}
   function mk(){var b=D.createElement("button");b.type="button";b.className="linkbtn";b.addEventListener("click",function(){setAll(!all)});links.push(b);return b}
   var lede=D.querySelector(".head .lede");
   if(lede){var hp=D.createElement("p");hp.className="wz-hint";hp.innerHTML="<span></span>";hp.appendChild(mk());lede.insertAdjacentElement("afterend",hp)}
-  [".toc",".mtoc nav"].forEach(function(sel){var c=D.querySelector(sel);if(!c)return;var p=D.createElement("p");p.className="wz-all";p.appendChild(mk());c.appendChild(p)});
   H.classList.toggle("all",all);label();
 
   /* which step is showing, from the address */
   var tocLinks=[].slice.call(D.querySelectorAll(".toc a,.mtoc a"));
   function go(id,noScroll){
-    var el=id?D.getElementById(id):null,part=el&&el.closest?el.closest("section.part"):null;
+    var el=id?D.getElementById(id):null,part=el&&el.closest?el.closest(".part"):null;
     if(!part)part=parts[0];
     parts.forEach(function(p){p.classList.toggle("cur",p===part)});
     tocLinks.forEach(function(a){var h=a.getAttribute("href");a.classList.toggle("on",h==="#"+part.id||(el&&h==="#"+el.id&&el!==part))});
@@ -1523,6 +1571,27 @@ details .body b{color:var(--txt)}
   }
   /* mobile "On this page" menu closes once a link is picked */
   var m=D.getElementById("mtoc");if(m)m.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))m.open=false});
+})();
+</script>
+<script>
+/* Start menu: opens above the Start button; Up/Down/Home/End move, Enter follows a link, Esc closes and gives focus back, a click outside closes */
+(function(){var b=document.querySelector(".xp-start-btn"),m=document.getElementById("startMenu");if(!b||!m)return;
+b.setAttribute("aria-haspopup","menu");b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls","startMenu");
+var items=[].slice.call(m.querySelectorAll("a[role=menuitem]"));
+function open(f){m.hidden=false;b.classList.add("open");b.setAttribute("aria-expanded","true");if(f!==false)(items[Math.max(0,f|0)]||items[0]).focus()}
+function close(back){if(m.hidden)return;m.hidden=true;b.classList.remove("open");b.setAttribute("aria-expanded","false");if(back)b.focus()}
+b.addEventListener("click",function(e){if(m.hidden)open(e.detail===0?0:false);else close(false)});
+b.addEventListener("keydown",function(e){if(e.key==="ArrowUp"){e.preventDefault();open(items.length-1)}else if(e.key==="ArrowDown"){e.preventDefault();open(0)}});
+m.addEventListener("keydown",function(e){var i=items.indexOf(document.activeElement),k=e.key;
+if(k==="Escape"){e.preventDefault();close(true)}
+else if(k==="ArrowDown"){e.preventDefault();items[(i+1)%items.length].focus()}
+else if(k==="ArrowUp"){e.preventDefault();items[(i-1+items.length)%items.length].focus()}
+else if(k==="Home"){e.preventDefault();items[0].focus()}
+else if(k==="End"){e.preventDefault();items[items.length-1].focus()}
+else if(k==="Tab")close(false)});
+document.addEventListener("pointerdown",function(e){if(!m.hidden&&!m.contains(e.target)&&!b.contains(e.target))close(false)});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!m.hidden&&!m.contains(document.activeElement))close(true)});
+m.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("a"))close(false)});
 })();
 </script>
 </body>
