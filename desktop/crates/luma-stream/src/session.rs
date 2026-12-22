@@ -64,6 +64,12 @@ pub struct StreamOptions {
     /// How loud it plays; clones share the user's level.
     pub volume: Volume,
     pub activity_reports: bool,
+    /// The first report waits this long (a session that may never take over
+    /// must not speak for the stream).
+    pub report_after: Duration,
+    /// When the player last touched anything, shared with the session this one
+    /// replaces so a quality switch doesn't count as playing.
+    pub last_input: Option<Arc<Mutex<Instant>>>,
     pub decoder: DecoderFactory,
 }
 
@@ -86,6 +92,8 @@ impl StreamOptions {
             audio: true,
             volume: Volume::default(),
             activity_reports: true,
+            report_after: Duration::ZERO,
+            last_input: None,
             decoder: Arc::new(crate::decoder::default_decoder),
         }
     }
@@ -220,7 +228,7 @@ impl Session {
         let (signaling, mut ws_events) = signaling::connect(&opts.urls, &opts.session).await?;
         let (events_tx, events_rx) = mpsc::unbounded_channel();
         let (input_tx, mut input_rx) = mpsc::unbounded_channel::<Packet>();
-        let last_input = Arc::new(Mutex::new(Instant::now()));
+        let last_input = opts.last_input.clone().unwrap_or_else(|| Arc::new(Mutex::new(Instant::now())));
         let stats = Arc::new(Stats::default());
         stats.with(|s| s.started_at = Some(Instant::now()));
 
@@ -367,19 +375,29 @@ impl Session {
     /// (ends this stream's session on the host, not the game), a moment
     /// for it to leave, then the peer and the socket close.
     pub async fn stop(&self) {
-        if self.shared.stopping.swap(true, Ordering::Relaxed) {
-            return;
-        }
-        let dc = self.shared.channels.lock().ok().and_then(|t| t.channels[channel::GENERAL as usize].clone());
-        if let Some(dc) = dc {
-            let _ = dc.send(BytesMut::from(&encode_general(&GeneralClientMessage::Stop)[..])).await;
-            tokio::time::sleep(Duration::from_millis(100)).await;
-        }
-        if let Some(peer) = self.shared.peer() {
-            let _ = peer.close().await;
-        }
-        self.shared.signaling.close();
+        self.stopper().await
     }
+
+    /// [`Session::stop`] as a task of its own, to end a replaced session
+    /// without waiting for it.
+    pub fn stopper(&self) -> impl std::future::Future<Output = ()> + Send + 'static {
+        stop(self.shared.clone())
+    }
+}
+
+async fn stop(shared: Arc<Shared>) {
+    if shared.stopping.swap(true, Ordering::Relaxed) {
+        return;
+    }
+    let dc = shared.channels.lock().ok().and_then(|t| t.channels[channel::GENERAL as usize].clone());
+    if let Some(dc) = dc {
+        let _ = dc.send(BytesMut::from(&encode_general(&GeneralClientMessage::Stop)[..])).await;
+        tokio::time::sleep(Duration::from_millis(100)).await;
+    }
+    if let Some(peer) = shared.peer() {
+        let _ = peer.close().await;
+    }
+    shared.signaling.close();
 }
 
 async fn on_server_message(shared: &Arc<Shared>, message: ServerMessage) -> Result<()> {
@@ -1053,7 +1071,8 @@ async fn route_loop(shared: Weak<Shared>) {
 
 async fn activity_loop(shared: Weak<Shared>) {
     let mut previous: Option<(Instant, crate::stats::StatsInner)> = None;
-    let mut interval = tokio::time::interval(ACTIVITY_REPORT_INTERVAL);
+    let Some(delay) = shared.upgrade().map(|s| s.opts.report_after) else { return };
+    let mut interval = tokio::time::interval_at(tokio::time::Instant::now() + delay, ACTIVITY_REPORT_INTERVAL);
     let Ok(http) = http::client() else { return };
     loop {
         interval.tick().await;

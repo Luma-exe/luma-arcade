@@ -18,6 +18,8 @@ const POLL: Duration = Duration::from_millis(4);
 pub enum PadCommand {
     /// Rumble for a host slot (motors 0..1).
     Rumble { host_slot: u8, low: f32, high: f32 },
+    /// The stream was replaced: pads go to the new one from here on.
+    Sender(InputSender),
     Stop,
 }
 
@@ -73,7 +75,7 @@ fn touch_pattern(s: &GamepadState) -> u64 {
 }
 
 /// Runs until `Stop` (or the window drops the sender).
-pub fn run(input: Arc<Mutex<InputState>>, sender: InputSender, commands: Receiver<PadCommand>) {
+pub fn run(input: Arc<Mutex<InputState>>, mut sender: InputSender, commands: Receiver<PadCommand>) {
     let mut gilrs = match Gilrs::new() {
         Ok(g) => g,
         Err(e) => {
@@ -99,6 +101,7 @@ pub fn run(input: Arc<Mutex<InputState>>, sender: InputSender, commands: Receive
                         rumble(&mut gilrs, &mut effects, local, low, high);
                     }
                 }
+                Ok(PadCommand::Sender(new)) => sender = new,
                 Err(TryRecvError::Empty) => break,
             }
         }

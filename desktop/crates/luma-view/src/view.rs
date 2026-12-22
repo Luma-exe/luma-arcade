@@ -2,7 +2,7 @@
 //! test client runs one alone, the desktop app opens one from its web view.
 
 use std::collections::HashSet;
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc as std_mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -25,9 +25,13 @@ use crate::render::{letterbox, Gpu};
 use crate::{handle_event, Outcome, START_TIMEOUT};
 
 /// What the stream needs the event loop to deliver back to [`StreamView::handle`].
+///
+/// Each session has a number: during a quality switch two are up at once.
 pub enum StreamEvent {
-    NewFrame,
-    Session(SessionEvent),
+    NewFrame(u64),
+    Session(u64, SessionEvent),
+    /// A switch's new session reached the server, or didn't.
+    Started(u64, Result<Box<Session>, String>),
     /// A key Windows would have kept (Alt+Tab, the Windows key) while the
     /// game has the input.
     SystemKey { code: KeyCode, down: bool },
@@ -49,6 +53,13 @@ struct WindowSink {
     latest: Mutex<Option<DecodedFrame>>,
     pending: AtomicBool,
     notify: Notify,
+    id: u64,
+}
+
+impl WindowSink {
+    fn new(id: u64, notify: Notify) -> Arc<Self> {
+        Arc::new(Self { latest: Mutex::new(None), pending: AtomicBool::new(false), notify, id })
+    }
 }
 
 impl FrameSink for WindowSink {
@@ -57,7 +68,7 @@ impl FrameSink for WindowSink {
             *latest = Some(frame);
         }
         if !self.pending.swap(true, Ordering::AcqRel) {
-            (self.notify)(StreamEvent::NewFrame);
+            (self.notify)(StreamEvent::NewFrame(self.id));
         }
     }
 }
@@ -69,6 +80,29 @@ pub enum ViewRequest {
     TogglePanel,
     /// Esc held down (when [`StreamView::set_esc_hold_menu`] is on).
     Menu,
+    /// The switch asked for as `tag` ended: the stream has the new quality
+    /// (true), or carries on with the one it had.
+    Switched { tag: u32, ok: bool },
+}
+
+/// The new session gets this long to show a picture (stream/switch.js).
+pub const SWITCH_TIMEOUT: Duration = Duration::from_secs(20);
+/// When the new session is told about the controllers: the PC drops the old
+/// session's first, and ignores a repeat (stream/switch.js).
+const PAD_HANDOFF: [Duration; 4] = [Duration::from_millis(150), Duration::from_millis(500), Duration::from_millis(1200), Duration::from_millis(2500)];
+
+/// A session on its way to replace the one that's playing.
+struct Switching {
+    id: u64,
+    tag: u32,
+    opts: StreamOptions,
+    sink: Arc<WindowSink>,
+    session: Option<Box<Session>>,
+    /// Its first picture is waiting in `sink`.
+    has_picture: bool,
+    deadline: Instant,
+    /// Back to the old quality after a failed switch had already closed it.
+    restoring: bool,
 }
 
 /// Esc held this long opens the menu (fallback without the web panel).
@@ -90,7 +124,15 @@ pub struct StreamView {
     pad_thread: Option<JoinHandle<()>>,
     opts: StreamOptions,
     notify: Notify,
-    generation: Arc<AtomicU64>,
+    /// Which session is on screen, and the last number given out.
+    id: u64,
+    last_id: u64,
+    switching: Option<Switching>,
+    /// The session on screen is closed; its last picture stays up until the
+    /// switch under way brings a new one.
+    released: bool,
+    /// When to tell a new session about the controllers again.
+    pad_handoff: Vec<Instant>,
     window: Arc<Window>,
     gpu: Gpu,
     started: Instant,
@@ -103,6 +145,7 @@ pub struct StreamView {
     video_rect: Rect,
     /// The host's last fatal log line: the best explanation when it fails.
     last_fatal: Option<String>,
+    rt: Option<tokio::runtime::Handle>,
     requests: Vec<ViewRequest>,
     /// Another layer (the quick controls) has the mouse and keyboard.
     web_input: bool,
@@ -126,10 +169,11 @@ impl StreamView {
         let window = Arc::new(event_loop.create_window(attrs).context("creating the window")?);
         let gpu = pollster::block_on(Gpu::new(window.clone())).context("graphics")?;
 
-        let sink = Arc::new(WindowSink { latest: Mutex::new(None), pending: AtomicBool::new(false), notify: notify.clone() });
+        let mut opts = opts;
+        opts.last_input = Some(Arc::new(Mutex::new(Instant::now())));
+        let sink = WindowSink::new(1, notify.clone());
         let started = Instant::now();
-        let generation = Arc::new(AtomicU64::new(0));
-        let session = start_session(rt, opts.clone(), sink.clone(), notify.clone(), generation.clone())?;
+        let session = rt.block_on(start_session(opts.clone(), sink.clone(), notify.clone(), 1))?;
         let input = Arc::new(Mutex::new(InputState::new()));
         let sender = session.input();
         let (pad_tx, pad_thread) = start_pads(input.clone(), sender.clone())?;
@@ -142,7 +186,11 @@ impl StreamView {
             pad_thread: Some(pad_thread),
             opts,
             notify,
-            generation,
+            id: 1,
+            last_id: 1,
+            switching: None,
+            released: false,
+            pad_handoff: Vec::new(),
             window,
             gpu,
             started,
@@ -154,6 +202,7 @@ impl StreamView {
             keys: HashSet::new(),
             video_rect: Rect { left: 0.0, top: 0.0, width: 0.0, height: 0.0 },
             last_fatal: None,
+            rt: None,
             requests: Vec::new(),
             web_input: false,
             esc_hold_menu: false,
@@ -242,28 +291,123 @@ impl StreamView {
         self.release_keys();
     }
 
-    /// Stops this stream and starts another with `opts` in the same window
-    /// (a quality change, or reconnecting as the player). The picture stays
-    /// on the last frame meanwhile.
-    pub fn restart(&mut self, rt: &tokio::runtime::Runtime, opts: StreamOptions) -> Result<()> {
-        self.release_keys();
-        let _ = self.pad_tx.send(PadCommand::Stop);
-        if let Some(t) = self.pad_thread.take() {
-            let _ = t.join();
+    /// Moves to another quality without a break in the picture, the way the
+    /// browser does (stream/switch.js): a second session with `opts` starts
+    /// unseen and unheard, and takes over with its first picture. For a lower
+    /// bitrate the line is struggling, so the old session lets go of it first
+    /// and its last picture stays up meanwhile. The outcome arrives as
+    /// [`ViewRequest::Switched`]. False when a switch is already under way.
+    pub fn switch(&mut self, rt: &tokio::runtime::Runtime, opts: StreamOptions, tag: u32) -> bool {
+        if self.switching.is_some() || self.outcome.is_some() {
+            return false;
         }
-        // The old session's events (its close among them) go nowhere now.
-        self.generation.fetch_add(1, Ordering::AcqRel);
-        rt.block_on(self.session.stop());
-        self.session = start_session(rt, opts.clone(), self.sink.clone(), self.notify.clone(), self.generation.clone())?;
-        self.sender = self.session.input();
-        let (pad_tx, pad_thread) = start_pads(self.input.clone(), self.sender.clone())?;
-        self.pad_tx = pad_tx;
-        self.pad_thread = Some(pad_thread);
-        self.opts = opts;
-        self.started = Instant::now();
-        self.up_at = None;
+        if opts.bitrate_kbps < self.opts.bitrate_kbps && self.up_at.is_some() {
+            self.release_session(rt.handle());
+        }
+        self.start_switch(rt.handle(), opts, tag, false);
+        true
+    }
+
+    pub fn is_switching(&self) -> bool {
+        self.switching.is_some()
+    }
+
+    fn start_switch(&mut self, rt: &tokio::runtime::Handle, mut opts: StreamOptions, tag: u32, restoring: bool) {
+        self.last_id += 1;
+        let id = self.last_id;
+        opts.volume = self.opts.volume.held();
+        opts.last_input = self.opts.last_input.clone();
+        opts.report_after = SWITCH_TIMEOUT;
+        // Behind a relay the direct routes have already lost.
+        if self.session.stats().with(|s| s.relay) {
+            opts.relay_hold = Duration::from_millis(250);
+        }
+        let sink = WindowSink::new(id, self.notify.clone());
+        let notify = self.notify.clone();
+        let start = start_session(opts.clone(), sink.clone(), notify.clone(), id);
+        rt.spawn(async move {
+            let result = start.await.map(Box::new).map_err(|e| format!("{e:#}"));
+            notify(StreamEvent::Started(id, result));
+        });
+        self.rt = Some(rt.clone());
+        self.switching = Some(Switching { id, tag, opts, sink, session: None, has_picture: false, deadline: Instant::now() + SWITCH_TIMEOUT, restoring });
+    }
+
+    /// Closes the session on screen; its last picture stays.
+    fn release_session(&mut self, rt: &tokio::runtime::Handle) {
+        if self.released {
+            return;
+        }
+        self.release_keys();
+        self.opts.volume.hold();
+        self.released = true;
+        let stop = self.session.stopper();
+        rt.spawn(async move {
+            // Its sound fades out first.
+            tokio::time::sleep(Duration::from_millis(40)).await;
+            stop.await;
+        });
+    }
+
+    /// The new session has a picture: it is the stream now.
+    fn take_over(&mut self) {
+        if !self.switching.as_ref().is_some_and(|s| s.has_picture && s.session.is_some()) {
+            return;
+        }
+        let (Some(next), Some(rt)) = (self.switching.take(), self.rt.clone()) else { return };
+        self.release_session(&rt);
+        self.session = *next.session.expect("checked");
+        self.sink = next.sink;
+        self.id = next.id;
+        self.opts = next.opts;
+        self.released = false;
         self.last_fatal = None;
-        Ok(())
+        self.up_at.get_or_insert_with(Instant::now);
+        self.sender = self.session.input();
+        if let Some(cc) = self.session.connection() {
+            self.with_input(|i| i.set_streamer_size(cc.width, cc.height));
+        }
+        let _ = self.pad_tx.send(PadCommand::Sender(self.sender.clone()));
+        let now = Instant::now();
+        self.pad_handoff = PAD_HANDOFF.iter().map(|d| now + *d).collect();
+        self.opts.volume.release();
+        self.requests.push(ViewRequest::Switched { tag: next.tag, ok: !next.restoring });
+        self.render();
+    }
+
+    /// The new session didn't make it: the old one just goes on, or, when it
+    /// was closed already, comes back at the quality it had.
+    fn switch_failed(&mut self, why: Outcome) {
+        let (Some(next), Some(rt)) = (self.switching.take(), self.rt.clone()) else { return };
+        log::warn!("the new session didn't take over: {}", why.message().unwrap_or_default());
+        if let Some(session) = &next.session {
+            rt.spawn(session.stopper());
+        }
+        if !self.released {
+            self.requests.push(ViewRequest::Switched { tag: next.tag, ok: false });
+            return;
+        }
+        let refused = matches!(&why, Outcome::Ended(code, _) if luma_stream::protocol::close_codes::is_deliberate(*code));
+        if next.restoring || refused {
+            self.finish(why);
+            return;
+        }
+        self.start_switch(&rt, self.opts.clone(), next.tag, true);
+    }
+
+    fn on_switching_event(&mut self, event: SessionEvent) {
+        match &event {
+            SessionEvent::Log { message, ty: Some(ty) } if format!("{ty:?}").starts_with("Fatal") => {
+                self.switch_failed(Outcome::Failed(message.clone()));
+            }
+            // It hasn't started for the user yet: that's take_over's to say.
+            SessionEvent::ConnectionComplete(_) => {}
+            _ => {
+                if let Some(why) = handle_event(&event, &mut None) {
+                    self.switch_failed(why);
+                }
+            }
+        }
     }
 
     /// Since when the picture is up (`None` while connecting).
@@ -282,13 +426,19 @@ impl StreamView {
         }
     }
 
-    /// When [`StreamView::tick`] next needs to run.
-    pub fn deadline(&self) -> Instant {
-        let limit = match (self.up_at, self.seconds) {
+    /// When the stream ends by itself.
+    fn time_limit(&self) -> Instant {
+        match (self.up_at, self.seconds) {
             (Some(up), Some(s)) => up + s,
             (Some(_), None) => Instant::now() + Duration::from_secs(3600),
             (None, _) => self.started + START_TIMEOUT,
-        };
+        }
+    }
+
+    /// When [`StreamView::tick`] next needs to run.
+    pub fn deadline(&self) -> Instant {
+        let limit = self.time_limit();
+        let limit = self.pad_handoff.iter().copied().chain(self.switching.as_ref().map(|s| s.deadline)).fold(limit, Instant::min);
         match self.esc_down_at {
             Some(at) if self.esc_hold_menu => limit.min(at + ESC_HOLD),
             _ => limit,
@@ -305,7 +455,19 @@ impl StreamView {
                 self.requests.push(ViewRequest::Menu);
             }
         }
-        if Instant::now() >= self.deadline() {
+        let now = Instant::now();
+        if self.pad_handoff.first().is_some_and(|at| now >= *at) {
+            self.pad_handoff.retain(|at| now < *at);
+            if let Some(packets) = self.with_input(|i| i.reannounce_controllers()) {
+                for p in packets {
+                    self.sender.send_untracked(p);
+                }
+            }
+        }
+        if self.switching.as_ref().is_some_and(|s| now >= s.deadline) {
+            self.switch_failed(Outcome::Failed(format!("the stream didn't start within {} s", SWITCH_TIMEOUT.as_secs())));
+        }
+        if now >= self.time_limit() {
             let outcome = if self.up_at.is_some() {
                 Outcome::Done
             } else {
@@ -322,6 +484,9 @@ impl StreamView {
         if let Some(t) = self.pad_thread.take() {
             let _ = t.join();
         }
+        if let Some(session) = self.switching.take().and_then(|s| s.session) {
+            rt.block_on(session.stop());
+        }
         rt.block_on(self.session.stop());
         let report = self.session.stats().report();
         let mut outcome = self.outcome.take().unwrap_or(Outcome::Done);
@@ -336,7 +501,13 @@ impl StreamView {
 
     pub fn handle(&mut self, event: StreamEvent) {
         match event {
-            StreamEvent::NewFrame => {
+            StreamEvent::NewFrame(id) if id != self.id => {
+                if let Some(next) = self.switching.as_mut().filter(|s| s.id == id) {
+                    next.has_picture = true;
+                    self.take_over();
+                }
+            }
+            StreamEvent::NewFrame(_) => {
                 self.sink.pending.store(false, Ordering::Release);
                 self.render();
             }
@@ -346,7 +517,28 @@ impl StreamView {
                     self.on_key(code, down);
                 }
             }
-            StreamEvent::Session(event) => {
+            StreamEvent::Started(id, result) => match (self.switching.as_mut().filter(|s| s.id == id), result) {
+                (Some(next), Ok(session)) => {
+                    next.session = Some(session);
+                    self.take_over();
+                }
+                (Some(_), Err(why)) => self.switch_failed(Outcome::Failed(why)),
+                // Given up on meanwhile.
+                (None, Ok(session)) => {
+                    if let Some(rt) = &self.rt {
+                        rt.spawn(session.stopper());
+                    }
+                }
+                (None, Err(_)) => {}
+            },
+            StreamEvent::Session(id, event) if id != self.id => {
+                if self.switching.as_ref().is_some_and(|s| s.id == id) {
+                    self.on_switching_event(event);
+                }
+            }
+            // Closed to make room for the next one: what it still says is old news.
+            StreamEvent::Session(..) if self.released => {}
+            StreamEvent::Session(_, event) => {
                 match &event {
                     SessionEvent::ConnectionComplete(cc) => {
                         self.with_input(|i| i.set_streamer_size(cc.width, cc.height));
@@ -361,7 +553,13 @@ impl StreamView {
                     _ => {}
                 }
                 if let Some(outcome) = handle_event(&event, &mut self.up_at) {
-                    self.finish(outcome);
+                    use luma_stream::protocol::close_codes;
+                    let refused = matches!(&outcome, Outcome::Ended(code, _) if close_codes::is_deliberate(*code) && *code != close_codes::MOVED);
+                    match (&self.switching, self.rt.clone()) {
+                        // The next session is on its way already.
+                        (Some(_), Some(rt)) if !refused => self.release_session(&rt),
+                        _ => self.finish(outcome),
+                    }
                 }
             }
         }
@@ -564,18 +762,13 @@ impl StreamView {
     }
 }
 
-/// Starts a session whose events reach `notify` while `generation` is still
-/// `mine` (a restarted stream's old session goes quiet).
-fn start_session(rt: &tokio::runtime::Runtime, opts: StreamOptions, sink: Arc<WindowSink>, notify: Notify, generation: Arc<AtomicU64>) -> Result<Session> {
-    let mine = generation.fetch_add(1, Ordering::AcqRel) + 1;
-    let mut session = rt.block_on(Session::start(opts, sink))?;
+/// Starts a session whose events reach `notify` with its number.
+async fn start_session(opts: StreamOptions, sink: Arc<WindowSink>, notify: Notify, id: u64) -> Result<Session> {
+    let mut session = Session::start(opts, sink).await?;
     let mut events = session.take_events();
-    rt.spawn(async move {
+    tokio::spawn(async move {
         while let Some(event) = events.recv().await {
-            if generation.load(Ordering::Acquire) != mine {
-                break;
-            }
-            notify(StreamEvent::Session(event));
+            notify(StreamEvent::Session(id, event));
         }
     });
     Ok(session)

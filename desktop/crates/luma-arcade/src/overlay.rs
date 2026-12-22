@@ -69,6 +69,12 @@ pub enum PageMessage {
         codec: Option<String>,
         #[serde(default)]
         preset: Option<String>,
+        /// Answered with `qualityResult` carrying the same number.
+        #[serde(default)]
+        id: Option<u32>,
+        /// Frames the host may queue (Video buffer).
+        #[serde(default)]
+        buffer: Option<u32>,
     },
     Fullscreen {
         on: bool,
@@ -331,6 +337,11 @@ pub fn state_message(live: bool, fullscreen: bool, width: u32, height: u32, fps:
     json!({ "type": "state", "live": live, "fullscreen": fullscreen, "width": width, "height": height, "fps": fps, "bitrate": bitrate, "codec": "h264" })
 }
 
+/// How the `quality` message `id` went, with what streams now.
+pub fn quality_result_message(id: u32, ok: bool, state: &Value) -> Value {
+    json!({ "type": "qualityResult", "id": id, "ok": ok, "width": state["width"], "height": state["height"], "fps": state["fps"], "bitrate": state["bitrate"] })
+}
+
 pub fn toggle_panel_message() -> Value {
     json!({ "type": "togglePanel" })
 }
@@ -379,7 +390,7 @@ mod tests {
         );
         assert_eq!(
             PageMessage::parse(r#"{"type":"quality","bitrate":6000,"fps":60,"width":1280,"height":720,"codec":"h264","preset":"low"}"#),
-            Some(PageMessage::Quality { bitrate: 6000, fps: 60, width: 1280, height: 720, codec: Some("h264".into()), preset: Some("low".into()) })
+            Some(PageMessage::Quality { bitrate: 6000, fps: 60, width: 1280, height: 720, codec: Some("h264".into()), preset: Some("low".into()), id: None, buffer: None })
         );
         assert_eq!(PageMessage::parse(r#"{"type":"key","down":true,"key":164,"modifiers":4}"#), Some(PageMessage::Key { down: true, key: 164, modifiers: 4 }));
         assert_eq!(PageMessage::parse(r#"{"type":"fullscreen","on":true}"#), Some(PageMessage::Fullscreen { on: true }));

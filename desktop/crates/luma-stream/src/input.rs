@@ -519,6 +519,25 @@ impl InputState {
         out
     }
 
+    /// `reannounceControllers`: a new session on the host learns of the pads
+    /// that already joined; each sends its whole state on its next poll.
+    pub fn reannounce_controllers(&mut self) -> Vec<Packet> {
+        let slots: Vec<u8> = (0..self.pads.len()).map(|id| self.host_slot(id)).collect();
+        let mut out = Vec::new();
+        for (pad, slot) in self.pads.iter_mut().zip(slots) {
+            if let Some(pad) = pad {
+                pad.old_state = GamepadState::default();
+                out.push((channel::CONTROLLERS, encode::controller_add(slot, pad_button::SUPPORTED, pad.capabilities)));
+            }
+        }
+        out
+    }
+
+    /// `controllerCount`: pads of this player in the game.
+    pub fn controller_count(&self) -> usize {
+        self.pads.iter().flatten().count()
+    }
+
     fn pad_id(&self, local_index: usize) -> Option<usize> {
         self.pads.iter().position(|p| p.map(|p| p.local_index) == Some(local_index))
     }

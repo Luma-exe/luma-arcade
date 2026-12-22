@@ -421,9 +421,9 @@ impl Shell {
             PageMessage::Exit | PageMessage::HandedOver => stream.end(),
             PageMessage::TookOver => {
                 let opts = stream.options().clone();
-                self.restart(opts);
+                self.switch(opts, None);
             }
-            PageMessage::Quality { bitrate, fps, width, height, .. } => {
+            PageMessage::Quality { bitrate, fps, width, height, id, buffer, .. } => {
                 let mut opts = stream.options().clone();
                 opts.bitrate_kbps = bitrate.clamp(500, 150_000);
                 opts.fps = fps.clamp(10, 240);
@@ -431,8 +431,11 @@ impl Shell {
                     opts.width = width;
                     opts.height = height;
                 }
+                if let Some(frames) = buffer {
+                    opts.video_frame_queue_size = frames.clamp(1, 10);
+                }
                 log::info!("quality: {}x{} {} fps {} kbps", opts.width, opts.height, opts.fps, opts.bitrate_kbps);
-                self.restart(opts);
+                self.switch(opts, id);
             }
             PageMessage::Fullscreen { on } => {
                 stream.set_fullscreen(on);
@@ -455,21 +458,32 @@ impl Shell {
         }
     }
 
-    fn restart(&mut self, opts: StreamOptions) {
+    /// Another quality for the running stream; the page hears how it went.
+    fn switch(&mut self, opts: StreamOptions, id: Option<u32>) {
         let Some(stream) = &mut self.stream else { return };
-        if let Err(e) = stream.restart(&self.rt, opts) {
-            log::warn!("restarting the stream: {e:#}");
-            stream.end();
-            self.post(&overlay::notify_message(&format!("Couldn't restart the stream: {e:#}"), "error"));
+        if !stream.switch(&self.rt, opts, id.unwrap_or(0)) {
+            self.on_switched(id.unwrap_or(0), false);
         }
+    }
+
+    fn on_switched(&mut self, id: u32, ok: bool) {
         self.stats_cursor = StatsCursor::default();
+        self.last_state = None;
         self.sync_state();
+        if id != 0 {
+            let state = self.state_message().unwrap_or_default();
+            self.post(&overlay::quality_result_message(id, ok, &state));
+        } else if !ok {
+            // An older page took the change for granted.
+            self.post(&overlay::notify_message("Couldn't switch to the new quality, so the stream kept its old one.", "error"));
+        }
     }
 
     fn on_view_request(&mut self, request: ViewRequest) {
         match request {
             ViewRequest::TogglePanel if self.panel.as_ref().is_some_and(|p| p.is_ready()) => self.post(&overlay::toggle_panel_message()),
             ViewRequest::TogglePanel | ViewRequest::Menu if self.fallback => self.show_menu(),
+            ViewRequest::Switched { tag, ok } => self.on_switched(tag, ok),
             _ => {}
         }
     }
