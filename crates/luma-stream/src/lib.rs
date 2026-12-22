@@ -20,3 +20,8 @@ pub mod signaling;
 pub mod stats;
 
 pub use session::{DecodedFrame, FrameSink, InputSender, NullSink, Session, SessionEvent, StreamOptions};
+
+/// Log filter directives that hide webrtc-rs warnings which are normal for
+/// this connection (simultaneous SCTP open, DTLS server name, early ICE
+/// pings). Append to an env_logger filter.
+pub const QUIET_LOGS: &str = "rtc_sctp::endpoint=error,rtc_dtls::config=error,rtc_ice::agent=error";

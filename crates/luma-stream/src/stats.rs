@@ -21,6 +21,10 @@ pub struct StatsInner {
     pub packets_lost: u64,
     pub audio_packets: u64,
     pub audio_underruns: u64,
+    /// Opus frames decoded, the loudest sample seen (0..1), the output device.
+    pub audio_decoded: u64,
+    pub audio_peak: f32,
+    pub audio_output: Option<String>,
     /// Last RTP packet of a frame received -> decoded, ms.
     pub receive_to_decoded_ms: Vec<f32>,
     /// Time inside the decoder, ms.
@@ -111,6 +115,10 @@ impl Stats {
                 video_bytes: s.video_bytes,
                 lost: s.packets_lost,
                 audio_packets: s.audio_packets,
+                audio_decoded: s.audio_decoded,
+                audio_peak: s.audio_peak,
+                audio_output: s.audio_output.clone(),
+                audio_underruns: s.audio_underruns,
                 receive_to_decoded: summarize(&s.receive_to_decoded_ms),
                 decode: summarize(&s.decode_ms),
                 receive_to_present: summarize(&s.receive_to_present_ms),
@@ -139,6 +147,10 @@ pub struct Report {
     pub video_bytes: u64,
     pub lost: u64,
     pub audio_packets: u64,
+    pub audio_decoded: u64,
+    pub audio_peak: f32,
+    pub audio_output: Option<String>,
+    pub audio_underruns: u64,
     pub receive_to_decoded: Summary,
     pub decode: Summary,
     pub receive_to_present: Summary,

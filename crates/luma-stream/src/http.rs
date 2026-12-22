@@ -159,6 +159,24 @@ pub async fn apps(http: &reqwest::Client, urls: &ServerUrls, session: &str, host
     Ok(res.json().await?)
 }
 
+/// `POST /stream/luma-api/seats/claim`: a free extra seat for "Start a new
+/// session" (stream.js:135-150). Answers `{hostId, name, ...}`.
+pub async fn claim_seat(http: &reqwest::Client, urls: &ServerUrls, session: &str) -> Result<serde_json::Value> {
+    let res = http
+        .post(urls.luma_api("/seats/claim"))
+        .header("Cookie", cookie_header(session))
+        .header("Origin", urls.origin_header())
+        .send()
+        .await?;
+    let status = res.status();
+    let body: serde_json::Value = res.json().await.unwrap_or_default();
+    if !status.is_success() {
+        let why = body.get("error").and_then(|e| e.as_str()).map(str::to_string).unwrap_or_else(|| format!("HTTP {status}"));
+        bail!("{why}");
+    }
+    Ok(body)
+}
+
 /// The activity report body (static/component/activity.js:178-185).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]

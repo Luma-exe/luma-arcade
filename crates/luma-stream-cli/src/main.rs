@@ -5,6 +5,7 @@
 //! With --window: shows the stream, plays audio and sends keyboard, mouse
 //! and controllers.
 
+mod probe;
 mod window;
 
 use std::process::ExitCode;
@@ -75,6 +76,10 @@ pub struct Args {
     /// Check the window/GPU path without a server: draw colour bars.
     #[arg(long, hide = true)]
     renderer_self_test: bool,
+    /// Headless: move the host's mouse pointer (no clicks or keys) and check
+    /// the move shows up in the video, to prove input arrives.
+    #[arg(long)]
+    probe_input: bool,
 }
 
 fn main() -> ExitCode {
@@ -84,7 +89,7 @@ fn main() -> ExitCode {
         1 => "debug",
         _ => "trace",
     };
-    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or(format!("warn,luma_stream={level},luma_stream_cli={level}")))
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or(format!("warn,{},luma_stream={level},luma_view={level},luma_stream_cli={level}", luma_stream::QUIET_LOGS)))
         .format_timestamp_millis()
         .init();
     match run(args) {
@@ -125,7 +130,7 @@ fn run(args: Args) -> Result<u8> {
     if args.window {
         window::run(rt, opts, args.seconds.map(Duration::from_secs))
     } else {
-        rt.block_on(headless(opts, Duration::from_secs(args.seconds.unwrap_or(10))))
+        rt.block_on(headless(opts, Duration::from_secs(args.seconds.unwrap_or(10)), args.probe_input))
     }
 }
 
@@ -178,10 +183,13 @@ fn serde_json_pretty(v: &serde_json::Value) -> String {
     serde_json::to_string_pretty(v).unwrap_or_default()
 }
 
-async fn headless(opts: StreamOptions, seconds: Duration) -> Result<u8> {
+async fn headless(opts: StreamOptions, seconds: Duration, probe_input: bool) -> Result<u8> {
     let started = Instant::now();
-    let mut session = Session::start(opts, Arc::new(NullSink)).await?;
+    let probe_sink = Arc::new(probe::ProbeSink::default());
+    let sink: Arc<dyn luma_stream::FrameSink> = if probe_input { probe_sink.clone() } else { Arc::new(NullSink) };
+    let mut session = Session::start(opts, sink).await?;
     let mut up_at: Option<Instant> = None;
+    let mut probe: Option<tokio::task::JoinHandle<String>> = None;
     let outcome = loop {
         let deadline = match up_at {
             Some(t) => t + seconds,
@@ -193,6 +201,15 @@ async fn headless(opts: StreamOptions, seconds: Duration) -> Result<u8> {
                 if let Some(outcome) = handle_event(&event, &mut up_at) {
                     break outcome;
                 }
+                if probe_input && probe.is_none() && up_at.is_some() {
+                    if let Some(cc) = session.connection() {
+                        let (sink, input) = (probe_sink.clone(), session.input());
+                        probe = Some(tokio::spawn(async move {
+                            tokio::time::sleep(Duration::from_secs(3)).await;
+                            probe::run(sink, input, (cc.width, cc.height)).await
+                        }));
+                    }
+                }
             }
             _ = tokio::time::sleep_until(deadline.into()) => {
                 if up_at.is_some() {
@@ -202,9 +219,19 @@ async fn headless(opts: StreamOptions, seconds: Duration) -> Result<u8> {
             }
         }
     };
+    let probe_result = match probe {
+        Some(p) if p.is_finished() => p.await.ok(),
+        Some(p) => {
+            p.abort();
+            Some("input probe: didn't finish (stream too short?)".to_string())
+        }
+        None => None,
+    };
     session.stop().await;
     let report = session.stats().report();
     print_report(&report, up_at.map(|t| t.elapsed()), false);
+    if let Some(line) = probe_result {
+        println!("{line}");
+    }
     Ok(outcome_code(&outcome))
 }
-

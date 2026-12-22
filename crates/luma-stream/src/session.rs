@@ -465,6 +465,16 @@ async fn create_peer(shared: &Arc<Shared>, ice_servers: &[IceServer]) -> Result<
     Ok(Arc::new(peer))
 }
 
+/// A remote candidate on loopback / link-local: we never gather on those,
+/// so every check to it fails (os error 10049).
+pub fn remote_candidate_usable(candidate: &str) -> bool {
+    // candidate:<foundation> <component> <proto> <priority> <address> <port> typ ...
+    match candidate.split_whitespace().nth(4).and_then(|a| a.parse::<std::net::IpAddr>().ok()) {
+        Some(ip) => crate::ice::usable(ip),
+        None => true, // mDNS names etc.
+    }
+}
+
 fn is_relay(candidate: &str) -> bool {
     candidate.split_whitespace().collect::<Vec<_>>().windows(2).any(|w| w[0] == "typ" && w[1] == "relay")
 }
@@ -535,7 +545,7 @@ fn add_remote_candidate_after(shared: &Arc<Shared>, candidate: IceCandidate, del
             tokio::time::sleep(delay).await;
         }
         let Some(peer) = weak.upgrade().and_then(|s| s.peer()) else { return };
-        if candidate.candidate.is_empty() {
+        if candidate.candidate.is_empty() || !remote_candidate_usable(&candidate.candidate) {
             return;
         }
         let init = RTCIceCandidateInit {
@@ -887,6 +897,7 @@ fn audio_thread(shared: Arc<Shared>, packets: std::sync::mpsc::Receiver<(u16, by
     let mut player = match AudioPlayer::new(layout.sample_rate, decoder.channels()) {
         Ok(p) => {
             log::info!("audio output: {}", p.device_description());
+            shared.stats.with(|s| s.audio_output = Some(p.device_description()));
             Some(p)
         }
         Err(e) => {
@@ -911,6 +922,14 @@ fn audio_thread(shared: Arc<Shared>, packets: std::sync::mpsc::Receiver<(u16, by
         last_seq = Some(seq);
         match decoder.decode(Some(&payload)) {
             Ok(pcm) => {
+                let peak = pcm.iter().fold(0f32, |m, s| m.max(s.abs()));
+                shared.stats.with(|s| {
+                    s.audio_decoded += 1;
+                    s.audio_peak = s.audio_peak.max(peak);
+                    if let Some(p) = player.as_ref() {
+                        s.audio_underruns = p.underruns();
+                    }
+                });
                 if let Some(p) = player.as_mut() {
                     p.push(pcm);
                 }

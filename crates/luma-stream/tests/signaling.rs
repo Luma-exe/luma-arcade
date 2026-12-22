@@ -201,3 +201,12 @@ a=candidate:3 1 udp 16777215 203.0.113.5 3479 typ relay raddr 0.0.0.0 rport 0\r\
     assert_eq!(held[1].sdp_mid.as_deref(), Some("1"));
     assert_eq!(held[1].sdp_mline_index, Some(1));
 }
+
+#[test]
+fn loopback_remote_candidates_are_skipped() {
+    use luma_stream::session::remote_candidate_usable;
+    assert!(!remote_candidate_usable("candidate:1 1 udp 2130706431 127.0.0.1 59939 typ host"));
+    assert!(!remote_candidate_usable("candidate:1 1 udp 2130706431 169.254.3.4 59939 typ host"));
+    assert!(remote_candidate_usable("candidate:1 1 udp 2130706431 192.168.0.148 59930 typ host"));
+    assert!(remote_candidate_usable("candidate:1 1 udp 2130706431 abcd-1234.local 59930 typ host"));
+}
