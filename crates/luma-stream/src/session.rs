@@ -639,7 +639,9 @@ impl PeerConnectionEventHandler for Handler {
 
     async fn on_track(&self, track: Arc<dyn TrackRemote>) {
         let Some(shared) = self.shared.upgrade() else { return };
-        match track.kind().await {
+        let kind = track.kind().await;
+        log::debug!("on_track: kind {kind:?}, id {:?}, ssrcs {:?}", track.track_id().await, track.ssrcs().await);
+        match kind {
             RtpCodecKind::Video => {
                 tokio::spawn(video_task(shared, track));
             }
@@ -650,7 +652,7 @@ impl PeerConnectionEventHandler for Handler {
                     tokio::spawn(async move { while track.poll().await.is_some() {} });
                 }
             }
-            _ => {}
+            other => log::warn!("ignoring a {other:?} track"),
         }
     }
 }

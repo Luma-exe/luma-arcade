@@ -91,6 +91,7 @@ The report at the end:
 | last packet->decoded | From the frame's last RTP packet arriving to the decoded picture (avg / p90 / max) |
 | decode | Decoder time per frame |
 | last packet->present | (window) From the last RTP packet to the frame being presented |
+| audio | Opus packets received and decoded, the loudest sample, the output device |
 
 Window controls: click to capture the mouse (relative movement, like the
 browser's pointer lock); **Ctrl+Alt+Shift+Q** releases it; **F11** toggles
@@ -100,6 +101,15 @@ session on the host, never the game).
 
 Exit codes: 0 done, 1 failure, 2 Luma ended the stream on purpose (4xxx
 close: no access, PC in use, out of time, kicked, moved), 3 any other close.
+
+`audio: 0 packets` means the host sent none: Sunshine only sends audio
+while some app on the host has an audio stream open (an idle desktop, or a
+front end with its sounds off, is silent on the wire). Audio starts by
+itself as soon as something plays.
+
+`--probe-input` also sends 20 pointer moves and a Shift press/release on
+the reliable input channels and reports how many bytes the host's SCTP
+stack has acknowledged.
 
 `luma-stream-cli --renderer-self-test` checks the GPU path without a server
 (draws colour bars for 3 s). `--probe-input` (headless) moves the host's

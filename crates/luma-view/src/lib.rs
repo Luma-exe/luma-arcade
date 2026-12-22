@@ -124,6 +124,11 @@ pub fn print_report(r: &Report, streamed: Option<Duration>, window: bool) {
         r.audio_output.as_deref().unwrap_or("none"),
         r.audio_underruns
     );
+    if r.audio_packets == 0 && r.frames > 0 {
+        // The host only sends audio while something plays on it: Sunshine's
+        // loopback capture yields nothing when no app has an audio stream open.
+        println!("                     (the host sent no audio: nothing was playing on it)");
+    }
     let s = |name: &str, v: &luma_stream::stats::Summary| {
         println!("{name:<21}avg {:.2} ms, p90 {:.2} ms, max {:.2} ms ({} frames)", v.avg, v.p90, v.max, v.count);
     };
