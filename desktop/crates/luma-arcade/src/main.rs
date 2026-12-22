@@ -443,6 +443,7 @@ impl Shell {
             }
             PageMessage::Key { down, key, modifiers } => stream.send_key(down, key, modifiers),
             PageMessage::ReleaseKeys => stream.release_all_keys(),
+            PageMessage::WindowsKey { locked } => stream.set_windows_key_blocked(locked),
             PageMessage::Volume { level } => {
                 stream.options().volume.set(level / 100.0);
                 let level = level.clamp(0.0, 100.0).round() as u8;

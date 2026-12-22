@@ -84,6 +84,10 @@ pub enum PageMessage {
     HandedOver,
     TookOver,
     FocusGame,
+    /// The Windows key switch: `locked` keeps the key off the PC.
+    WindowsKey {
+        locked: bool,
+    },
     /// The volume slider and Mute: 0-100.
     Volume {
         level: f32,
@@ -380,6 +384,7 @@ mod tests {
         assert_eq!(PageMessage::parse(r#"{"type":"key","down":true,"key":164,"modifiers":4}"#), Some(PageMessage::Key { down: true, key: 164, modifiers: 4 }));
         assert_eq!(PageMessage::parse(r#"{"type":"fullscreen","on":true}"#), Some(PageMessage::Fullscreen { on: true }));
         assert_eq!(PageMessage::parse(r#"{"type":"volume","level":35}"#), Some(PageMessage::Volume { level: 35.0 }));
+        assert_eq!(PageMessage::parse(r#"{"type":"windowsKey","locked":false}"#), Some(PageMessage::WindowsKey { locked: false }));
         for t in ["exit", "keyboard", "releaseKeys", "handedOver", "tookOver", "focusGame"] {
             assert!(PageMessage::parse(&format!(r#"{{"type":"{t}"}}"#)).is_some(), "{t}");
         }

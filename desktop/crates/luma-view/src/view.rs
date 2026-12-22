@@ -19,6 +19,7 @@ use winit::event_loop::ActiveEventLoop;
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{CursorGrabMode, Fullscreen, Icon, Window, WindowId};
 
+use crate::keyhook::KeyboardHook;
 use crate::gamepad::{self, PadCommand};
 use crate::render::{letterbox, Gpu};
 use crate::{handle_event, Outcome, START_TIMEOUT};
@@ -27,6 +28,9 @@ use crate::{handle_event, Outcome, START_TIMEOUT};
 pub enum StreamEvent {
     NewFrame,
     Session(SessionEvent),
+    /// A key Windows would have kept (Alt+Tab, the Windows key) while the
+    /// game has the input.
+    SystemKey { code: KeyCode, down: bool },
 }
 
 /// Wakes the event loop (usually an `EventLoopProxy::send_event`).
@@ -104,6 +108,8 @@ pub struct StreamView {
     web_input: bool,
     esc_hold_menu: bool,
     esc_down_at: Option<Instant>,
+    /// Alive exactly while the game has the mouse.
+    keyboard_hook: Option<KeyboardHook>,
 }
 
 impl StreamView {
@@ -152,6 +158,7 @@ impl StreamView {
             web_input: false,
             esc_hold_menu: false,
             esc_down_at: None,
+            keyboard_hook: None,
         };
         if view.fullscreen {
             this.toggle_fullscreen();
@@ -221,6 +228,13 @@ impl StreamView {
         if let Some(Some(packet)) = self.with_input(|i| i.key(down, vk, mods)) {
             self.sender.send(packet);
         }
+    }
+
+    /// Whether the Windows key stays off the PC (it opens the Start menu over
+    /// the game). Either way this PC doesn't act on it while the game has the
+    /// input.
+    pub fn set_windows_key_blocked(&mut self, blocked: bool) {
+        self.with_input(|i| i.block_windows_key = blocked);
     }
 
     /// Lets go of every key the host holds.
@@ -326,6 +340,12 @@ impl StreamView {
                 self.sink.pending.store(false, Ordering::Release);
                 self.render();
             }
+            StreamEvent::SystemKey { code, down } => {
+                // One still on its way when the input was given up.
+                if self.captured && !self.web_input {
+                    self.on_key(code, down);
+                }
+            }
             StreamEvent::Session(event) => {
                 match &event {
                     SessionEvent::ConnectionComplete(cc) => {
@@ -383,7 +403,10 @@ impl StreamView {
             window.set_cursor_visible(false);
             self.with_input(|i| i.mouse_mode = MouseMode::Relative);
             window.set_title("Luma Arcade (Ctrl+Alt+Shift+Q releases the mouse)");
+            let notify = self.notify.clone();
+            self.keyboard_hook = window_handle(&window).and_then(|h| KeyboardHook::install(h, move |code, down| notify(StreamEvent::SystemKey { code, down })));
         } else {
+            self.keyboard_hook = None;
             let _ = window.set_cursor_grab(CursorGrabMode::None);
             window.set_cursor_visible(true);
             self.with_input(|i| i.mouse_mode = MouseMode::Follow);
@@ -556,6 +579,14 @@ fn start_session(rt: &tokio::runtime::Runtime, opts: StreamOptions, sink: Arc<Wi
         }
     });
     Ok(session)
+}
+
+fn window_handle(window: &Window) -> Option<isize> {
+    use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+    match window.window_handle().ok()?.as_raw() {
+        RawWindowHandle::Win32(h) => Some(h.hwnd.get()),
+        _ => None,
+    }
 }
 
 fn start_pads(input: Arc<Mutex<InputState>>, sender: InputSender) -> Result<(std_mpsc::Sender<PadCommand>, JoinHandle<()>)> {
