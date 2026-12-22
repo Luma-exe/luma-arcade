@@ -1,9 +1,9 @@
-# Luma Arcade Desktop
+# Luma Arcade for Windows (desktop app)
 
-A Windows app for playing on a [Luma Arcade](https://github.com/Luma-exe/luma-arcade) server, next to the browser version.
+A Windows app for playing on a Luma Arcade server, next to the browser version. Part of [Luma Arcade](../README.md).
 Sign in, see your PCs and games exactly as on the website, and play with less delay.
 
-**[Download the latest LumaArcade.exe](https://github.com/Luma-exe/luma-arcade-desktop/releases)**: Windows 10 or 11, 64-bit. No install needed: run it, type your Luma Arcade address, sign in.
+**[Download the latest LumaArcade.exe](https://github.com/Luma-exe/luma-arcade/releases?q=desktop)**: Windows 10 or 11, 64-bit. No install needed: run it, type your Luma Arcade address, sign in.
 
 On a test stream it put frames on screen in about 6 ms after they arrived, against about 19 ms in Microsoft Edge on the same stream.
 Early preview: Windows may warn about an unknown publisher (the exe isn't code-signed yet).

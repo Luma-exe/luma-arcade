@@ -46,6 +46,10 @@ Free and open source. Runs on your own Windows gaming PC, set up by a one-click 
 | **Game tracking** | Play history per person and per game, a weekly summary and Discord alerts. |
 | **Host health** | One screen that checks Sunshine, encoders, drivers, the virtual display, saves and backups - with fixes where it can, and a **Copy diagnostics** button for bug reports. |
 
+## Windows app (preview)
+
+Players can also use **Luma Arcade for Windows** instead of a browser: same sign-in, same PCs and games, and less delay (on a test stream, about 6 ms from a frame arriving to it being on screen, against about 19 ms in Edge). Download `LumaArcade.exe` from the [desktop releases](https://github.com/Luma-exe/luma-arcade/releases?q=desktop), run it and type your Luma Arcade address. It's an early preview and not code-signed yet. Source and details: [desktop/](desktop/README.md).
+
 ## Play on your phone
 
 No controller? Phones and tablets get **on-screen controls**, with layouts for Xbox, PlayStation and more, and special ones for racing (analog pedals, tilt to steer) and shooters (swipe to look). Drag any button to where your thumbs want it, and save your own layouts.
