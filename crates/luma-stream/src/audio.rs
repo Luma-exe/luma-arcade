@@ -32,6 +32,8 @@ pub struct OpusDecoder {
     raw: *mut audiopus_sys::OpusMSDecoder,
     channels: usize,
     pcm: Vec<f32>,
+    /// Samples per channel in the last good frame: how much PLC fills in.
+    last_frame: usize,
 }
 
 // The decoder is only ever used from one thread at a time.
@@ -63,7 +65,7 @@ impl OpusDecoder {
         }
         // 120 ms is the longest Opus frame.
         let max_samples = layout.sample_rate as usize * 120 / 1000;
-        Ok(Self { raw, channels, pcm: vec![0.0; max_samples * channels] })
+        Ok(Self { raw, channels, pcm: vec![0.0; max_samples * channels], last_frame: (layout.samples_per_frame.max(120) as usize).min(max_samples) })
     }
 
     pub fn channels(&self) -> usize {
@@ -73,14 +75,18 @@ impl OpusDecoder {
     /// Decodes one packet to interleaved f32; `None` = packet loss
     /// concealment for one frame.
     pub fn decode(&mut self, packet: Option<&[u8]>) -> Result<&[f32]> {
-        let max_frame = (self.pcm.len() / self.channels) as c_int;
-        let (ptr, len) = match packet {
-            Some(p) => (p.as_ptr(), p.len() as i32),
-            None => (std::ptr::null(), 0),
+        // With no packet, Opus conceals exactly `frame_size` samples, so
+        // ask for one frame's worth, not the whole buffer.
+        let (ptr, len, max_frame) = match packet {
+            Some(p) => (p.as_ptr(), p.len() as i32, (self.pcm.len() / self.channels) as c_int),
+            None => (std::ptr::null(), 0, self.last_frame as c_int),
         };
         let n = unsafe { audiopus_sys::opus_multistream_decode_float(self.raw, ptr, len, self.pcm.as_mut_ptr(), max_frame, 0) };
         if n < 0 {
             return Err(anyhow!("opus decode failed ({n})"));
+        }
+        if packet.is_some() && n > 0 {
+            self.last_frame = n as usize;
         }
         Ok(&self.pcm[..n as usize * self.channels])
     }

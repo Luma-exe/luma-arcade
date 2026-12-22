@@ -1,0 +1,129 @@
+{
+  "_comment": "Hand-made RTP H.264 payloads (RFC 6184, packetization-mode 1) and the Annex-B each sequence must depacketize to. Hex strings.",
+  "cases": [
+    {
+      "name": "single NAL unit (IDR slice)",
+      "payloads": [
+        "6588aabbcc"
+      ],
+      "annexb": "000000016588aabbcc",
+      "nal_types": [
+        5
+      ]
+    },
+    {
+      "name": "single NAL unit (non-IDR slice)",
+      "payloads": [
+        "419a0102"
+      ],
+      "annexb": "00000001419a0102",
+      "nal_types": [
+        1
+      ]
+    },
+    {
+      "name": "STAP-A with SPS + PPS",
+      "payloads": [
+        "78000a6742c028d900780227e5000468ce3c80"
+      ],
+      "annexb": "000000016742c028d900780227e50000000168ce3c80",
+      "nal_types": [
+        7,
+        8
+      ]
+    },
+    {
+      "name": "STAP-A with SPS + PPS + IDR",
+      "payloads": [
+        "7800046742c028000268ce0003658801"
+      ],
+      "annexb": "000000016742c0280000000168ce00000001658801",
+      "nal_types": [
+        7,
+        8,
+        5
+      ]
+    },
+    {
+      "name": "FU-A: IDR split in three",
+      "payloads": [
+        "7c85010203",
+        "7c05040506",
+        "7c450708"
+      ],
+      "annexb": "00000001650102030405060708",
+      "nal_types": [
+        5
+      ]
+    },
+    {
+      "name": "FU-A: non-IDR slice with NRI 2, in two",
+      "payloads": [
+        "5c819a01",
+        "5c41ff"
+      ],
+      "annexb": "00000001419a01ff",
+      "nal_types": [
+        1
+      ]
+    },
+    {
+      "name": "STAP-A then FU-A (SPS/PPS, then a fragmented IDR)",
+      "payloads": [
+        "7800046742c028000268ce",
+        "7c85aa",
+        "7c45bb"
+      ],
+      "annexb": "000000016742c0280000000168ce0000000165aabb",
+      "nal_types": [
+        7,
+        8,
+        5
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "name": "empty payload",
+      "payloads": [
+        ""
+      ],
+      "error": "Empty"
+    },
+    {
+      "name": "FU-A continuation without its start",
+      "payloads": [
+        "7c05010203"
+      ],
+      "error": "FuWithoutStart"
+    },
+    {
+      "name": "STAP-A length past the end",
+      "payloads": [
+        "7800056742"
+      ],
+      "error": "Truncated"
+    },
+    {
+      "name": "STAP-A with only a header",
+      "payloads": [
+        "78"
+      ],
+      "error": "Truncated"
+    },
+    {
+      "name": "FU-A with no FU header",
+      "payloads": [
+        "7c"
+      ],
+      "error": "Truncated"
+    },
+    {
+      "name": "FU-B is not used by WebRTC",
+      "payloads": [
+        "7d850102"
+      ],
+      "error": "Unsupported"
+    }
+  ]
+}

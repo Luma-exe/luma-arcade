@@ -35,6 +35,15 @@ pub enum DepacketizeError {
     Unsupported(u8),
 }
 
+/// Whether a payload begins with an SPS (alone, or first in a STAP-A).
+pub fn starts_with_sps(payload: &[u8]) -> bool {
+    match payload.first().map(|h| h & 0x1F) {
+        Some(NAL_SPS) => true,
+        Some(NAL_STAP_A) => payload.get(3).is_some_and(|h| h & 0x1F == NAL_SPS),
+        _ => false,
+    }
+}
+
 /// State carried between the FU-A fragments of one NAL unit.
 #[derive(Debug, Default, Clone)]
 pub struct FuState {
@@ -62,6 +71,9 @@ pub fn depacketize(payload: &[u8], fu: &mut FuState, out: &mut Vec<u8>) -> Resul
         }
         NAL_STAP_A => {
             fu.reset();
+            if payload.len() < 3 {
+                return Err(DepacketizeError::Truncated("STAP-A"));
+            }
             let mut rest = &payload[1..];
             while !rest.is_empty() {
                 if rest.len() < 2 {
@@ -234,6 +246,11 @@ impl FrameAssembler {
         }
         let mut events = Vec::new();
         match self.next {
+            None if self.buffer.is_empty() && starts_with_sps(&packet.payload) => {
+                // The very first packet opens a key frame (SPS first, as the
+                // server's packetizer sends it): start right here.
+                self.next = Some(ext);
+            }
             None => {
                 // Not synced yet: start after the first marker seen (the
                 // stream may have been joined mid-frame).
