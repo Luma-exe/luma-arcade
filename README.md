@@ -1,6 +1,16 @@
 # Luma Arcade Desktop
 
-The streaming engine of a native Windows client for Luma Arcade.
+A Windows app for playing on a [Luma Arcade](https://github.com/Luma-exe/luma-arcade) server, next to the browser version.
+Sign in, see your PCs and games exactly as on the website, and play with less delay.
+
+**[Download the latest LumaArcade.exe](https://github.com/Luma-exe/luma-arcade-desktop/releases/latest)**: Windows 10 or 11, 64-bit. No install needed: run it, type your Luma Arcade address, sign in.
+
+On a test stream it put frames on screen in about 6 ms after they arrived, against about 19 ms in Microsoft Edge on the same stream.
+Early preview: Windows may warn about an unknown publisher (the exe isn't code-signed yet).
+
+## How it works
+
+The streaming engine below is a native client for Luma Arcade.
 
 It connects to a Luma Arcade server exactly the way the browser does: same
 `mlSession` sign-in cookie, same control WebSocket through Luma's `/stream`
