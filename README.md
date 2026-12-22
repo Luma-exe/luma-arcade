@@ -9,7 +9,8 @@ No app to install, no account needed - like a Jackbox room code, but for any gam
 
 Free and open source. Runs on your own Windows gaming PC, set up by a one-click installer - and now on Linux, as an early beta.
 
-<a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe"><img src="https://img.shields.io/badge/Download_for_Windows-LumaArcadeSetup.exe-1f6fd1?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" height="44"></a>
+<a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe"><img src="https://img.shields.io/badge/Host_games_from_your_PC-LumaArcadeSetup.exe-1f6fd1?style=for-the-badge&logo=windows&logoColor=white" alt="Host games from your PC: LumaArcadeSetup.exe" height="44"></a>
+<a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe"><img src="https://img.shields.io/badge/Play_on_someone's_arcade-LumaArcadePlayer.exe-3a7d0a?style=for-the-badge&logo=windows&logoColor=white" alt="Play on someone's arcade: LumaArcadePlayer.exe" height="44"></a>
 
 <sub>Windows 10, 11 or Server, 64-bit · [Linux (early beta)](#linux-early-beta) · [All releases](https://github.com/Luma-exe/luma-arcade/releases) · [What you need](#what-you-need)</sub>
 
@@ -46,9 +47,18 @@ Free and open source. Runs on your own Windows gaming PC, set up by a one-click 
 | **Game tracking** | Play history per person and per game, a weekly summary and Discord alerts. |
 | **Host health** | One screen that checks Sunshine, encoders, drivers, the virtual display, saves and backups - with fixes where it can, and a **Copy diagnostics** button for bug reports. |
 
-## Windows app (preview)
+## Which download do I need?
 
-Players can also use **Luma Arcade for Windows** instead of a browser: same sign-in, same PCs and games, and less delay (on a test stream, about 6 ms from a frame arriving to it being on screen, against about 19 ms in Edge). Download `LumaArcade.exe` from the [desktop releases](https://github.com/Luma-exe/luma-arcade/releases?q=desktop), run it and type your Luma Arcade address. It's an early preview and not code-signed yet. Source and details: [desktop/](desktop/README.md).
+| You want to | Download | Put it on |
+|---|---|---|
+| **Host:** share your PC's games | [`LumaArcadeSetup.exe`](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe) (Windows) | The gaming PC |
+| **Host on Linux** (early beta) | [`install.sh`](#linux-early-beta), which fetches `LumaArcade-linux.tar.gz` | The gaming PC |
+| **Play** on an arcade that's already set up | Nothing: open its address in a browser | Any device |
+| **Play with less delay** on Windows (preview) | [`LumaArcadePlayer.exe`](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe) | The PC you play on |
+
+### The Windows player app (preview)
+
+`LumaArcadePlayer.exe` is for players, not for hosting. Run it (there's nothing to install), type the arcade's address and sign in: same account, same PCs and games as the website. On a test stream it put frames on screen about 6 ms after they arrived, against about 19 ms in Edge. It isn't code-signed yet, so Windows may warn about an unknown publisher. Source and details: [desktop/](desktop/README.md).
 
 ## Play on your phone
 
@@ -246,6 +256,10 @@ npm test             # the server's test suite
 ```
 
 Point the `moonlightWebStreamPath` setting at a moonlight-web-stream build, open `http://localhost:7777` and sign in with a moonlight-web-stream account (an admin one for Settings). For a production-style run: `npm run build && npm run start`. The port is a setting, 7777 by default.
+
+### Building a release
+
+`npm run package:release` builds everything a release needs into `installer/output`: the Windows installer, the Linux bundle, the player app (needs Rust, CMake and the MSVC build tools) and one `SHA256SUMS.txt`.
 
 ### Building the installer
 
