@@ -174,19 +174,41 @@ pub struct Report {
 /// Interarrival jitter of an RTP stream (RFC 3550, 6.4.1).
 #[derive(Default)]
 pub struct Jitter {
+    first: Option<Instant>,
     last: Option<(Instant, u32)>,
+    /// Sent since the first packet, by the timestamps, in ms.
+    sent_ms: f64,
     ms: f64,
 }
 
 impl Jitter {
-    /// One packet; `clock_rate` in Hz. Returns the jitter so far in ms.
+    /// One packet; `clock_rate` in Hz. Returns the jitter so far in ms. Like
+    /// browsers, only the first packet of each frame counts.
     pub fn packet(&mut self, at: Instant, timestamp: u32, clock_rate: f64) -> f64 {
-        if let Some((last_at, last_ts)) = self.last {
-            let arrived = at.saturating_duration_since(last_at).as_secs_f64() * 1000.0;
-            let sent = timestamp.wrapping_sub(last_ts) as i32 as f64 * 1000.0 / clock_rate;
-            self.ms += ((arrived - sent).abs() - self.ms) / 16.0;
+        let first = *self.first.get_or_insert(at);
+        let Some((last_at, last_ts)) = self.last else {
+            self.last = Some((at, timestamp));
+            return self.ms;
+        };
+        if timestamp == last_ts {
+            return self.ms;
         }
         self.last = Some((at, timestamp));
+        let arrived = at.saturating_duration_since(last_at).as_secs_f64() * 1000.0;
+        let mut sent = timestamp.wrapping_sub(last_ts) as i32 as f64 * 1000.0 / clock_rate;
+        self.sent_ms += sent;
+        // The streaming server's video timestamps can run many times faster
+        // than the clock they claim, which would read as constant jitter.
+        // Over a second and more, both clocks have to agree.
+        let elapsed = at.saturating_duration_since(first).as_secs_f64() * 1000.0;
+        if elapsed < 1000.0 || self.sent_ms <= 0.0 {
+            return self.ms;
+        }
+        let scale = elapsed / self.sent_ms;
+        if !(0.5..2.0).contains(&scale) {
+            sent *= scale;
+        }
+        self.ms += ((arrived - sent).abs() - self.ms) / 16.0;
         self.ms
     }
 }
@@ -206,7 +228,11 @@ mod tests {
         assert!(even < 0.001, "{even}");
         // Alternately 8 ms late: settles near 8 ms.
         let mut j = Jitter::default();
-        let uneven = (0..200).map(|i| j.packet(at(i * 10 + (i % 2) * 8), i as u32 * 900, 90000.0)).last().unwrap();
+        let uneven = (0..400).map(|i| j.packet(at(i * 10 + (i % 2) * 8), i as u32 * 900, 90000.0)).last().unwrap();
         assert!((uneven - 8.0).abs() < 0.1, "{uneven}");
+        // Timestamps on a clock 11 times too fast: still none.
+        let mut j = Jitter::default();
+        let fast = (0..200).map(|i| j.packet(at(i * 10), i as u32 * 900 * 11, 90000.0)).last().unwrap();
+        assert!(fast < 0.1, "{fast}");
     }
 }
