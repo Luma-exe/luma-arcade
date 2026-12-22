@@ -158,6 +158,12 @@ impl InputSender {
         }
     }
 
+    /// Sends without counting it as player input (a pad's state can change
+    /// by drift; the caller decides what counts, like activity.js does).
+    pub fn send_untracked(&self, packet: Packet) {
+        let _ = self.tx.send(packet);
+    }
+
     /// Count something as player input without sending anything.
     pub fn touch(&self) {
         if let Ok(mut t) = self.last_input.lock() {
@@ -298,6 +304,13 @@ impl Session {
 
     pub fn input(&self) -> InputSender {
         self.input.clone()
+    }
+
+    /// Takes the event stream (to hand it to another task); afterwards
+    /// `events` is empty.
+    pub fn take_events(&mut self) -> mpsc::UnboundedReceiver<SessionEvent> {
+        let (_tx, empty) = mpsc::unbounded_channel();
+        std::mem::replace(&mut self.events, empty)
     }
 
     pub fn stats(&self) -> Arc<Stats> {

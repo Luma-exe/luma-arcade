@@ -1805,6 +1805,7 @@ dependencies = [
  "log",
  "luma-stream",
  "pollster",
+ "serde_json",
  "tokio",
  "wgpu",
  "winit",

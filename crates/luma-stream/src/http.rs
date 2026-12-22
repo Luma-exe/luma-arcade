@@ -123,8 +123,8 @@ pub async fn login(http: &reqwest::Client, urls: &ServerUrls, name: &str, passwo
 /// `GET /stream/api/user`: who the cookie belongs to.
 pub async fn whoami(http: &reqwest::Client, urls: &ServerUrls, session: &str) -> Result<serde_json::Value> {
     let res = http.get(urls.api("/user")).header("Cookie", cookie_header(session)).send().await?;
-    if res.status().as_u16() == 401 {
-        bail!("the session cookie isn't signed in (401)");
+    if matches!(res.status().as_u16(), 400 | 401 | 403) {
+        bail!("the session cookie isn't valid or isn't signed in (HTTP {})", res.status());
     }
     if !res.status().is_success() {
         bail!("GET /api/user: HTTP {}", res.status());
