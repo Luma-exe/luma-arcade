@@ -809,6 +809,7 @@ async fn video_task(shared: Arc<Shared>, track: Arc<dyn TrackRemote>) {
     // Start on a key frame (the host sends one first).
     let mut waiting_keyframe: Option<Instant> = Some(Instant::now());
     let mut last_pli: Option<Instant> = None;
+    let mut jitter = crate::stats::Jitter::default();
     let mut tick = tokio::time::interval(Duration::from_millis(5));
     tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
 
@@ -830,7 +831,9 @@ async fn video_task(shared: Arc<Shared>, track: Arc<dyn TrackRemote>) {
             event = track.poll() => match event {
                 Some(TrackRemoteEvent::OnRtpPacket(packet)) => {
                     let now = Instant::now();
+                    let jitter_ms = jitter.packet(now, packet.header.timestamp, 90000.0);
                     shared.stats.with(|s| {
+                        s.jitter_ms = Some(jitter_ms);
                         s.video_packets += 1;
                         s.video_bytes += packet.payload.len() as u64 + 12;
                     });

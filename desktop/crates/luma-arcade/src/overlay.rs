@@ -314,6 +314,7 @@ pub fn stats_message(s: &StatsInner, codec: &str, target_fps: u32, hdr: bool, cu
             "transport": {
                 "webrtcFps": fps,
                 "webrtcRttMs": s.ice_rtt_ms,
+                "webrtcJitterMs": s.jitter_ms.map(|j| (j * 100.0).round() / 100.0),
                 "webrtcPacketsReceived": s.video_packets,
                 "webrtcPacketsLost": s.packets_lost,
                 "webrtcBytesReceived": s.video_bytes,
@@ -401,6 +402,14 @@ mod tests {
         }
         assert_eq!(PageMessage::parse(r#"{"type":"nope"}"#), None);
         assert_eq!(PageMessage::parse("not json"), None);
+    }
+
+    #[test]
+    fn quality_results() {
+        let state = state_message(true, false, 1280, 720, 60, 6000);
+        assert_eq!(quality_result_message(7, true, &state), json!({ "type": "qualityResult", "id": 7, "ok": true, "width": 1280, "height": 720, "fps": 60, "bitrate": 6000 }));
+        let msg = PageMessage::parse(r#"{"type":"quality","bitrate":6000,"fps":60,"width":1280,"height":720,"id":7,"buffer":3}"#);
+        assert!(matches!(msg, Some(PageMessage::Quality { id: Some(7), buffer: Some(3), .. })));
     }
 
     #[test]

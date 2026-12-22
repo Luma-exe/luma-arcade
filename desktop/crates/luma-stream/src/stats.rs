@@ -43,6 +43,8 @@ pub struct StatsInner {
     pub streamer_time_ms: Option<[f64; 3]>,
     pub browser_rtt_ms: Option<f64>,
     /// The selected ICE pair: its round trip and both candidate types.
+    /// The video packets' interarrival jitter (RFC 3550), as `getStats()` has it.
+    pub jitter_ms: Option<f64>,
     pub ice_rtt_ms: Option<f64>,
     pub local_candidate: Option<String>,
     pub remote_candidate: Option<String>,
@@ -167,4 +169,44 @@ pub struct Report {
     pub receive_to_present: Summary,
     pub decoder: &'static str,
     pub time_to_first_frame: Option<Duration>,
+}
+
+/// Interarrival jitter of an RTP stream (RFC 3550, 6.4.1).
+#[derive(Default)]
+pub struct Jitter {
+    last: Option<(Instant, u32)>,
+    ms: f64,
+}
+
+impl Jitter {
+    /// One packet; `clock_rate` in Hz. Returns the jitter so far in ms.
+    pub fn packet(&mut self, at: Instant, timestamp: u32, clock_rate: f64) -> f64 {
+        if let Some((last_at, last_ts)) = self.last {
+            let arrived = at.saturating_duration_since(last_at).as_secs_f64() * 1000.0;
+            let sent = timestamp.wrapping_sub(last_ts) as i32 as f64 * 1000.0 / clock_rate;
+            self.ms += ((arrived - sent).abs() - self.ms) / 16.0;
+        }
+        self.last = Some((at, timestamp));
+        self.ms
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn jitter_follows_uneven_arrivals() {
+        let t0 = Instant::now();
+        let at = |ms: u64| t0 + Duration::from_millis(ms);
+        // Every 10 ms as sent, across the timestamp's wrap: none.
+        let mut j = Jitter::default();
+        let start = u32::MAX - 1000;
+        let even = (0..50).map(|i| j.packet(at(i * 10), start.wrapping_add(i as u32 * 900), 90000.0)).last().unwrap();
+        assert!(even < 0.001, "{even}");
+        // Alternately 8 ms late: settles near 8 ms.
+        let mut j = Jitter::default();
+        let uneven = (0..200).map(|i| j.packet(at(i * 10 + (i % 2) * 8), i as u32 * 900, 90000.0)).last().unwrap();
+        assert!((uneven - 8.0).abs() < 0.1, "{uneven}");
+    }
 }
