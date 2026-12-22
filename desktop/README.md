@@ -41,6 +41,12 @@ sign-in; closing the stream (or the host ending it) brings the web view back.
   app; the rest stays in the web page's own player.
 - The web view's user agent ends in `LumaArcadeDesktop/<version>`, so the web
   app can tell it runs in the desktop client.
+- **Updates:** at its start and every six hours it asks GitHub for the latest
+  release. If that is newer and has `LumaArcadePlayer.exe`, a dialog offers it
+  (never during a game). "Update now" downloads it, checks it against the
+  release's `SHA256SUMS.txt`, swaps it in and restarts. The app's version must
+  therefore match the release's tag. `LUMA_ARCADE_UPDATE_FEED` points it at a
+  feed on 127.0.0.1 for testing.
 - To change server, delete `%APPDATA%\Luma Arcade\config.json`.
 
 ### Quick controls in the stream window

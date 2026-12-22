@@ -58,7 +58,7 @@ Free and open source. Runs on your own Windows gaming PC, set up by a one-click 
 
 ### The Windows player app (preview)
 
-`LumaArcadePlayer.exe` is for players, not for hosting. Run it (there's nothing to install), type the arcade's address and sign in: same account, same PCs and games as the website. On a test stream it put frames on screen about 6 ms after they arrived, against about 19 ms in Edge. It isn't code-signed yet, so Windows may warn about an unknown publisher. Source and details: [desktop/](desktop/README.md).
+`LumaArcadePlayer.exe` is for players, not for hosting. Run it (there's nothing to install), type the arcade's address and sign in: same account, same PCs and games as the website. On a test stream it put frames on screen about 6 ms after they arrived, against about 19 ms in Edge. From 1.6.1 on it tells you when there's a new version and updates itself. It isn't code-signed yet, so Windows may warn about an unknown publisher. Source and details: [desktop/](desktop/README.md).
 
 ## Play on your phone
 

@@ -7,6 +7,7 @@ mod config;
 mod menu;
 mod overlay;
 mod setup;
+mod update;
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -45,6 +46,14 @@ pub enum ShellEvent {
     PanelChecked(Option<String>),
     /// A message from the quick controls layer.
     Panel(String),
+    /// A newer version of the app is out.
+    UpdateFound(update::Update),
+    /// Percent downloaded.
+    UpdateProgress(u8),
+    /// The new version is in place (the exe to start), or why not.
+    UpdateInstalled(Result<std::path::PathBuf, String>),
+    /// A page finished loading in the main window.
+    PageLoaded,
 }
 
 #[derive(Debug, Clone)]
@@ -69,7 +78,11 @@ fn run() -> Result<()> {
     let event_loop = EventLoop::<ShellEvent>::with_user_event().build().context("creating the event loop")?;
     let proxy = event_loop.create_proxy();
     let config = config::Config::load();
+    update::clean_up();
+    watch_for_updates(&rt, proxy.clone());
     let mut app = Shell {
+        update: None,
+        update_dialog: None,
         rt,
         proxy,
         config,
@@ -182,6 +195,28 @@ struct Shell {
     last_state: Option<Value>,
     /// The settings file is behind (saved once a second at most).
     config_changed: bool,
+    /// A newer version of the app, and what its dialog shows (None: put off
+    /// until the next start).
+    update: Option<update::Update>,
+    update_dialog: Option<update::Dialog>,
+}
+
+/// Asks GitHub for a newer version now and every few hours. No answer is no
+/// news: being offline is no reason to bother anyone.
+fn watch_for_updates(rt: &tokio::runtime::Runtime, proxy: EventLoopProxy<ShellEvent>) {
+    rt.spawn(async move {
+        loop {
+            match update::check().await {
+                Ok(Some(found)) => {
+                    log::info!("version {} is out", found.version);
+                    let _ = proxy.send_event(ShellEvent::UpdateFound(found));
+                }
+                Ok(None) => log::info!("up to date ({VERSION})"),
+                Err(e) => log::info!("couldn't look for updates: {e:#}"),
+            }
+            tokio::time::sleep(update::CHECK_EVERY).await;
+        }
+    });
 }
 
 /// Browser arguments: the same for every web view on the one WebView2 profile.
@@ -206,6 +241,7 @@ impl Shell {
         let server = self.config.server.clone();
         let ipc_proxy = self.proxy.clone();
         let allowed = self.allowed.clone();
+        let load_proxy = self.proxy.clone();
         let home = self.home_url();
         let builder = WebViewBuilder::new_with_web_context(&mut self.web_context)
             .with_user_agent(user_agent())
@@ -223,6 +259,11 @@ impl Shell {
             })
             .with_ipc_handler(move |req| {
                 let _ = ipc_proxy.send_event(ShellEvent::Ipc(req.uri().to_string(), req.body().clone()));
+            })
+            .with_on_page_load_handler(move |event, _| {
+                if matches!(event, wry::PageLoadEvent::Finished) {
+                    let _ = load_proxy.send_event(ShellEvent::PageLoaded);
+                }
             });
         let builder = builder.with_additional_browser_args(browser_args());
         let builder = match home {
@@ -251,6 +292,10 @@ impl Shell {
             return;
         }
         let Ok(msg) = serde_json::from_str::<serde_json::Value>(&body) else { return };
+        if let Some(choice) = msg.get("update").and_then(|s| s.as_str()) {
+            self.on_update_choice(choice);
+            return;
+        }
         if let Some(server) = msg.get("server").and_then(|s| s.as_str()) {
             let proxy = self.proxy.clone();
             let input = server.to_string();
@@ -258,6 +303,73 @@ impl Shell {
                 let result = config::check_server(&input).await.map_err(|e| format!("{e:#}"));
                 let _ = proxy.send_event(ShellEvent::ServerChecked(result));
             });
+        }
+    }
+
+    /// Draws the update dialog in the main window, never while a game is
+    /// starting or running: it waits for the way back to the games list.
+    fn show_update(&self) {
+        let (Some(update), Some(dialog), Some(webview)) = (&self.update, &self.update_dialog, &self.webview) else { return };
+        let on_stream_page = match (webview.url(), &self.config.server) {
+            (Ok(url), Some(server)) => is_stream_page(&url, server),
+            _ => false,
+        };
+        if self.stream.is_some() || self.pending.is_some() || on_stream_page {
+            return;
+        }
+        let _ = webview.evaluate_script(&update::dialog_script(&update.version, dialog));
+    }
+
+    fn on_update_found(&mut self, found: update::Update) {
+        // Already asked about this one, or busy with it.
+        if self.update.as_ref() == Some(&found) || matches!(self.update_dialog, Some(update::Dialog::Downloading(_))) {
+            return;
+        }
+        self.update = Some(found);
+        self.update_dialog = Some(update::Dialog::Ask);
+        self.show_update();
+    }
+
+    fn on_update_choice(&mut self, choice: &str) {
+        match (choice, &self.update_dialog) {
+            ("now", Some(update::Dialog::Ask | update::Dialog::Failed(_))) if self.stream.is_none() => {
+                let Some(update) = self.update.clone() else { return };
+                self.update_dialog = Some(update::Dialog::Downloading(0));
+                self.show_update();
+                let proxy = self.proxy.clone();
+                self.rt.spawn(async move {
+                    let progress = |p| {
+                        let _ = proxy.send_event(ShellEvent::UpdateProgress(p));
+                    };
+                    let result = update::install(&update, progress).await.map_err(|e| {
+                        log::warn!("updating: {e:#}");
+                        e.to_string()
+                    });
+                    let _ = proxy.send_event(ShellEvent::UpdateInstalled(result));
+                });
+            }
+            ("page", Some(update::Dialog::Failed(_))) => update::open_page(),
+            ("later", Some(update::Dialog::Ask | update::Dialog::Failed(_))) => self.update_dialog = None,
+            _ => {}
+        }
+    }
+
+    fn on_update_installed(&mut self, event_loop: &ActiveEventLoop, result: Result<std::path::PathBuf, String>) {
+        match result {
+            // A game started meanwhile: the new version is there at the next start.
+            Ok(_) if self.stream.is_some() || self.pending.is_some() => self.update_dialog = None,
+            Ok(exe) => match std::process::Command::new(&exe).spawn() {
+                Ok(_) => event_loop.exit(),
+                Err(e) => {
+                    log::error!("starting the new version: {e}");
+                    self.update_dialog = None;
+                    self.show_web(Some("Luma Arcade is updated. Close it and open it again to use the new version.".into()));
+                }
+            },
+            Err(why) => {
+                self.update_dialog = Some(update::Dialog::Failed(why));
+                self.show_update();
+            }
         }
     }
 
@@ -805,6 +917,15 @@ impl ApplicationHandler<ShellEvent> for Shell {
                 self.reload_webview();
             }
             ShellEvent::PanelChecked(url) => self.on_panel_checked(url),
+            ShellEvent::PageLoaded => self.show_update(),
+            ShellEvent::UpdateFound(found) => self.on_update_found(found),
+            ShellEvent::UpdateProgress(percent) => {
+                if matches!(self.update_dialog, Some(update::Dialog::Downloading(_))) {
+                    self.update_dialog = Some(update::Dialog::Downloading(percent));
+                    self.show_update();
+                }
+            }
+            ShellEvent::UpdateInstalled(result) => self.on_update_installed(event_loop, result),
             ShellEvent::Panel(body) => self.on_panel_message(body),
             ShellEvent::ServerChecked(Err(message)) => {
                 if let Some(webview) = &self.webview {

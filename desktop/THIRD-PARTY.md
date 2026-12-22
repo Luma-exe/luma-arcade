@@ -38,6 +38,7 @@ ships with its source; run `cargo tree` for the complete graph):
 | wgpu | MIT OR Apache-2.0 | Rendering (window mode) |
 | winit | Apache-2.0 | Window and input events |
 | gilrs | MIT OR Apache-2.0 | Controllers |
+| sha2 | MIT OR Apache-2.0 | Checking downloaded updates |
 | clap, env_logger, pollster, bytemuck | MIT OR Apache-2.0 | CLI |
 
 OpenH264 is built from source here, so Cisco's patent-license binary

@@ -21,6 +21,13 @@ const out = path.join(here, "output");
 const desktop = path.join(repoRoot, "desktop");
 const run = (cmd, cwd) => execSync(cmd, { cwd, stdio: "inherit", shell: true });
 
+// The player app offers itself as an update by comparing its own version with
+// the release's, so the two must match.
+const { version } = JSON.parse(readFileSync(path.join(repoRoot, "package.json"), "utf-8"));
+if (!readFileSync(path.join(desktop, "Cargo.toml"), "utf-8").includes(`\nversion = "${version}"`)) {
+  throw new Error(`desktop/Cargo.toml's version isn't ${version}, package.json's: change both (and run cargo build for Cargo.lock)`);
+}
+
 run("npm run notices:check", repoRoot);
 run("npm run package", repoRoot);
 run("npm run package:linux", repoRoot);
