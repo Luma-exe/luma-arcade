@@ -116,7 +116,7 @@ pub fn print_report(r: &Report, streamed: Option<Duration>, window: bool) {
     println!("key frames:          {}", r.keyframes);
     println!("dropped (loss):      {} frames, {} packets lost, {} PLIs, {} decode errors", r.dropped, r.lost, r.plis, r.decode_errors);
     println!("video packets:       {} ({:.1} MB)", r.video_packets, r.video_bytes as f64 / 1e6);
-    let peak = if r.audio_peak > 0.0 { format!("{:.1} dBFS", 20.0 * r.audio_peak.log10()) } else { "silent".into() };
+    let peak = if r.audio_peak > 1e-5 { format!("{:.1} dBFS", 20.0 * r.audio_peak.log10()) } else { "silent".into() };
     println!(
         "audio:               {} packets, {} decoded, peak {peak}, output {}, {} underruns",
         r.audio_packets,

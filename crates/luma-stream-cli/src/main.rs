@@ -227,9 +227,13 @@ async fn headless(opts: StreamOptions, seconds: Duration, probe_input: bool) -> 
         }
         None => None,
     };
+    let delivery = if probe_input && up_at.is_some() { Some(probe::delivery(&session).await) } else { None };
     session.stop().await;
     let report = session.stats().report();
     print_report(&report, up_at.map(|t| t.elapsed()), false);
+    if let Some(line) = delivery {
+        println!("{line}");
+    }
     if let Some(line) = probe_result {
         println!("{line}");
     }

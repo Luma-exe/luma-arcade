@@ -6,7 +6,8 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use luma_stream::input::{channel, encode};
-use luma_stream::{DecodedFrame, FrameSink, InputSender};
+use luma_stream::input::modifiers;
+use luma_stream::{DecodedFrame, FrameSink, InputSender, Session};
 
 /// Keeps the newest luma plane.
 #[derive(Default)]
@@ -57,6 +58,47 @@ fn changed_blocks(a: &[u8], b: &[u8], w: u32, h: u32) -> Vec<(u32, u32)> {
 
 fn near(blocks: &[(u32, u32)], x: f64, y: f64, radius: f64) -> bool {
     blocks.iter().any(|&(bx, by)| (bx as f64 - x).abs() < radius && (by as f64 - y).abs() < radius)
+}
+
+/// Sends harmless input on the reliable channels (pointer moves on
+/// MOUSE_RELIABLE, one Shift tap on KEYBOARD) and checks the streamer's SCTP
+/// stack acknowledged every byte.
+pub async fn delivery(session: &Session) -> String {
+    let input = session.input();
+    let mut lines = Vec::new();
+    for (ch, name) in [(channel::MOUSE_RELIABLE, "MOUSE_RELIABLE"), (channel::KEYBOARD, "KEYBOARD")] {
+        let reliable = session.channel_is_reliable(ch).await;
+        let sent = if ch == channel::KEYBOARD {
+            // VK_LSHIFT down + up.
+            input.send((ch, encode::key(true, 0xA0, modifiers::SHIFT)));
+            input.send((ch, encode::key(false, 0xA0, 0)));
+            2
+        } else {
+            for i in 0..20 {
+                let f = 0.40 + i as f64 * 0.005;
+                input.send((ch, encode::mouse_position(f * 4096.0, 0.5 * 4096.0, 4096.0, 4096.0)));
+            }
+            20
+        };
+        let mut left = session.unacknowledged(ch).await;
+        for _ in 0..20 {
+            if left == Some(0) {
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(25)).await;
+            left = session.unacknowledged(ch).await;
+        }
+        lines.push(format!(
+            "{name} ({}): {sent} messages sent, {} bytes unacknowledged",
+            match reliable {
+                Some(true) => "reliable",
+                Some(false) => "unreliable",
+                None => "?",
+            },
+            left.map(|l| l.to_string()).unwrap_or_else(|| "? (not open)".into())
+        ));
+    }
+    format!("input delivery: {}", lines.join("; "))
 }
 
 /// Runs the probe; returns a line for the report.

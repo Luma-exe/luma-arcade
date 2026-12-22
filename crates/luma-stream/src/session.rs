@@ -317,6 +317,28 @@ impl Session {
         self.shared.stats.clone()
     }
 
+    /// Bytes sent on a data channel that the streamer hasn't acknowledged
+    /// yet (`None`: channel not open). On a reliable channel, 0 after a send
+    /// means the streamer's SCTP stack received it.
+    pub async fn unacknowledged(&self, channel: u8) -> Option<usize> {
+        let dc = {
+            let table = self.shared.channels.lock().ok()?;
+            if !*table.open.get(channel as usize)? {
+                return None;
+            }
+            table.channels.get(channel as usize)?.clone()?
+        };
+        dc.outstanding_bytes().await.ok()
+    }
+
+    /// Whether a data channel delivers reliably (retransmits until acknowledged).
+    pub async fn channel_is_reliable(&self, channel: u8) -> Option<bool> {
+        let dc = self.shared.channels.lock().ok()?.channels.get(channel as usize)?.clone()?;
+        let retransmits = dc.max_retransmits().await.ok()?;
+        let lifetime = dc.max_packet_life_time().await.ok()?;
+        Some(retransmits.is_none() && lifetime.is_none())
+    }
+
     pub fn connection(&self) -> Option<ConnectionComplete> {
         self.shared.connection.lock().ok().and_then(|c| c.clone())
     }

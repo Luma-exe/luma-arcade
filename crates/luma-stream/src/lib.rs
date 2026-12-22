@@ -24,4 +24,5 @@ pub use session::{DecodedFrame, FrameSink, InputSender, NullSink, Session, Sessi
 /// Log filter directives that hide webrtc-rs warnings which are normal for
 /// this connection (simultaneous SCTP open, DTLS server name, early ICE
 /// pings). Append to an env_logger filter.
-pub const QUIET_LOGS: &str = "rtc_sctp::endpoint=error,rtc_dtls::config=error,rtc_ice::agent=error";
+pub const QUIET_LOGS: &str =
+    "rtc_sctp::endpoint=error,rtc_dtls::config=error,rtc_ice::agent=error,webrtc::peer_connection::transport::turn_relayer=off";
