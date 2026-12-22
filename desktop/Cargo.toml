@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/luma-stream", "crates/luma-view", "crates/luma-stream-cli", "crates/luma-arcade"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+
+[profile.release]
+opt-level = 3
+debug = 1
+codegen-units = 4
+
+# Decoding in debug builds is painfully slow without this.
+[profile.dev.package."*"]
+opt-level = 2

@@ -1,0 +1,25 @@
+[package]
+name = "luma-stream-cli"
+description = "Command line test client for the Luma Arcade streaming engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "luma-stream-cli"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"
+luma-stream = { path = "../luma-stream" }
+luma-view = { path = "../luma-view" }
+anyhow = "1"
+log = "0.4"
+env_logger = "0.11"
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+winit = "0.30"
+wgpu = "31"
+pollster = "0.4"
+bytemuck = { version = "1", features = ["derive"] }
+gilrs = "0.11"

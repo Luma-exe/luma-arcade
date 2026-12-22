@@ -1,0 +1,159 @@
+//! Counters and per-frame timings for the CLI report and Luma's activity
+//! report.
+
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+#[derive(Debug, Default)]
+pub struct StatsInner {
+    pub started_at: Option<Instant>,
+    pub first_frame_at: Option<Instant>,
+    pub last_frame_at: Option<Instant>,
+    pub frames_assembled: u64,
+    pub frames_decoded: u64,
+    pub frames_presented: u64,
+    pub frames_dropped: u64,
+    pub keyframes: u64,
+    pub decode_errors: u64,
+    pub plis_sent: u64,
+    pub video_packets: u64,
+    pub video_bytes: u64,
+    pub packets_lost: u64,
+    pub audio_packets: u64,
+    pub audio_underruns: u64,
+    /// Opus frames decoded, the loudest sample seen (0..1), the output device.
+    pub audio_decoded: u64,
+    pub audio_peak: f32,
+    pub audio_output: Option<String>,
+    /// Last RTP packet of a frame received -> decoded, ms.
+    pub receive_to_decoded_ms: Vec<f32>,
+    /// Time inside the decoder, ms.
+    pub decode_ms: Vec<f32>,
+    /// Last RTP packet of a frame received -> presented (window only), ms.
+    pub receive_to_present_ms: Vec<f32>,
+    pub width: u32,
+    pub height: u32,
+    pub rtt_ms: Option<f64>,
+    pub relay: bool,
+    pub decoder: Option<&'static str>,
+}
+
+#[derive(Debug, Default)]
+pub struct Stats {
+    inner: Mutex<StatsInner>,
+}
+
+/// Mean and 90th percentile of a set of samples.
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Summary {
+    pub count: usize,
+    pub avg: f64,
+    pub p90: f64,
+    pub max: f64,
+}
+
+pub fn summarize(samples: &[f32]) -> Summary {
+    if samples.is_empty() {
+        return Summary::default();
+    }
+    let mut sorted: Vec<f32> = samples.to_vec();
+    sorted.sort_by(|a, b| a.total_cmp(b));
+    let sum: f64 = sorted.iter().map(|v| *v as f64).sum();
+    let idx = ((sorted.len() as f64 * 0.9).ceil() as usize).clamp(1, sorted.len()) - 1;
+    Summary { count: sorted.len(), avg: sum / sorted.len() as f64, p90: sorted[idx] as f64, max: *sorted.last().unwrap() as f64 }
+}
+
+/// Keep the sample vectors bounded on long sessions.
+const MAX_SAMPLES: usize = 200_000;
+
+impl Stats {
+    pub fn with<R>(&self, f: impl FnOnce(&mut StatsInner) -> R) -> R {
+        let mut guard = self.inner.lock().unwrap_or_else(|e| e.into_inner());
+        f(&mut guard)
+    }
+
+    pub fn record_decoded(&self, received: Instant, decode: Duration, now: Instant, width: u32, height: u32) {
+        self.with(|s| {
+            s.frames_decoded += 1;
+            s.first_frame_at.get_or_insert(now);
+            s.last_frame_at = Some(now);
+            s.width = width;
+            s.height = height;
+            if s.decode_ms.len() < MAX_SAMPLES {
+                s.decode_ms.push(decode.as_secs_f32() * 1000.0);
+                s.receive_to_decoded_ms.push(now.duration_since(received).as_secs_f32() * 1000.0);
+            }
+        });
+    }
+
+    pub fn record_presented(&self, received: Instant, now: Instant) {
+        self.with(|s| {
+            s.frames_presented += 1;
+            if s.receive_to_present_ms.len() < MAX_SAMPLES {
+                s.receive_to_present_ms.push(now.duration_since(received).as_secs_f32() * 1000.0);
+            }
+        });
+    }
+
+    pub fn report(&self) -> Report {
+        self.with(|s| {
+            let fps = match (s.first_frame_at, s.last_frame_at) {
+                (Some(a), Some(b)) if b > a && s.frames_decoded > 1 => (s.frames_decoded - 1) as f64 / b.duration_since(a).as_secs_f64(),
+                _ => 0.0,
+            };
+            Report {
+                frames: s.frames_decoded,
+                presented: s.frames_presented,
+                dropped: s.frames_dropped,
+                keyframes: s.keyframes,
+                decode_errors: s.decode_errors,
+                plis: s.plis_sent,
+                fps,
+                width: s.width,
+                height: s.height,
+                video_packets: s.video_packets,
+                video_bytes: s.video_bytes,
+                lost: s.packets_lost,
+                audio_packets: s.audio_packets,
+                audio_decoded: s.audio_decoded,
+                audio_peak: s.audio_peak,
+                audio_output: s.audio_output.clone(),
+                audio_underruns: s.audio_underruns,
+                receive_to_decoded: summarize(&s.receive_to_decoded_ms),
+                decode: summarize(&s.decode_ms),
+                receive_to_present: summarize(&s.receive_to_present_ms),
+                decoder: s.decoder.unwrap_or("-"),
+                time_to_first_frame: match (s.started_at, s.first_frame_at) {
+                    (Some(a), Some(b)) => Some(b.duration_since(a)),
+                    _ => None,
+                },
+            }
+        })
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct Report {
+    pub frames: u64,
+    pub presented: u64,
+    pub dropped: u64,
+    pub keyframes: u64,
+    pub decode_errors: u64,
+    pub plis: u64,
+    pub fps: f64,
+    pub width: u32,
+    pub height: u32,
+    pub video_packets: u64,
+    pub video_bytes: u64,
+    pub lost: u64,
+    pub audio_packets: u64,
+    pub audio_decoded: u64,
+    pub audio_peak: f32,
+    pub audio_output: Option<String>,
+    pub audio_underruns: u64,
+    pub receive_to_decoded: Summary,
+    pub decode: Summary,
+    pub receive_to_present: Summary,
+    pub decoder: &'static str,
+    pub time_to_first_frame: Option<Duration>,
+}

@@ -1,0 +1,7 @@
+[env]
+# audiopus_sys builds the bundled libopus with CMake; CMake 4 refuses its
+# old cmake_minimum_required without this.
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"
+# Build the C runtime into the exe, so it runs on PCs without the Visual C++ Redistributable.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
