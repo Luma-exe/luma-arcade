@@ -36,6 +36,17 @@ pub struct StatsInner {
     pub rtt_ms: Option<f64>,
     pub relay: bool,
     pub decoder: Option<&'static str>,
+    /// The streamer's other numbers (STATS channel): RTT variance, the host's
+    /// and the streamer's processing time (min, max, avg ms), its RTT to us.
+    pub rtt_variance_ms: Option<f64>,
+    pub host_latency_ms: Option<[f64; 3]>,
+    pub streamer_time_ms: Option<[f64; 3]>,
+    pub browser_rtt_ms: Option<f64>,
+    /// The selected ICE pair: its round trip and both candidate types.
+    pub ice_rtt_ms: Option<f64>,
+    pub local_candidate: Option<String>,
+    pub remote_candidate: Option<String>,
+    pub ice_protocol: Option<String>,
 }
 
 #[derive(Debug, Default)]

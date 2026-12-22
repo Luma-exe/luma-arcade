@@ -397,3 +397,44 @@ The server sends a packet whose first byte is `0`; the client sends the
    `idleMs`, or the player is AFK-kicked after 20 min.
 5. Treat any 4xxx close as final: show the reason, don't reconnect.
 6. On exit: `"Stop"` on GENERAL, wait ~100 ms, close the peer and socket.
+
+## 7. Native host mode (desktop app <-> the stream page)
+
+The desktop app lays the server's own stream page over its video window as a
+transparent WebView2, so the quick controls, stats overlay, notifications
+and dialogs are the web client's. The page is
+`{server}/stream/stream.html?hostId=H&appId=A&native=1`; it runs in this mode
+only with that parameter, a user agent containing `LumaArcadeDesktop/` and
+`window.chrome.webview` present (`static/stream/native_host.js`). It then
+opens no WebSocket or WebRTC of its own. The app loads it only when
+`stream.html` carries `<meta name="luma-native-host" content="1">`; an older
+server's page would start a second stream.
+
+Page -> app: `chrome.webview.postMessage(JSON string)`.
+
+| type | fields | the app |
+|---|---|---|
+| `ready` | `version` (1) | sends `state`, then `stats` every second |
+| `layout` | `web`, `rects` [[x,y,w,h] CSS px], `dpr` | `web`: the page gets all mouse and keyboard input (panel or a dialog open); otherwise the web view's window region is cut to `rects` and the game gets the rest |
+| `exit`, `handedOver` | | ends the stream, back to the games list |
+| `tookOver` | | restarts the stream (as the player) |
+| `quality` | `bitrate` kbps, `fps`, `width`, `height`, `codec`, `preset` | restarts the stream with these |
+| `fullscreen` | `on` | |
+| `keyboard` | | a hint: the physical keyboard already reaches the PC |
+| `key` | `down`, `key` (VK), `modifiers` (1 shift, 2 ctrl, 4 alt, 8 meta) | sends the key |
+| `releaseKeys` | | lets go of every key the PC holds |
+| `focusGame` | | keyboard focus back to the video |
+
+App -> page: `PostWebMessageAsJson`, the page's `message` event gets an object.
+
+| type | fields |
+|---|---|
+| `stats` | `stats`: the shape of `StreamStats.getCurrentStats()` (`static/stream/stats.js`) with the `webrtc*` transport keys |
+| `state` | `live`, `fullscreen`, `width`, `height`, `fps`, `bitrate`, `codec` |
+| `togglePanel` | Ctrl+Alt+Shift+M pressed in the video window |
+| `notify` | `message`, `level` |
+| `closed` | `code`, `reason` |
+
+No `ready` within 3 s of the page loading (15 s at most): the app hides the
+layer and uses its own menu (Ctrl+Alt+Shift+M, or Esc held for 1 s: stats in
+the title bar, fullscreen, exit).
