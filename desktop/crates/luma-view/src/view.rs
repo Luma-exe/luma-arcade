@@ -113,6 +113,10 @@ impl StreamView {
             .with_title("Luma Arcade")
             .with_inner_size(LogicalSize::new(1280.0, 720.0))
             .with_window_icon(view.icon.clone());
+        // The video keeps painting under the transparent quick controls laid
+        // over it (a child window); clipped, everything behind them is black.
+        #[cfg(windows)]
+        let attrs = winit::platform::windows::WindowAttributesExtWindows::with_clip_children(attrs, false);
         let window = Arc::new(event_loop.create_window(attrs).context("creating the window")?);
         let gpu = pollster::block_on(Gpu::new(window.clone())).context("graphics")?;
 
