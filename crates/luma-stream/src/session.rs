@@ -14,7 +14,7 @@ use webrtc::data_channel::{DataChannel, DataChannelEvent, RTCDataChannelState};
 use webrtc::media_stream::track_remote::{TrackRemote, TrackRemoteEvent};
 use webrtc::peer_connection::{
     MediaEngine, PeerConnection, PeerConnectionBuilder, PeerConnectionEventHandler, RTCConfigurationBuilder, RTCIceCandidateInit,
-    RTCIceServer, RTCPeerConnectionIceEvent, RTCPeerConnectionState, RTCSessionDescription, Registry,
+    RTCIceServer, RTCPeerConnectionIceEvent, RTCPeerConnectionState, RTCSessionDescription, Registry, SettingEngineBuilder,
 };
 
 use rtc::peer_connection::configuration::interceptor_registry::register_default_interceptors;
@@ -445,8 +445,16 @@ async fn create_peer(shared: &Arc<Shared>, ice_servers: &[IceServer]) -> Result<
         )
         .build();
     let handler = Arc::new(Handler { shared: Arc::downgrade(shared) });
+    let mut settings = SettingEngineBuilder::new();
+    if let Some(filter) = crate::ice::ip_filter(shared.opts.urls.host().as_deref()) {
+        settings = settings.with_ip_filter(filter);
+    }
+    if let Some(tls) = crate::ice::turn_tls() {
+        settings = settings.with_turn_tls(tls);
+    }
     let peer = PeerConnectionBuilder::new()
         .with_configuration(config)
+        .with_setting_engine(settings.build())
         .with_media_engine(media)
         .with_interceptor_registry(registry)
         .with_handler(handler)
@@ -495,12 +503,14 @@ async fn on_remote_description(shared: &Arc<Shared>, desc: SessionDescription) -
         log::warn!("ignoring remote description of type {}", desc.ty);
         return Ok(());
     }
+    log::trace!("remote offer:\n{}", desc.sdp);
     let (sdp, held) = strip_relay_candidates(&desc.sdp);
     peer.set_remote_description(RTCSessionDescription::offer(sdp)?).await.context("set_remote_description")?;
     shared.remote_description_set.store(true, Ordering::Release);
     let answer = peer.create_answer(None).await.context("create_answer")?;
     peer.set_local_description(answer.clone()).await.context("set_local_description")?;
     let local = peer.local_description().await.unwrap_or(answer);
+    log::trace!("local answer:\n{}", local.sdp);
     shared.signaling.send(&ClientMessage::WebRtc(SignalingMessage::Description(SessionDescription { ty: "answer".into(), sdp: local.sdp })));
 
     for candidate in held {
@@ -640,6 +650,7 @@ async fn data_channel_task(shared: Weak<Shared>, dc: Arc<dyn DataChannel>) {
 }
 
 async fn mark_open(shared: &Arc<Shared>, id: u8) {
+    log::debug!("data channel {id} open");
     let (dc, pending) = {
         let mut table = shared.channels.lock().unwrap();
         table.open[id as usize] = true;

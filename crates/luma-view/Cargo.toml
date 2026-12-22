@@ -1,0 +1,16 @@
+[package]
+name = "luma-view"
+description = "Stream window (winit + wgpu), controllers and stream outcomes for the Luma Arcade clients"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+luma-stream = { path = "../luma-stream" }
+anyhow = "1"
+log = "0.4"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time"] }
+winit = "0.30"
+wgpu = "31"
+pollster = "0.4"
+gilrs = "0.11"

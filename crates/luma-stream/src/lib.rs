@@ -11,6 +11,7 @@ pub mod audio;
 pub mod decoder;
 pub mod h264;
 pub mod http;
+pub mod ice;
 pub mod input;
 pub mod keymap;
 pub mod protocol;

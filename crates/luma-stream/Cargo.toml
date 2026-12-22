@@ -17,7 +17,8 @@ futures-util = "0.3"
 tokio-tungstenite = { version = "0.30", default-features = false, features = ["connect", "native-tls", "handshake"] }
 reqwest = { version = "0.12", default-features = false, features = ["json", "native-tls"] }
 url = "2"
-webrtc = "0.21"
+webrtc = { version = "0.21", features = ["turn-tls"] }
+rustls-native-certs = "0.8"
 rtc = "0.21"
 async-trait = "0.1"
 openh264 = "0.9"

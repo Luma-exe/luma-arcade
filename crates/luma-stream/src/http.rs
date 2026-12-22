@@ -53,6 +53,11 @@ impl ServerUrls {
         url
     }
 
+    /// The server's host name or IP.
+    pub fn host(&self) -> Option<String> {
+        self.origin.host_str().map(|h| h.trim_matches(|c| c == '[' || c == ']').to_string())
+    }
+
     /// The `Origin` header a page on this server would send.
     pub fn origin_header(&self) -> String {
         self.origin.origin().ascii_serialization()

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/luma-stream", "crates/luma-stream-cli"]
+members = ["crates/luma-stream", "crates/luma-view", "crates/luma-stream-cli"]
 
 [workspace.package]
 version = "0.1.0"

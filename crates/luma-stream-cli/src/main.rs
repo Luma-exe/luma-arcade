@@ -5,7 +5,6 @@
 //! With --window: shows the stream, plays audio and sends keyboard, mouse
 //! and controllers.
 
-mod gamepad;
 mod window;
 
 use std::process::ExitCode;
@@ -15,9 +14,8 @@ use std::time::{Duration, Instant};
 use anyhow::{bail, Context, Result};
 use clap::Parser;
 use luma_stream::http::{self, ServerUrls};
-use luma_stream::protocol::close_codes;
-use luma_stream::stats::Report;
-use luma_stream::{NullSink, Session, SessionEvent, StreamOptions};
+use luma_stream::{NullSink, Session, StreamOptions};
+use luma_view::{handle_event, outcome_code, print_report, Outcome, START_TIMEOUT};
 
 #[derive(Parser, Debug, Clone)]
 #[command(name = "luma-stream-cli", version, about = "Luma Arcade native streaming test client")]
@@ -180,82 +178,6 @@ fn serde_json_pretty(v: &serde_json::Value) -> String {
     serde_json::to_string_pretty(v).unwrap_or_default()
 }
 
-/// What a stream ended with, for the exit code.
-pub enum Outcome {
-    Done,
-    /// Luma or the host ended it (code, reason).
-    Ended(u16, String),
-    Failed(String),
-}
-
-/// Handles a session event; returns `Some` when the stream is over.
-pub fn handle_event(event: &SessionEvent, up_at: &mut Option<Instant>) -> Option<Outcome> {
-    match event {
-        SessionEvent::Log { message, ty } => {
-            match ty {
-                Some(t) => log::warn!("host: {message} ({t:?})"),
-                None => log::info!("host: {message}"),
-            }
-            None
-        }
-        SessionEvent::ConnectionComplete(cc) => {
-            log::info!("stream started: {}x{} @ {} fps", cc.width, cc.height, cc.fps);
-            up_at.get_or_insert_with(Instant::now);
-            None
-        }
-        SessionEvent::Connected => {
-            log::info!("WebRTC connected");
-            None
-        }
-        SessionEvent::ConnectionStatus(status) => {
-            log::info!("connection status: {status}");
-            None
-        }
-        SessionEvent::Activity(answer) => {
-            if let Some(ms) = answer.away_kick_in_ms {
-                if ms < 150_000.0 {
-                    log::warn!("Luma: disconnecting for being away in {:.0} s", ms / 1000.0);
-                }
-            }
-            if let Some(ms) = answer.remaining_ms {
-                if ms < 600_000.0 {
-                    log::warn!("Luma: {:.0} min of play time left", ms / 60_000.0);
-                }
-            }
-            None
-        }
-        SessionEvent::Terminated { error_code } => Some(Outcome::Ended(0, format!("the host ended the stream (code {error_code})"))),
-        SessionEvent::Closed { code, reason } => {
-            let why = if reason.is_empty() { close_codes::describe(*code).to_string() } else { reason.clone() };
-            Some(Outcome::Ended(*code, why))
-        }
-        SessionEvent::Failed(why) => Some(Outcome::Failed(why.clone())),
-        _ => None,
-    }
-}
-
-pub fn outcome_code(outcome: &Outcome) -> u8 {
-    match outcome {
-        Outcome::Done => 0,
-        Outcome::Ended(code, reason) => {
-            if close_codes::is_deliberate(*code) {
-                eprintln!("Luma ended the stream ({code}): {reason}");
-                2
-            } else {
-                eprintln!("stream ended ({code}): {reason}");
-                3
-            }
-        }
-        Outcome::Failed(why) => {
-            eprintln!("stream failed: {why}");
-            1
-        }
-    }
-}
-
-/// How long to wait for the stream to come up.
-const START_TIMEOUT: Duration = Duration::from_secs(40);
-
 async fn headless(opts: StreamOptions, seconds: Duration) -> Result<u8> {
     let started = Instant::now();
     let mut session = Session::start(opts, Arc::new(NullSink)).await?;
@@ -286,29 +208,3 @@ async fn headless(opts: StreamOptions, seconds: Duration) -> Result<u8> {
     Ok(outcome_code(&outcome))
 }
 
-pub fn print_report(r: &Report, streamed: Option<Duration>, window: bool) {
-    println!();
-    println!("== luma-stream report ==");
-    if let Some(d) = streamed {
-        println!("streamed:            {:.1} s", d.as_secs_f64());
-    }
-    if let Some(t) = r.time_to_first_frame {
-        println!("first frame after:   {:.0} ms (from connecting)", t.as_secs_f64() * 1000.0);
-    }
-    println!("video:               {}x{}, decoder {}", r.width, r.height, r.decoder);
-    println!("frames decoded:      {}", r.frames);
-    println!("fps:                 {:.1}", r.fps);
-    println!("key frames:          {}", r.keyframes);
-    println!("dropped (loss):      {} frames, {} packets lost, {} PLIs, {} decode errors", r.dropped, r.lost, r.plis, r.decode_errors);
-    println!("video packets:       {} ({:.1} MB)", r.video_packets, r.video_bytes as f64 / 1e6);
-    println!("audio packets:       {}", r.audio_packets);
-    let s = |name: &str, v: &luma_stream::stats::Summary| {
-        println!("{name:<21}avg {:.2} ms, p90 {:.2} ms, max {:.2} ms ({} frames)", v.avg, v.p90, v.max, v.count);
-    };
-    s("last packet->decoded:", &r.receive_to_decoded);
-    s("decode:", &r.decode);
-    if window {
-        println!("frames presented:    {}", r.presented);
-        s("last packet->present:", &r.receive_to_present);
-    }
-}
