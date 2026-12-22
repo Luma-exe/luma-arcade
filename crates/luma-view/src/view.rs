@@ -82,6 +82,8 @@ pub struct StreamView {
     fullscreen: bool,
     keys: HashSet<KeyCode>,
     video_rect: Rect,
+    /// The host's last fatal log line: the best explanation when it fails.
+    last_fatal: Option<String>,
 }
 
 impl StreamView {
@@ -129,6 +131,7 @@ impl StreamView {
             fullscreen: false,
             keys: HashSet::new(),
             video_rect: Rect { left: 0.0, top: 0.0, width: 0.0, height: 0.0 },
+            last_fatal: None,
         };
         if view.fullscreen {
             this.toggle_fullscreen();
@@ -190,7 +193,14 @@ impl StreamView {
         }
         rt.block_on(self.session.stop());
         let report = self.session.stats().report();
-        Finished { outcome: self.outcome.take().unwrap_or(Outcome::Done), report, streamed: self.up_at.map(|t| t.elapsed()) }
+        let mut outcome = self.outcome.take().unwrap_or(Outcome::Done);
+        // A close without its own reason: the host's fatal line says more.
+        if let (Some(fatal), Outcome::Ended(code, reason)) = (self.last_fatal.take(), &outcome) {
+            if reason.is_empty() || reason == luma_stream::protocol::close_codes::describe(*code) {
+                outcome = Outcome::Failed(fatal);
+            }
+        }
+        Finished { outcome, report, streamed: self.up_at.map(|t| t.elapsed()) }
     }
 
     pub fn handle(&mut self, event: StreamEvent) {
@@ -208,6 +218,9 @@ impl StreamView {
                         let _ = self.pad_tx.send(PadCommand::Rumble { host_slot: *host_slot, low: *low, high: *high });
                     }
                     SessionEvent::HdrMode(on) => log::info!("host HDR mode: {on}"),
+                    SessionEvent::Log { message, ty: Some(ty) } if format!("{ty:?}").starts_with("Fatal") => {
+                        self.last_fatal = Some(message.clone());
+                    }
                     _ => {}
                 }
                 if let Some(outcome) = handle_event(&event, &mut self.up_at) {

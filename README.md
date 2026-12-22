@@ -10,14 +10,37 @@ browser, so every Luma rule (turns, seats, co-op, play time, AFK) applies
 unchanged. `PROTOCOL.md` documents the protocol, with citations into the
 browser client's source.
 
-Status: the engine and a test client. There is no launcher UI yet.
+Status: the engine, a test client, and `luma-arcade`, the desktop app.
+
+## The desktop app
+
+`target/release/luma-arcade.exe`. On first run it asks for the server
+address (any Luma Arcade server; it checks that `{server}/stream/` serves the
+app) and remembers it in `%APPDATA%\Luma Arcade\config.json`. After that it
+shows the server's own web app in a WebView2 window, so signing in, PCs,
+games and settings look exactly like the website. Starting a game opens the
+native stream window instead of the browser player, using the web view's
+sign-in; closing the stream (or the host ending it) brings the web view back.
+
+- "Start a new session" (`intent=new`) claims a seat like the browser does.
+  Co-op invites and the "someone else is on this PC" choices (spectate,
+  hand over, queue, take over) stay in the web page's own stream player.
+- The web view's user agent ends in `LumaArcadeDesktop/<version>`, so the web
+  app can tell it runs in the desktop client.
+- To change server, delete `%APPDATA%\Luma Arcade\config.json`.
+- Needs the Microsoft Edge WebView2 runtime (part of Windows 11 and current
+  Windows 10).
+- `LUMA_ARCADE_DEBUG_PORT=9222` exposes the web view's DevTools protocol on
+  that port (for testing).
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `crates/luma-stream` | Library: signaling (tokio-tungstenite), WebRTC (webrtc-rs), RTP H.264 depacketizer and frame assembler, decoder trait with OpenH264 behind it, Opus decode + playback (libopus, cpal), input encoders, Luma activity reports |
-| `crates/luma-stream-cli` | `luma-stream-cli`: headless timing runs, or a window (winit + wgpu) with audio, keyboard, mouse and controllers |
+| `crates/luma-view` | The stream window (winit + wgpu): YUV rendering, keyboard/mouse/controller input, stream outcomes |
+| `crates/luma-stream-cli` | `luma-stream-cli`: headless timing runs, `--probe-input`, or `--window` |
+| `crates/luma-arcade` | `luma-arcade`: the desktop app (WebView2 shell + native streams) |
 | `tools/gen_input_fixtures.mjs` | Runs the browser client's own JS input encoders under Node to record the byte fixtures the Rust tests compare against |
 | `PROTOCOL.md` | The wire protocol |
 
@@ -79,7 +102,13 @@ Exit codes: 0 done, 1 failure, 2 Luma ended the stream on purpose (4xxx
 close: no access, PC in use, out of time, kicked, moved), 3 any other close.
 
 `luma-stream-cli --renderer-self-test` checks the GPU path without a server
-(draws colour bars for 3 s).
+(draws colour bars for 3 s). `--probe-input` (headless) moves the host's
+pointer, without clicking, and checks the move shows in the video.
+
+ICE gathers host candidates only on the addresses Windows routes to the
+internet and to the server, skipping WSL/Hyper-V switches and VPN overlays
+whose checks always fail; set `LUMA_ICE_ALL_INTERFACES=1` to use every
+interface. `turns:` servers are used, trusting the Windows certificate store.
 
 ## Tests
 

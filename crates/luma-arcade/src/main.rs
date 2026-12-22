@@ -206,7 +206,7 @@ impl Shell {
             window.focus_window();
         }
         if let (Some(webview), Some(message)) = (&self.webview, message) {
-            let _ = webview.evaluate_script(&format!("setTimeout(() => alert({}), 50)", serde_json::to_string(&message).unwrap_or_default()));
+            let _ = webview.evaluate_script(&notice_script(&message));
         }
     }
 
@@ -278,6 +278,30 @@ impl Shell {
             event_loop.set_control_flow(ControlFlow::WaitUntil(stream.deadline()));
         }
     }
+}
+
+/// A balloon in the page's corner (not alert(), which blocks the page).
+fn notice_script(message: &str) -> String {
+    let text = serde_json::to_string(message).unwrap_or_default();
+    format!(
+        r##"(() => {{
+  document.getElementById("luma-desktop-notice")?.remove();
+  const box = document.createElement("div");
+  box.id = "luma-desktop-notice";
+  box.setAttribute("role", "alert");
+  box.textContent = {text};
+  Object.assign(box.style, {{
+    position: "fixed", right: "16px", bottom: "44px", zIndex: 2147483647, maxWidth: "360px",
+    padding: "10px 12px", background: "#ffffe1", color: "#000", border: "1px solid #000",
+    borderRadius: "6px", boxShadow: "2px 2px 6px rgba(0,0,0,.35)", font: "12px Tahoma, 'Segoe UI', sans-serif",
+    cursor: "pointer", whiteSpace: "pre-wrap"
+  }});
+  box.title = "Click to close";
+  box.onclick = () => box.remove();
+  document.body.appendChild(box);
+  setTimeout(() => box.remove(), 12000);
+}})()"##
+    )
 }
 
 /// intent=new: a free seat PC, and the same game there (else its Desktop).
