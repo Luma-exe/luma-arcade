@@ -33,15 +33,28 @@ pub const LOAD_TIMEOUT: Duration = Duration::from_secs(15);
 /// web client has native mode. Without it the page would start a stream of
 /// its own, so it is never loaded.
 pub fn page_supports_native(html: &str) -> bool {
+    has_meta(html, "luma-native-host")
+}
+
+/// `<meta name="luma-native-launch" content="1">`: opened in the app's main
+/// window, the stream page settles everything before the stream (whose turn
+/// it is, joining a game, saves, quality) and then says `startStream`.
+pub fn page_supports_launch(html: &str) -> bool {
+    has_meta(html, "luma-native-launch")
+}
+
+fn has_meta(html: &str, name: &str) -> bool {
+    let name = format!("name=\"{name}\"");
     html.split('<').any(|tag| {
         let tag = tag.to_ascii_lowercase();
-        tag.starts_with("meta") && tag.contains("name=\"luma-native-host\"") && tag.contains("content=\"1\"")
+        tag.starts_with("meta") && tag.contains(&name) && tag.contains("content=\"1\"")
     })
 }
 
 /// The page in native mode for this stream.
-pub fn panel_url(origin: &str, prefix: &str, host_id: u32, app_id: u32) -> String {
-    format!("{origin}{prefix}/stream.html?hostId={host_id}&appId={app_id}&native=1")
+pub fn panel_url(origin: &str, prefix: &str, host_id: u32, app_id: u32, guest: bool) -> String {
+    let coop = if guest { "&coop=1" } else { "" };
+    format!("{origin}{prefix}/stream.html?hostId={host_id}&appId={app_id}&native=1{coop}")
 }
 
 /// A message from the page.
@@ -90,6 +103,16 @@ pub enum PageMessage {
     HandedOver,
     TookOver,
     FocusGame,
+    /// This person's part in the game (the People panel). `role`: a guest's
+    /// ("player2", "spectator"), none for the player.
+    #[serde(rename_all = "camelCase")]
+    Seat {
+        #[serde(default)]
+        role: Option<String>,
+        slot_base: u8,
+        #[serde(default)]
+        pad_limit: Option<usize>,
+    },
     /// The Windows key switch: `locked` keeps the key off the PC.
     WindowsKey {
         locked: bool,
@@ -233,13 +256,7 @@ impl Overlay {
 
     /// Posts `message` to the page (its "message" event gets the object).
     pub fn post(&self, message: &Value) {
-        let text: Vec<u16> = message.to_string().encode_utf16().chain(std::iter::once(0)).collect();
-        let core = self.webview.webview();
-        // SAFETY: `text` is a NUL-terminated UTF-16 string that outlives the call.
-        let result = unsafe { core.PostWebMessageAsJson(windows_core::PCWSTR(text.as_ptr())) };
-        if let Err(e) = result {
-            log::debug!("couldn't post to the quick controls: {e}");
-        }
+        post_json(&self.webview, message);
     }
 
     fn hwnd(&self) -> windows_sys::Win32::Foundation::HWND {
@@ -269,6 +286,51 @@ impl Overlay {
             }
         }
     }
+}
+
+/// Posts `message` to a page of ours.
+pub fn post_json(webview: &WebView, message: &Value) {
+    let text: Vec<u16> = message.to_string().encode_utf16().chain(std::iter::once(0)).collect();
+    // SAFETY: `text` is a NUL-terminated UTF-16 string that outlives the call.
+    let result = unsafe { webview.webview().PostWebMessageAsJson(windows_core::PCWSTR(text.as_ptr())) };
+    if let Err(e) = result {
+        log::debug!("couldn't post to the page: {e}");
+    }
+}
+
+/// `startStream` from the stream page in the main window: play this.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StartStream {
+    pub host_id: u32,
+    pub app_id: u32,
+    /// Playing along or watching (Luma knows which; the page passes it on).
+    pub guest: bool,
+    pub bitrate: u32,
+    pub fps: u32,
+    pub width: u32,
+    pub height: u32,
+    pub buffer: Option<u32>,
+    pub audio_buffer: Option<u32>,
+    #[serde(default)]
+    pub play_audio_local: bool,
+    #[serde(default)]
+    pub fullscreen: bool,
+}
+
+impl StartStream {
+    pub fn parse(body: &str) -> Option<StartStream> {
+        let value: Value = serde_json::from_str(body).ok()?;
+        if value.get("type")?.as_str()? != "startStream" {
+            return None;
+        }
+        serde_json::from_value(value).ok()
+    }
+}
+
+/// Tells the main window's stream page that its stream ended, and why.
+pub fn stream_ended_message(message: Option<&str>, took_over: bool) -> Value {
+    json!({ "type": "streamEnded", "message": message, "tookOver": took_over })
 }
 
 /// Counters from the previous stats message, for the per-second numbers.
@@ -334,8 +396,8 @@ pub fn stats_message(s: &StatsInner, codec: &str, target_fps: u32, hdr: bool, cu
 }
 
 /// The `state` message: what's streaming and how it's shown.
-pub fn state_message(live: bool, fullscreen: bool, width: u32, height: u32, fps: u32, bitrate: u32) -> Value {
-    json!({ "type": "state", "live": live, "fullscreen": fullscreen, "width": width, "height": height, "fps": fps, "bitrate": bitrate, "codec": "h264" })
+pub fn state_message(live: bool, fullscreen: bool, width: u32, height: u32, fps: u32, bitrate: u32, pads: usize) -> Value {
+    json!({ "type": "state", "live": live, "fullscreen": fullscreen, "width": width, "height": height, "fps": fps, "bitrate": bitrate, "codec": "h264", "pads": pads })
 }
 
 /// How the `quality` message `id` went, with what streams now.
@@ -379,7 +441,10 @@ mod tests {
         assert!(page_supports_native(r#"<META NAME="luma-native-host" CONTENT="1" />"#));
         assert!(!page_supports_native(r#"<head><meta name="google" content="notranslate"></head>"#));
         assert!(!page_supports_native(r#"<meta name="luma-native-host" content="0">"#));
-        assert_eq!(panel_url("https://a.example", "/stream", 7, 9), "https://a.example/stream/stream.html?hostId=7&appId=9&native=1");
+        assert_eq!(panel_url("https://a.example", "/stream", 7, 9, false), "https://a.example/stream/stream.html?hostId=7&appId=9&native=1");
+        assert!(panel_url("https://a.example", "/stream", 7, 9, true).ends_with("&native=1&coop=1"));
+        assert!(page_supports_launch(r#"<meta name="luma-native-launch" content="1">"#));
+        assert!(!page_supports_launch(r#"<meta name="luma-native-host" content="1">"#));
     }
 
     #[test]
@@ -397,6 +462,11 @@ mod tests {
         assert_eq!(PageMessage::parse(r#"{"type":"fullscreen","on":true}"#), Some(PageMessage::Fullscreen { on: true }));
         assert_eq!(PageMessage::parse(r#"{"type":"volume","level":35}"#), Some(PageMessage::Volume { level: 35.0 }));
         assert_eq!(PageMessage::parse(r#"{"type":"windowsKey","locked":false}"#), Some(PageMessage::WindowsKey { locked: false }));
+        assert_eq!(
+            PageMessage::parse(r#"{"type":"seat","role":"spectator","slotBase":0,"padLimit":0}"#),
+            Some(PageMessage::Seat { role: Some("spectator".into()), slot_base: 0, pad_limit: Some(0) })
+        );
+        assert_eq!(PageMessage::parse(r#"{"type":"seat","role":null,"slotBase":0,"padLimit":4}"#), Some(PageMessage::Seat { role: None, slot_base: 0, pad_limit: Some(4) }));
         for t in ["exit", "keyboard", "releaseKeys", "handedOver", "tookOver", "focusGame"] {
             assert!(PageMessage::parse(&format!(r#"{{"type":"{t}"}}"#)).is_some(), "{t}");
         }
@@ -406,10 +476,21 @@ mod tests {
 
     #[test]
     fn quality_results() {
-        let state = state_message(true, false, 1280, 720, 60, 6000);
+        let state = state_message(true, false, 1280, 720, 60, 6000, 2);
+        assert_eq!(state["pads"], 2);
         assert_eq!(quality_result_message(7, true, &state), json!({ "type": "qualityResult", "id": 7, "ok": true, "width": 1280, "height": 720, "fps": 60, "bitrate": 6000 }));
         let msg = PageMessage::parse(r#"{"type":"quality","bitrate":6000,"fps":60,"width":1280,"height":720,"id":7,"buffer":3}"#);
         assert!(matches!(msg, Some(PageMessage::Quality { id: Some(7), buffer: Some(3), .. })));
+    }
+
+    #[test]
+    fn start_stream() {
+        let body = r#"{"type":"startStream","hostId":2729871756,"appId":3,"guest":true,"bitrate":9000,"fps":120,"width":2560,"height":1440,"buffer":3,"audioBuffer":20,"playAudioLocal":false,"fullscreen":false}"#;
+        let s = StartStream::parse(body).unwrap();
+        assert_eq!((s.host_id, s.guest, s.width, s.fps, s.buffer), (2729871756, true, 2560, 120, Some(3)));
+        assert_eq!(StartStream::parse(r#"{"server":"arcade.example.com"}"#), None);
+        assert_eq!(StartStream::parse(r#"{"type":"startStream","hostId":1}"#), None);
+        assert_eq!(stream_ended_message(None, false), json!({ "type": "streamEnded", "message": null, "tookOver": false }));
     }
 
     #[test]

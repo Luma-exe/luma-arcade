@@ -8,7 +8,7 @@ mod menu;
 mod overlay;
 mod setup;
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
@@ -16,7 +16,7 @@ use luma_stream::http::{self, ServerUrls};
 use luma_stream::audio::Volume;
 use luma_stream::StreamOptions;
 use luma_view::{Notify, StreamEvent, StreamView, ViewOptions, ViewRequest};
-use overlay::{Overlay, PageMessage, StatsCursor};
+use overlay::{Overlay, PageMessage, StartStream, StatsCursor};
 use serde_json::Value;
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
@@ -30,10 +30,13 @@ const PREFIX: &str = "/stream";
 
 pub enum ShellEvent {
     Stream(StreamEvent),
-    /// The page asked for stream.html?hostId=..&appId=..
-    OpenStream(StreamRequest),
-    /// A message from the setup page.
-    Ipc(String),
+    /// The page is going to stream.html.
+    OpenStream(String),
+    /// Whether the server's stream page can hand a stream to the app: it
+    /// does the asking first then (URL, yes or no).
+    LaunchChecked(String, bool),
+    /// A message from a page in the main window: its address, the message.
+    Ipc(String, String),
     /// The address check finished: Ok(normalized server) or Err(message).
     ServerChecked(Result<String, String>),
     /// A stream target resolved (intent=new picked a seat), or failed.
@@ -75,6 +78,9 @@ fn run() -> Result<()> {
         webview: None,
         web_context: WebContext::new(Some(config::data_dir().join("WebView2"))),
         stream: None,
+        allowed: Arc::default(),
+        launched: false,
+        took_over: false,
         pending: None,
         panel: None,
         fallback: false,
@@ -108,15 +114,26 @@ fn user_agent() -> String {
     )
 }
 
-/// `…/stream/stream.html?hostId=1&appId=2&intent=new` -> the request, if it
-/// is one this app streams natively. Co-op invites and the "someone else is
-/// on this PC" choices stay with the web page, which knows how to ask.
+/// Is this the server's stream page?
+pub fn is_stream_page(url: &str, server: &str) -> bool {
+    let (Ok(url), Ok(base)) = (url::Url::parse(url), url::Url::parse(server)) else { return false };
+    url.origin() == base.origin() && url.path() == format!("{PREFIX}/stream.html")
+}
+
+fn same_origin(a: &str, b: &str) -> bool {
+    matches!((url::Url::parse(a), url::Url::parse(b)), (Ok(a), Ok(b)) if a.origin() == b.origin())
+}
+
+/// For a server whose stream page can't hand its stream over (older web
+/// clients): `…/stream/stream.html?hostId=1&appId=2&intent=new` -> the
+/// request, if it is one this app starts by itself. Co-op invites and the
+/// "someone else is on this PC" choices then stay with the web page's own
+/// player.
 pub fn stream_request(url: &str, server: &str) -> Option<StreamRequest> {
-    let url = url::Url::parse(url).ok()?;
-    let base = url::Url::parse(server).ok()?;
-    if url.origin() != base.origin() || url.path() != format!("{PREFIX}/stream.html") {
+    if !is_stream_page(url, server) {
         return None;
     }
+    let url = url::Url::parse(url).ok()?;
     let mut host = None;
     let mut app = None;
     let mut intent = None;
@@ -144,6 +161,14 @@ struct Shell {
     webview: Option<WebView>,
     web_context: WebContext,
     stream: Option<StreamView>,
+    /// The one stream page address the main window may open next, once it's
+    /// settled that the page does the starting.
+    allowed: Arc<Mutex<Option<String>>>,
+    /// The stream page in the main window started this stream and waits to
+    /// hear how it ends.
+    launched: bool,
+    /// A guest took the PC over: the page starts them again as the player.
+    took_over: bool,
     /// The stream being prepared (session cookie, request).
     pending: Option<(String, StreamRequest)>,
     /// The quick controls over the stream window (the server's page).
@@ -180,22 +205,24 @@ impl Shell {
         let nav_proxy = self.proxy.clone();
         let server = self.config.server.clone();
         let ipc_proxy = self.proxy.clone();
+        let allowed = self.allowed.clone();
         let home = self.home_url();
         let builder = WebViewBuilder::new_with_web_context(&mut self.web_context)
             .with_user_agent(user_agent())
             .with_devtools(cfg!(debug_assertions))
             .with_navigation_handler(move |url| {
                 let Some(server) = &server else { return true };
-                match stream_request(&url, server) {
-                    Some(req) => {
-                        let _ = nav_proxy.send_event(ShellEvent::OpenStream(req));
-                        false
-                    }
-                    None => true,
+                if !is_stream_page(&url, server) {
+                    return true;
                 }
+                if allowed.lock().is_ok_and(|mut a| a.as_deref() == Some(url.as_str()) && a.take().is_some()) {
+                    return true;
+                }
+                let _ = nav_proxy.send_event(ShellEvent::OpenStream(url));
+                false
             })
             .with_ipc_handler(move |req| {
-                let _ = ipc_proxy.send_event(ShellEvent::Ipc(req.body().clone()));
+                let _ = ipc_proxy.send_event(ShellEvent::Ipc(req.uri().to_string(), req.body().clone()));
             });
         let builder = builder.with_additional_browser_args(browser_args());
         let builder = match home {
@@ -215,7 +242,14 @@ impl Shell {
         }
     }
 
-    fn on_ipc(&mut self, body: String) {
+    fn on_ipc(&mut self, event_loop: &ActiveEventLoop, from: &str, body: String) {
+        if let Some(start) = StartStream::parse(&body) {
+            // Only the server's own page starts streams.
+            if self.config.server.as_deref().is_some_and(|s| same_origin(from, s)) {
+                self.on_start_stream(event_loop, start);
+            }
+            return;
+        }
         let Ok(msg) = serde_json::from_str::<serde_json::Value>(&body) else { return };
         if let Some(server) = msg.get("server").and_then(|s| s.as_str()) {
             let proxy = self.proxy.clone();
@@ -243,16 +277,52 @@ impl Shell {
         }
     }
 
-    fn on_open_stream(&mut self, req: StreamRequest) {
+    /// The main window wants the stream page. A page that can hand its stream
+    /// to the app opens and asks everything first (whose turn it is, joining
+    /// a game, saves, quality); an older one is only asked for the player.
+    fn on_open_stream(&mut self, url: String) {
         if self.stream.is_some() || self.pending.is_some() {
             return;
         }
         let Some(server) = self.config.server.clone() else { return };
+        let proxy = self.proxy.clone();
+        self.rt.spawn(async move {
+            let launch = match page_html(&format!("{server}{PREFIX}/stream.html")).await {
+                Ok(html) => overlay::page_supports_launch(&html),
+                Err(e) => {
+                    log::warn!("couldn't read the stream page: {e:#}");
+                    false
+                }
+            };
+            let _ = proxy.send_event(ShellEvent::LaunchChecked(url, launch));
+        });
+    }
+
+    fn on_launch_checked(&mut self, url: String, launch: bool) {
+        if self.stream.is_some() || self.pending.is_some() {
+            return;
+        }
+        let Some(server) = self.config.server.clone() else { return };
+        if let (false, Some(req)) = (launch, stream_request(&url, &server)) {
+            self.open_by_itself(&server, req);
+            return;
+        }
+        if let Ok(mut allowed) = self.allowed.lock() {
+            *allowed = Some(url.clone());
+        }
+        if let Some(webview) = &self.webview {
+            if let Err(e) = webview.load_url(&url) {
+                log::warn!("couldn't open the stream page: {e}");
+            }
+        }
+    }
+
+    fn open_by_itself(&mut self, server: &str, req: StreamRequest) {
         let Some(session) = self.mlsession() else {
             self.show_web(Some("Sign in first.".into()));
             return;
         };
-        let Ok(urls) = ServerUrls::new(&server, PREFIX) else { return };
+        let Ok(urls) = ServerUrls::new(server, PREFIX) else { return };
         self.pending = Some((session.clone(), req.clone()));
         if req.intent.as_deref() == Some("new") {
             // "Start a new session": claim a free seat, then its copy of the
@@ -267,11 +337,53 @@ impl Shell {
         }
     }
 
+    /// The stream page settled everything: play what it says.
+    fn on_start_stream(&mut self, event_loop: &ActiveEventLoop, start: StartStream) {
+        if self.stream.is_some() || self.pending.is_some() {
+            return;
+        }
+        self.launched = true;
+        self.took_over = false;
+        let Some(server) = self.config.server.clone() else { return };
+        let (Some(session), Ok(urls)) = (self.mlsession(), ServerUrls::new(&server, PREFIX)) else {
+            self.back_to_web(Some("Sign in first.".into()));
+            return;
+        };
+        let mut opts = StreamOptions::new(urls, session, start.host_id, start.app_id);
+        opts.guest = start.guest;
+        opts.bitrate_kbps = start.bitrate.clamp(500, 150_000);
+        opts.fps = start.fps.clamp(10, 240);
+        opts.width = start.width;
+        opts.height = start.height;
+        opts.video_frame_queue_size = start.buffer.unwrap_or(opts.video_frame_queue_size).clamp(1, 10);
+        opts.audio_sample_queue_size = start.audio_buffer.unwrap_or(opts.audio_sample_queue_size).clamp(1, 200);
+        opts.play_audio_local = start.play_audio_local;
+        self.open_view(event_loop, &server, opts, start.fullscreen);
+    }
+
+    /// The stream is over: the page that started it takes it from there, or
+    /// the web app comes back with a notice.
+    fn back_to_web(&mut self, message: Option<String>) {
+        if !std::mem::take(&mut self.launched) {
+            self.show_web(message);
+            return;
+        }
+        self.show_web(None);
+        if let Some(webview) = &self.webview {
+            overlay::post_json(webview, &overlay::stream_ended_message(message.as_deref(), std::mem::take(&mut self.took_over)));
+        }
+    }
+
     fn start_stream(&mut self, event_loop: &ActiveEventLoop, host_id: u32, app_id: u32) {
         let Some((session, _)) = self.pending.take() else { return };
         let Some(server) = self.config.server.clone() else { return };
         let Ok(urls) = ServerUrls::new(&server, PREFIX) else { return };
-        let mut opts = StreamOptions::new(urls, session, host_id, app_id);
+        let opts = StreamOptions::new(urls, session, host_id, app_id);
+        self.open_view(event_loop, &server, opts, false);
+    }
+
+    fn open_view(&mut self, event_loop: &ActiveEventLoop, server: &str, mut opts: StreamOptions, fullscreen: bool) {
+        let (host_id, app_id, guest) = (opts.host_id, opts.app_id, opts.guest);
         // As the user left it, before the page has loaded to say so itself.
         opts.volume = Volume::new(self.config.volume.unwrap_or(100) as f32 / 100.0);
         let proxy = self.proxy.clone();
@@ -280,7 +392,7 @@ impl Shell {
         });
         // LUMA_ARCADE_STREAM_SECONDS=N ends streams after N s (for testing).
         let seconds = std::env::var("LUMA_ARCADE_STREAM_SECONDS").ok().and_then(|s| s.parse().ok()).map(std::time::Duration::from_secs);
-        let view = ViewOptions { icon: self.icon.clone(), seconds, ..Default::default() };
+        let view = ViewOptions { icon: self.icon.clone(), seconds, fullscreen };
         match StreamView::open(&self.rt, event_loop, opts, notify, view) {
             Ok(stream) => {
                 if let Some(window) = &self.window {
@@ -293,26 +405,21 @@ impl Shell {
                 self.title_stats = false;
                 self.last_state = None;
                 self.stats_cursor = StatsCursor::default();
-                self.check_panel(&server, host_id, app_id);
+                self.check_panel(server, host_id, app_id, guest);
             }
-            Err(e) => self.show_web(Some(format!("Couldn't start the stream: {e:#}"))),
+            Err(e) => self.back_to_web(Some(format!("Couldn't start the stream: {e:#}"))),
         }
     }
 
     /// Looks for native mode in the server's stream page (the panel origin
     /// can be another server's for testing: LUMA_ARCADE_PANEL_ORIGIN).
-    fn check_panel(&self, server: &str, host_id: u32, app_id: u32) {
+    fn check_panel(&self, server: &str, host_id: u32, app_id: u32, guest: bool) {
         let origin = std::env::var("LUMA_ARCADE_PANEL_ORIGIN").ok().map(|o| o.trim_end_matches('/').to_string()).unwrap_or_else(|| server.to_string());
         let proxy = self.proxy.clone();
         self.rt.spawn(async move {
             let page = format!("{origin}{PREFIX}/stream.html");
-            let html = async {
-                let res = http::client()?.get(&page).send().await?;
-                anyhow::ensure!(res.status().is_success(), "HTTP {}", res.status());
-                Ok::<_, anyhow::Error>(res.text().await?)
-            };
-            let url = match html.await {
-                Ok(html) if overlay::page_supports_native(&html) => Some(overlay::panel_url(&origin, PREFIX, host_id, app_id)),
+            let url = match page_html(&page).await {
+                Ok(html) if overlay::page_supports_native(&html) => Some(overlay::panel_url(&origin, PREFIX, host_id, app_id, guest)),
                 Ok(_) => {
                     log::info!("{page} has no native mode: using the app's own menu");
                     None
@@ -369,7 +476,7 @@ impl Shell {
         let stream = self.stream.as_ref()?;
         let o = stream.options();
         let (w, h) = stream.session().connection().map(|c| (c.width, c.height)).unwrap_or((o.width, o.height));
-        Some(overlay::state_message(stream.up_since().is_some(), stream.is_fullscreen(), w, h, o.fps, o.bitrate_kbps))
+        Some(overlay::state_message(stream.up_since().is_some(), stream.is_fullscreen(), w, h, o.fps, o.bitrate_kbps, stream.controller_count()))
     }
 
     /// Sends `state` when it changed.
@@ -420,14 +527,19 @@ impl Shell {
             }
             PageMessage::Exit | PageMessage::HandedOver => stream.end(),
             PageMessage::TookOver => {
-                let opts = stream.options().clone();
-                self.switch(opts, None);
+                // The stream page starts them again, as the player.
+                self.took_over = true;
+                stream.end();
             }
+            PageMessage::Seat { role, slot_base, pad_limit } => stream.set_seat(role.as_deref() == Some("player2"), slot_base, pad_limit),
             PageMessage::Quality { bitrate, fps, width, height, id, buffer, .. } => {
                 let mut opts = stream.options().clone();
                 opts.bitrate_kbps = bitrate.clamp(500, 150_000);
-                opts.fps = fps.clamp(10, 240);
-                if width >= 320 && height >= 200 {
+                // A guest shares the player's screen: only the bitrate is theirs.
+                if !opts.guest {
+                    opts.fps = fps.clamp(10, 240);
+                }
+                if !opts.guest && width >= 320 && height >= 200 {
                     opts.width = width;
                     opts.height = height;
                 }
@@ -565,7 +677,7 @@ impl Shell {
                 r.fps,
                 r.receive_to_present.avg
             );
-            self.show_web(finished.outcome.message());
+            self.back_to_web(finished.outcome.message());
             event_loop.set_control_flow(ControlFlow::Wait);
         } else {
             let mut wake = stream.deadline().min(self.next_stats);
@@ -575,6 +687,12 @@ impl Shell {
             event_loop.set_control_flow(ControlFlow::WaitUntil(wake));
         }
     }
+}
+
+async fn page_html(url: &str) -> Result<String> {
+    let res = http::client()?.get(url).send().await?;
+    anyhow::ensure!(res.status().is_success(), "HTTP {}", res.status());
+    Ok(res.text().await?)
 }
 
 /// The streamer's codec numbers (protocol.rs `codecs`), as the browser names them.
@@ -671,13 +789,14 @@ impl ApplicationHandler<ShellEvent> for Shell {
                     stream.handle(e);
                 }
             }
-            ShellEvent::OpenStream(req) => self.on_open_stream(req),
+            ShellEvent::OpenStream(url) => self.on_open_stream(url),
+            ShellEvent::LaunchChecked(url, launch) => self.on_launch_checked(url, launch),
             ShellEvent::StreamResolved(Ok((host, app))) => self.start_stream(event_loop, host, app),
             ShellEvent::StreamResolved(Err(message)) => {
                 self.pending = None;
                 self.show_web(Some(message));
             }
-            ShellEvent::Ipc(body) => self.on_ipc(body),
+            ShellEvent::Ipc(from, body) => self.on_ipc(event_loop, &from, body),
             ShellEvent::ServerChecked(Ok(server)) => {
                 self.config.server = Some(server);
                 if let Err(e) = self.config.save() {
@@ -751,6 +870,11 @@ mod tests {
         // Left to the web page: co-op and the handover choices.
         assert!(stream_request("https://arcade.example.com/stream/stream.html?hostId=1&appId=2&coop=abc", S).is_none());
         assert!(stream_request("https://arcade.example.com/stream/stream.html?hostId=1&appId=2&intent=spectate", S).is_none());
+        // Every one of them is the stream page, for a server whose page hands streams over.
+        assert!(is_stream_page("https://arcade.example.com/stream/stream.html?hostId=1&appId=2&coop=abc", S));
+        assert!(!is_stream_page("https://arcade.example.com/stream/index.html", S));
+        assert!(!is_stream_page("https://evil.example.com/stream/stream.html?hostId=1&appId=2", S));
+        assert!(same_origin("https://arcade.example.com/stream/stream.html", S) && !same_origin("https://evil.example.com/", S));
         // Not a stream.
         assert!(stream_request("https://arcade.example.com/stream/index.html", S).is_none());
         assert!(stream_request("https://arcade.example.com/stream/stream.html?hostId=1", S).is_none());

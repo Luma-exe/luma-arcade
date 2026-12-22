@@ -64,6 +64,10 @@ pub struct StreamOptions {
     /// How loud it plays; clones share the user's level.
     pub volume: Volume,
     pub activity_reports: bool,
+    /// Joining someone's game (co-op): Luma decides what a guest may do; this
+    /// client then sends no keyboard or mouse, no controllers until told it
+    /// plays, and doesn't report the stream as its own.
+    pub guest: bool,
     /// The first report waits this long (a session that may never take over
     /// must not speak for the stream).
     pub report_after: Duration,
@@ -92,6 +96,7 @@ impl StreamOptions {
             audio: true,
             volume: Volume::default(),
             activity_reports: true,
+            guest: false,
             report_after: Duration::ZERO,
             last_input: None,
             decoder: Arc::new(crate::decoder::default_decoder),
@@ -1122,7 +1127,13 @@ async fn activity_loop(shared: Weak<Shared>) {
             idle_ms,
             quality,
             ice: None,
-            stream: Some(CoopStream { host_id: s.opts.host_id, app_id: s.opts.app_id, width: s.opts.width, height: s.opts.height, fps: s.opts.fps }),
+            stream: (!s.opts.guest).then(|| CoopStream {
+                host_id: s.opts.host_id,
+                app_id: s.opts.app_id,
+                width: s.opts.width,
+                height: s.opts.height,
+                fps: s.opts.fps,
+            }),
         };
         previous = Some((now, snapshot));
         match http::report_activity(&http, &s.opts.urls, &s.opts.session, &report).await {

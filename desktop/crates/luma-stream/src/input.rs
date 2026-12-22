@@ -360,6 +360,7 @@ pub struct InputState {
     controller_slot_offset: u8,
     controllers_blocked: bool,
     controller_limit: usize,
+    controllers_only: bool,
 }
 
 impl Default for InputState {
@@ -381,6 +382,7 @@ impl InputState {
             controller_slot_offset: 0,
             controllers_blocked: false,
             controller_limit: usize::MAX,
+            controllers_only: false,
         }
     }
 
@@ -393,11 +395,20 @@ impl InputState {
         self.streamer_size
     }
 
+    /// A co-op guest: no keyboard or mouse, which would fight the player's
+    /// (stream.js: a guest's page adds no such listeners).
+    pub fn set_controllers_only(&mut self, on: bool) {
+        self.controllers_only = on;
+    }
+
     // -- keyboard
 
     /// `sendKeyEvent`. `modifiers` = the modifier state including this key
     /// (as `KeyboardEvent.shiftKey` etc. report it).
     pub fn key(&mut self, down: bool, key: u16, modifiers: u8) -> Option<Packet> {
+        if self.controllers_only {
+            return None;
+        }
         if self.block_windows_key && (key == VK_LWIN || key == VK_RWIN) {
             return None;
         }
@@ -422,6 +433,9 @@ impl InputState {
     }
 
     pub fn text(&mut self, text: &str) -> Vec<Packet> {
+        if self.controllers_only {
+            return Vec::new();
+        }
         let mut out = self.raise_all_keys();
         out.push((channel::KEYBOARD, encode::text(text)));
         out
@@ -441,13 +455,16 @@ impl InputState {
     /// Pointer moved to (x, y) in window pixels (follow mode), or by (dx, dy)
     /// raw device units (relative mode).
     pub fn mouse_position(&mut self, x: f64, y: f64, rect: &Rect) -> Option<Packet> {
+        if self.controllers_only {
+            return None;
+        }
         let (nx, ny) = Self::normalized(x, y, rect)?;
         Some((channel::MOUSE_ABSOLUTE, encode::mouse_position(nx * 4096.0, ny * 4096.0, 4096.0, 4096.0)))
     }
 
     /// `sendMouseMoveClientCoordinates`: page-pixel deltas scaled to stream pixels.
     pub fn mouse_move(&mut self, dx: f64, dy: f64, rect: &Rect) -> Option<Packet> {
-        if rect.width <= 0.0 || rect.height <= 0.0 {
+        if self.controllers_only || rect.width <= 0.0 || rect.height <= 0.0 {
             return None;
         }
         let sx = dx / rect.width * self.streamer_size.0;
@@ -455,12 +472,15 @@ impl InputState {
         Some((channel::MOUSE_RELATIVE, encode::mouse_move(sx, sy)))
     }
 
-    pub fn mouse_button(&mut self, down: bool, button: u8) -> Packet {
-        (channel::MOUSE_RELIABLE, encode::mouse_button(down, button))
+    pub fn mouse_button(&mut self, down: bool, button: u8) -> Option<Packet> {
+        (!self.controllers_only).then(|| (channel::MOUSE_RELIABLE, encode::mouse_button(down, button)))
     }
 
     /// `onMouseWheel`: browser wheel deltas (+Y = scroll content down, pixels).
     pub fn wheel(&mut self, delta_x: f64, delta_y: f64) -> Option<Packet> {
+        if self.controllers_only {
+            return None;
+        }
         self.scroll_remainder.0 += delta_x;
         self.scroll_remainder.1 += -delta_y;
         let ix = self.scroll_remainder.0.trunc();
@@ -593,5 +613,59 @@ impl InputState {
 
     pub fn pad_capabilities(&self, local_index: usize) -> Option<u16> {
         self.pad_id(local_index).and_then(|id| self.pads[id].map(|p| p.capabilities))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn pressed() -> GamepadState {
+        GamepadState { button_flags: pad_button::A, ..Default::default() }
+    }
+
+    const RECT: Rect = Rect { left: 0.0, top: 0.0, width: 100.0, height: 100.0 };
+
+    #[test]
+    fn a_guest_sends_controllers_only_and_a_spectator_nothing() {
+        let mut i = InputState::new();
+        i.set_streamer_size(1920, 1080);
+        i.set_controllers_only(true);
+        i.set_controllers_blocked(true);
+        assert!(i.key(true, 0x41, 0).is_none() && i.text("hi").is_empty());
+        assert!(i.mouse_position(5.0, 5.0, &RECT).is_none() && i.mouse_move(5.0, 5.0, &RECT).is_none());
+        assert!(i.mouse_button(true, mouse_button::LEFT).is_none() && i.wheel(0.0, 120.0).is_none());
+        // Watching: no pad joins, however hard it's pressed.
+        assert!(i.gamepad_update(0, pressed(), 0).is_empty());
+        assert_eq!(i.controller_count(), 0);
+        // Let in to play, on the seat's numbers.
+        assert!(i.set_controller_slot_offset(4).is_empty());
+        i.set_controllers_blocked(false);
+        assert_eq!(i.gamepad_update(0, pressed(), 0)[0], (channel::CONTROLLERS, encode::controller_add(4, pad_button::SUPPORTED, 0)));
+        assert!(i.key(true, 0x41, 0).is_none());
+        // Made a spectator again: the pad leaves the game.
+        assert_eq!(i.set_controllers_blocked(true), vec![(channel::CONTROLLERS, encode::controller_remove(4))]);
+        assert!(i.gamepad_update(0, GamepadState::default(), 0).is_empty());
+    }
+
+    #[test]
+    fn the_games_controller_limit_holds() {
+        let mut i = InputState::new();
+        i.set_controller_limit(Some(1));
+        assert_eq!(i.gamepad_update(0, pressed(), 0).len(), 2);
+        assert!(i.gamepad_update(1, pressed(), 0).is_empty());
+        assert_eq!(i.controller_count(), 1);
+        i.set_controller_limit(None);
+        assert_eq!(i.gamepad_update(1, pressed(), 0).len(), 2);
+    }
+
+    #[test]
+    fn a_new_session_learns_of_the_pads_in_the_game() {
+        let mut i = InputState::new();
+        i.gamepad_update(3, pressed(), pad_capability::RUMBLE);
+        assert_eq!(i.reannounce_controllers(), vec![(channel::CONTROLLERS, encode::controller_add(0, pad_button::SUPPORTED, pad_capability::RUMBLE))]);
+        // ...and of what they hold down, without a change.
+        assert_eq!(i.gamepad_update(3, pressed(), 0), vec![(channel::controller(0), encode::controller_state(&pressed()))]);
+        assert!(i.gamepad_update(3, pressed(), 0).is_empty());
     }
 }

@@ -174,7 +174,14 @@ impl StreamView {
         let sink = WindowSink::new(1, notify.clone());
         let started = Instant::now();
         let session = rt.block_on(start_session(opts.clone(), sink.clone(), notify.clone(), 1))?;
-        let input = Arc::new(Mutex::new(InputState::new()));
+        let mut state = InputState::new();
+        if opts.guest {
+            // Until Luma says whether this guest plays ([`StreamView::set_seat`]).
+            state.set_controllers_only(true);
+            state.set_controllers_blocked(true);
+            state.set_controller_slot_offset(8);
+        }
+        let input = Arc::new(Mutex::new(state));
         let sender = session.input();
         let (pad_tx, pad_thread) = start_pads(input.clone(), sender.clone())?;
         let mut this = StreamView {
@@ -277,6 +284,30 @@ impl StreamView {
         if let Some(Some(packet)) = self.with_input(|i| i.key(down, vk, mods)) {
             self.sender.send(packet);
         }
+    }
+
+    /// This person's part, as Luma has it: the controller numbers they use on
+    /// the PC, how many they may have in the game, and for a guest whether
+    /// they play (else they only watch). The player keeps numbers from 0.
+    pub fn set_seat(&mut self, plays: bool, slot_base: u8, limit: Option<usize>) {
+        let guest = self.opts.guest;
+        let packets = self.with_input(|i| {
+            let mut out = Vec::new();
+            if guest {
+                out.extend(i.set_controller_slot_offset(slot_base));
+                out.extend(i.set_controllers_blocked(!plays));
+            }
+            i.set_controller_limit(limit);
+            out
+        });
+        for p in packets.unwrap_or_default() {
+            self.sender.send_untracked(p);
+        }
+    }
+
+    /// Controllers this person has in the game.
+    pub fn controller_count(&self) -> usize {
+        self.with_input(|i| i.controller_count()).unwrap_or(0)
     }
 
     /// Whether the Windows key stays off the PC (it opens the Start menu over
@@ -721,7 +752,8 @@ impl StreamView {
                     return;
                 }
                 let down = state == ElementState::Pressed;
-                if down && button == MouseButton::Left && !self.captured {
+                // (A guest has no mouse in the game.)
+                if down && button == MouseButton::Left && !self.captured && !self.opts.guest {
                     self.set_captured(true);
                 }
                 let b = match button {
@@ -732,7 +764,7 @@ impl StreamView {
                     MouseButton::Forward => mouse_button::X2,
                     MouseButton::Other(_) => return,
                 };
-                if let Some(packet) = self.with_input(|i| i.mouse_button(down, b)) {
+                if let Some(Some(packet)) = self.with_input(|i| i.mouse_button(down, b)) {
                     self.sender.send(packet);
                 }
             }
