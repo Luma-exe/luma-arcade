@@ -243,7 +243,9 @@ impl Shell {
         let notify: Notify = Arc::new(move |e| {
             let _ = proxy.send_event(ShellEvent::Stream(e));
         });
-        let view = ViewOptions { icon: self.icon.clone(), ..Default::default() };
+        // LUMA_ARCADE_STREAM_SECONDS=N ends streams after N s (for testing).
+        let seconds = std::env::var("LUMA_ARCADE_STREAM_SECONDS").ok().and_then(|s| s.parse().ok()).map(std::time::Duration::from_secs);
+        let view = ViewOptions { icon: self.icon.clone(), seconds, ..Default::default() };
         match StreamView::open(&self.rt, event_loop, opts, notify, view) {
             Ok(stream) => {
                 if let Some(window) = &self.window {
