@@ -32,9 +32,13 @@ games and settings look exactly like the website. Starting a game opens the
 native stream window instead of the browser player, using the web view's
 sign-in; closing the stream (or the host ending it) brings the web view back.
 
-- "Start a new session" (`intent=new`) claims a seat like the browser does.
-  Co-op invites and the "someone else is on this PC" choices (spectate,
-  hand over, queue, take over) stay in the web page's own stream player.
+- Everything before a stream is the web client's: whose turn it is, joining a
+  game or watching, waiting in line, taking over, a new session, moving saves,
+  automatic quality's starting point. Then the app plays it. Player 2 sends
+  controllers only (their keyboard and mouse stay off, as in the browser) and
+  a spectator sends nothing. Who may do what is decided by the server.
+  On an older server only "Start a new session" and plain streams open in the
+  app; the rest stays in the web page's own player.
 - The web view's user agent ends in `LumaArcadeDesktop/<version>`, so the web
   app can tell it runs in the desktop client.
 - To change server, delete `%APPDATA%\Luma Arcade\config.json`.
@@ -47,9 +51,16 @@ stream page runs in "native host" mode in a transparent web view over the
 video (PROTOCOL.md section 7). Open it like in the browser: the handle at the
 window's edge, or **Ctrl+Alt+Shift+M**. While it's open the page has the
 mouse and keyboard and the game gets none; closing it gives them back.
-Exit, Quality (restarts the stream at the new size and bitrate), Fullscreen,
-Stats, Alt+Tab, Send keys, People/co-op invites, hand-over requests and Home
-all work. Automatic quality and the volume slider don't yet.
+All of its controls work:
+
+- Volume and Mute set the app's own sound and are remembered.
+- Quality, by hand or automatic: the new stream takes over once it has a
+  picture. When the bitrate goes down, the old one closes first and its last
+  picture stays up until then.
+- While the game has the mouse, Alt+Tab, Alt+Esc and Ctrl+Esc go to the PC
+  instead of this computer, and so does the Windows key when its switch is
+  unlocked (locked, neither computer acts on it). Releasing the mouse, opening
+  the panel or leaving the window gives them back at once.
 
 A server whose web client predates native mode gets a small menu instead:
 Ctrl+Alt+Shift+M or hold Esc (stats in the title bar, fullscreen, exit).

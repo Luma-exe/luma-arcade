@@ -414,13 +414,16 @@ Page -> app: `chrome.webview.postMessage(JSON string)`.
 
 | type | fields | the app |
 |---|---|---|
-| `ready` | `version` (1) | sends `state`, then `stats` every second |
+| `ready` | `version` (1; 2 from app 0.3.0's features on) | sends `state`, then `stats` every second |
 | `layout` | `web`, `rects` [[x,y,w,h] CSS px], `dpr` | `web`: the page gets all mouse and keyboard input (panel or a dialog open); otherwise the web view's window region is cut to `rects` and the game gets the rest |
 | `exit`, `handedOver` | | ends the stream, back to the games list |
-| `tookOver` | | restarts the stream (as the player) |
-| `quality` | `bitrate` kbps, `fps`, `width`, `height`, `codec`, `preset` | restarts the stream with these |
+| `tookOver` | | ends the stream; the main window's stream page starts it again as the player |
+| `quality` | `bitrate` kbps, `fps`, `width`, `height`, `codec`, `preset`, `id`, `buffer` (frames) | a second session with these takes over with its first picture; `id` is answered with `qualityResult`. For a guest only the bitrate counts |
+| `volume` | `level` 0-100 | the stream's volume (mute is 0), remembered by the app too |
+| `windowsKey` | `locked` | `locked`: the Windows key never goes to the PC |
+| `seat` | `role` (`player2`, `spectator`, null for the player), `slotBase`, `padLimit` | which controller numbers to use and how many; a guest's controllers stay off unless `player2` |
 | `fullscreen` | `on` | |
-| `keyboard` | | a hint: the physical keyboard already reaches the PC |
+| `keyboard` | | (web clients before app 0.3.0) a hint: the physical keyboard already reaches the PC |
 | `key` | `down`, `key` (VK), `modifiers` (1 shift, 2 ctrl, 4 alt, 8 meta) | sends the key |
 | `releaseKeys` | | lets go of every key the PC holds |
 | `focusGame` | | keyboard focus back to the video |
@@ -430,7 +433,8 @@ App -> page: `PostWebMessageAsJson`, the page's `message` event gets an object.
 | type | fields |
 |---|---|
 | `stats` | `stats`: the shape of `StreamStats.getCurrentStats()` (`static/stream/stats.js`) with the `webrtc*` transport keys |
-| `state` | `live`, `fullscreen`, `width`, `height`, `fps`, `bitrate`, `codec` |
+| `state` | `live`, `fullscreen`, `width`, `height`, `fps`, `bitrate`, `codec`, `pads` (controllers in the game) |
+| `qualityResult` | `id`, `ok`, `width`, `height`, `fps`, `bitrate`: `ok` false when the stream kept, or went back to, what it had |
 | `togglePanel` | Ctrl+Alt+Shift+M pressed in the video window |
 | `notify` | `message`, `level` |
 | `closed` | `code`, `reason` |
@@ -438,3 +442,25 @@ App -> page: `PostWebMessageAsJson`, the page's `message` event gets an object.
 No `ready` within 3 s of the page loading (15 s at most): the app hides the
 layer and uses its own menu (Ctrl+Alt+Shift+M, or Esc held for 1 s: stats in
 the title bar, fullscreen, exit).
+
+Page and app version independently. The page knows the app's version from the
+user agent (`nativeFeatures` in `native_host.js`) and hides what an older app
+can't do; both sides ignore messages they don't know.
+
+### 7.1 Starting a stream
+
+A guest's page is opened with `&coop=1`.
+
+With `<meta name="luma-native-launch" content="1">` in `stream.html`, the app
+(0.3.0 on) opens the stream page in its main window like a browser would. The
+page asks what it always asks (someone else's turn, joining or watching,
+waiting in line, taking over, a new session, moving saves, the first-stream
+setup, automatic quality's speed test) and, instead of connecting, posts
+
+`{type: "startStream", hostId, appId, guest, bitrate, fps, width, height, buffer, audioBuffer, playAudioLocal, fullscreen}`
+
+The app then plays that. When the stream is over it posts
+`{type: "streamEnded", message, tookOver}` to the same page (`message`: why,
+or null), which shows it and goes back to the games, or starts again when the
+PC is now this person's. `Init` carries nothing about co-op: Luma's proxy
+knows who the socket belongs to and refuses or admits it as player or guest.

@@ -2278,7 +2278,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "luma-arcade"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "env_logger",
@@ -2300,7 +2300,7 @@ dependencies = [
 
 [[package]]
 name = "luma-stream"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2324,7 +2324,7 @@ dependencies = [
 
 [[package]]
 name = "luma-stream-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2343,7 +2343,7 @@ dependencies = [
 
 [[package]]
 name = "luma-view"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
  "gilrs",
