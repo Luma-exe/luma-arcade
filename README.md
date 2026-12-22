@@ -36,7 +36,7 @@ Free and open source. Runs on your own Windows gaming PC, set up by a one-click 
 
 | | |
 |---|---|
-| **Play anywhere** | Stream the PC's games to any browser - TV, laptop or phone - with controllers, touch controls and automatic quality that adapts to the connection. On Windows there's also an optional [player app](#the-windows-player-app-preview) with less delay. |
+| **Play anywhere** | Stream the PC's games to any browser - TV, laptop or phone - with controllers, touch controls and automatic quality that adapts to the connection. **On Windows, the [player app](#the-windows-player-app-preview) is the best way to play:** it shows each frame about 3x sooner than a browser. |
 | **Accounts and fair turns** | One player at a time, with hand-over requests, a waiting line, idle hand-over and admin take-over. |
 | **Co-op** | Invite up to three more players onto the same screen, or let people watch. |
 | **Extra seats** | More people playing different games at once, each on their own Windows: a virtual machine on your PC with a slice of the graphics card, added from Settings in a few clicks. When the PC is busy, friends get a free seat - with their own saves. [More](#extra-seats) |
@@ -54,11 +54,21 @@ Free and open source. Runs on your own Windows gaming PC, set up by a one-click 
 | **Host:** share your PC's games | [`LumaArcadeSetup.exe`](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe) (Windows) | The gaming PC |
 | **Host on Linux** (early beta) | [`install.sh`](#linux-early-beta), which fetches `LumaArcade-linux.tar.gz` | The gaming PC |
 | **Play** on an arcade that's already set up | Nothing: open its address in a browser | Any device |
-| **Play with less delay** on Windows (preview) | [`LumaArcadePlayer.exe`](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe) | The PC you play on |
+| **Play on Windows, the best way** (preview): about 3x faster than a browser at showing each frame | [`LumaArcadePlayer.exe`](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe) | The PC you play on |
 
 ### The Windows player app (preview)
 
-`LumaArcadePlayer.exe` is for players, not for hosting. Run it (there's nothing to install), type the arcade's address and sign in: same account, same PCs and games as the website. On a test stream it put frames on screen about 6 ms after they arrived, against about 19 ms in Edge. From 1.6.1 on it tells you when there's a new version and updates itself. It isn't code-signed yet, so Windows may warn about an unknown publisher. Source and details: [desktop/](desktop/README.md).
+**Playing on a Windows PC? Use this instead of the browser.** It shows each frame about 3x sooner, so controls feel more direct.
+
+| | Player app | Browser |
+|---|---|---|
+| Time to show a frame once it arrives | **about 6 ms** | about 19 ms |
+| Runs on | Windows | Anything with a browser |
+| Install | None: one file that updates itself | None |
+
+<sub>Measured on one test stream, against Microsoft Edge. Internet delay is the same in both.</sub>
+
+`LumaArcadePlayer.exe` is for players, not for hosting. Run it, type the arcade's address and sign in: same account, same PCs and games as the website. From 1.6.1 on it tells you when there's a new version and updates itself. It isn't code-signed yet, so Windows may warn about an unknown publisher. Source and details: [desktop/](desktop/README.md).
 
 ## Play on your phone
 
