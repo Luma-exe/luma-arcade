@@ -38,6 +38,26 @@ sign-in; closing the stream (or the host ending it) brings the web view back.
 - The web view's user agent ends in `LumaArcadeDesktop/<version>`, so the web
   app can tell it runs in the desktop client.
 - To change server, delete `%APPDATA%\Luma Arcade\config.json`.
+
+### Quick controls in the stream window
+
+The stream window shows the server's own quick-controls panel, stats
+overlay, notifications and dialogs, exactly as the browser does: the server's
+stream page runs in "native host" mode in a transparent web view over the
+video (PROTOCOL.md section 7). Open it like in the browser: the handle at the
+window's edge, or **Ctrl+Alt+Shift+M**. While it's open the page has the
+mouse and keyboard and the game gets none; closing it gives them back.
+Exit, Quality (restarts the stream at the new size and bitrate), Fullscreen,
+Stats, Alt+Tab, Send keys, People/co-op invites, hand-over requests and Home
+all work. Automatic quality and the volume slider don't yet.
+
+A server whose web client predates native mode gets a small menu instead:
+Ctrl+Alt+Shift+M or hold Esc (stats in the title bar, fullscreen, exit).
+
+For testing, `LUMA_ARCADE_PANEL_ORIGIN=http://127.0.0.1:4700` loads the page
+from another server (e.g. a local copy of the web client) while streaming
+from the configured one, and `LUMA_ARCADE_STREAM_SECONDS=N` ends streams
+after N s.
 - Needs the Microsoft Edge WebView2 runtime (part of Windows 11 and current
   Windows 10).
 - `LUMA_ARCADE_DEBUG_PORT=9222` exposes the web view's DevTools protocol on

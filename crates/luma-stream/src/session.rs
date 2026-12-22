@@ -281,6 +281,12 @@ impl Session {
             });
         }
 
+        // The selected route's numbers, once a second.
+        {
+            let weak = Arc::downgrade(&shared);
+            tokio::spawn(route_loop(weak));
+        }
+
         // Luma's activity report every 30 s (AFK rules, PROTOCOL.md 3.1).
         if opts.activity_reports {
             let weak = Arc::downgrade(&shared);
@@ -741,9 +747,7 @@ async fn on_channel_message(shared: &Arc<Shared>, id: u8, dc: &Arc<dyn DataChann
         },
         channel::STATS => {
             if let Some(Ok(message)) = decode_json_frame(data).map(serde_json::from_str::<StatsMessage>) {
-                if let StatsMessage::Rtt { rtt_ms, .. } = message {
-                    shared.stats.with(|s| s.rtt_ms = Some(rtt_ms));
-                }
+                record_streamer_stats(&shared.stats, message);
             }
         }
         channel::CONTROLLERS => {
@@ -974,6 +978,71 @@ fn audio_thread(shared: Arc<Shared>, packets: std::sync::mpsc::Receiver<(u16, by
     }
     if let Some(p) = player {
         shared.stats.with(|s| s.audio_underruns = p.underruns());
+    }
+}
+
+// -- streamer and route stats
+
+/// What the streamer sends on the STATS channel (stream/stats.js onMessage).
+pub fn record_streamer_stats(stats: &Stats, message: StatsMessage) {
+    stats.with(|s| match message {
+        StatsMessage::Rtt { rtt_ms, rtt_variance_ms } => {
+            s.rtt_ms = Some(rtt_ms);
+            s.rtt_variance_ms = Some(rtt_variance_ms);
+        }
+        StatsMessage::Video { host_processing_latency, min_streamer_processing_time_ms, max_streamer_processing_time_ms, avg_streamer_processing_time_ms } => {
+            s.host_latency_ms = host_processing_latency.as_ref().and_then(|v| {
+                let f = |k: &str| v.get(k).and_then(|x| x.as_f64());
+                Some([f("min_host_processing_latency_ms")?, f("max_host_processing_latency_ms")?, f("avg_host_processing_latency_ms")?])
+            });
+            s.streamer_time_ms = Some([min_streamer_processing_time_ms, max_streamer_processing_time_ms, avg_streamer_processing_time_ms]);
+        }
+        StatsMessage::BrowserRtt { rtt_ms } => s.browser_rtt_ms = Some(rtt_ms),
+    });
+}
+
+/// The selected candidate pair's RTT and candidate types, like the browser's
+/// getStats() candidate-pair entry (transport/webrtc.js).
+async fn route_loop(shared: Weak<Shared>) {
+    use rtc::statistics::report::RTCStatsReportEntry;
+    use rtc::statistics::StatsSelector;
+    let mut interval = tokio::time::interval(Duration::from_secs(1));
+    loop {
+        interval.tick().await;
+        let Some(s) = shared.upgrade() else { return };
+        if s.stopping.load(Ordering::Relaxed) {
+            return;
+        }
+        if !s.connected.load(Ordering::Relaxed) {
+            continue;
+        }
+        let Some(peer) = s.peer() else { continue };
+        let report = peer.get_stats(Instant::now(), StatsSelector::None).await;
+        let pair = report
+            .transport()
+            .and_then(|t| report.get(&t.selected_candidate_pair_id))
+            .and_then(|e| match e {
+                RTCStatsReportEntry::IceCandidatePair(p) => Some(p),
+                _ => None,
+            })
+            .or_else(|| report.candidate_pairs().find(|p| p.nominated));
+        let Some(pair) = pair else { continue };
+        let rtt = pair.current_round_trip_time;
+        let candidate = |id: &str| match report.get(id) {
+            Some(RTCStatsReportEntry::LocalCandidate(c)) | Some(RTCStatsReportEntry::RemoteCandidate(c)) => Some((c.candidate_type.to_string(), c.protocol.clone())),
+            _ => None,
+        };
+        let local = candidate(&pair.local_candidate_id);
+        let remote = candidate(&pair.remote_candidate_id);
+        s.stats.with(|st| {
+            if rtt > 0.0 {
+                st.ice_rtt_ms = Some((rtt * 1000.0 * 10.0).round() / 10.0);
+            }
+            st.local_candidate = local.as_ref().map(|c| c.0.clone());
+            st.remote_candidate = remote.as_ref().map(|c| c.0.clone());
+            st.ice_protocol = local.as_ref().map(|c| c.1.clone()).filter(|p| !p.is_empty());
+            st.relay = st.local_candidate.as_deref() == Some("relay") || st.remote_candidate.as_deref() == Some("relay");
+        });
     }
 }
 

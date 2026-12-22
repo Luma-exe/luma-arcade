@@ -4,14 +4,19 @@
 #![windows_subsystem = "windows"]
 
 mod config;
+mod menu;
+mod overlay;
 mod setup;
 
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use luma_stream::http::{self, ServerUrls};
 use luma_stream::StreamOptions;
-use luma_view::{Notify, StreamEvent, StreamView, ViewOptions};
+use luma_view::{Notify, StreamEvent, StreamView, ViewOptions, ViewRequest};
+use overlay::{Overlay, PageMessage, StatsCursor};
+use serde_json::Value;
 use winit::application::ApplicationHandler;
 use winit::dpi::LogicalSize;
 use winit::event::{DeviceEvent, DeviceId, WindowEvent};
@@ -32,6 +37,10 @@ pub enum ShellEvent {
     ServerChecked(Result<String, String>),
     /// A stream target resolved (intent=new picked a seat), or failed.
     StreamResolved(Result<(u32, u32), String>),
+    /// Whether the server's stream page has native mode (its URL), or not.
+    PanelChecked(Option<String>),
+    /// A message from the quick controls layer.
+    Panel(String),
 }
 
 #[derive(Debug, Clone)]
@@ -66,6 +75,12 @@ fn run() -> Result<()> {
         web_context: WebContext::new(Some(config::data_dir().join("WebView2"))),
         stream: None,
         pending: None,
+        panel: None,
+        fallback: false,
+        title_stats: false,
+        stats_cursor: StatsCursor::default(),
+        next_stats: Instant::now(),
+        last_state: None,
     };
     event_loop.run_app(&mut app).context("event loop")?;
     Ok(())
@@ -129,6 +144,27 @@ struct Shell {
     stream: Option<StreamView>,
     /// The stream being prepared (session cookie, request).
     pending: Option<(String, StreamRequest)>,
+    /// The quick controls over the stream window (the server's page).
+    panel: Option<Overlay>,
+    /// No web panel for this stream: the app's own menu instead.
+    fallback: bool,
+    /// The fallback shows stats in the window title.
+    title_stats: bool,
+    stats_cursor: StatsCursor,
+    next_stats: Instant,
+    last_state: Option<Value>,
+}
+
+/// Browser arguments: the same for every web view on the one WebView2 profile.
+fn browser_args() -> String {
+    let mut args = String::from("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required");
+    // LUMA_ARCADE_DEBUG_PORT=9222: DevTools protocol on that port, for testing.
+    if let Ok(port) = std::env::var("LUMA_ARCADE_DEBUG_PORT") {
+        if let Ok(port) = port.parse::<u16>() {
+            args.push_str(&format!(" --remote-debugging-port={port}"));
+        }
+    }
+    args
 }
 
 impl Shell {
@@ -157,14 +193,7 @@ impl Shell {
             .with_ipc_handler(move |req| {
                 let _ = ipc_proxy.send_event(ShellEvent::Ipc(req.body().clone()));
             });
-        // LUMA_ARCADE_DEBUG_PORT=9222: DevTools protocol on that port, for testing.
-        let mut args = String::from("--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required");
-        if let Ok(port) = std::env::var("LUMA_ARCADE_DEBUG_PORT") {
-            if let Ok(port) = port.parse::<u16>() {
-                args.push_str(&format!(" --remote-debugging-port={port}"));
-            }
-        }
-        let builder = builder.with_additional_browser_args(args);
+        let builder = builder.with_additional_browser_args(browser_args());
         let builder = match home {
             Some(url) => builder.with_url(url),
             None => builder.with_html(setup::page(None, "")),
@@ -253,18 +282,235 @@ impl Shell {
                 }
                 stream.window().focus_window();
                 self.stream = Some(stream);
+                self.panel = None;
+                self.fallback = false;
+                self.title_stats = false;
+                self.last_state = None;
+                self.stats_cursor = StatsCursor::default();
+                self.check_panel(&server, host_id, app_id);
             }
             Err(e) => self.show_web(Some(format!("Couldn't start the stream: {e:#}"))),
         }
     }
 
+    /// Looks for native mode in the server's stream page (the panel origin
+    /// can be another server's for testing: LUMA_ARCADE_PANEL_ORIGIN).
+    fn check_panel(&self, server: &str, host_id: u32, app_id: u32) {
+        let origin = std::env::var("LUMA_ARCADE_PANEL_ORIGIN").ok().map(|o| o.trim_end_matches('/').to_string()).unwrap_or_else(|| server.to_string());
+        let proxy = self.proxy.clone();
+        self.rt.spawn(async move {
+            let page = format!("{origin}{PREFIX}/stream.html");
+            let html = async {
+                let res = http::client()?.get(&page).send().await?;
+                anyhow::ensure!(res.status().is_success(), "HTTP {}", res.status());
+                Ok::<_, anyhow::Error>(res.text().await?)
+            };
+            let url = match html.await {
+                Ok(html) if overlay::page_supports_native(&html) => Some(overlay::panel_url(&origin, PREFIX, host_id, app_id)),
+                Ok(_) => {
+                    log::info!("{page} has no native mode: using the app's own menu");
+                    None
+                }
+                Err(e) => {
+                    log::warn!("couldn't read {page}: {e:#}");
+                    None
+                }
+            };
+            let _ = proxy.send_event(ShellEvent::PanelChecked(url));
+        });
+    }
+
+    fn on_panel_checked(&mut self, url: Option<String>) {
+        let Some(stream) = &self.stream else { return };
+        let Some(url) = url else {
+            self.use_fallback();
+            return;
+        };
+        let proxy = self.proxy.clone();
+        match Overlay::new(&mut self.web_context, stream.window(), &url, user_agent(), browser_args(), move |body| {
+            let _ = proxy.send_event(ShellEvent::Panel(body));
+        }) {
+            Ok(panel) => {
+                log::info!("quick controls: {url}");
+                self.panel = Some(panel);
+            }
+            Err(e) => {
+                log::warn!("{e:#}");
+                self.use_fallback();
+            }
+        }
+    }
+
+    fn use_fallback(&mut self) {
+        if let Some(panel) = self.panel.take() {
+            panel.hide();
+        }
+        self.fallback = true;
+        if let Some(stream) = &mut self.stream {
+            stream.set_esc_hold_menu(true);
+        }
+    }
+
+    fn post(&self, message: &Value) {
+        if let Some(panel) = self.panel.as_ref().filter(|p| p.is_ready()) {
+            panel.post(message);
+        }
+    }
+
+    fn state_message(&self) -> Option<Value> {
+        let stream = self.stream.as_ref()?;
+        let o = stream.options();
+        let (w, h) = stream.session().connection().map(|c| (c.width, c.height)).unwrap_or((o.width, o.height));
+        Some(overlay::state_message(stream.up_since().is_some(), stream.is_fullscreen(), w, h, o.fps, o.bitrate_kbps))
+    }
+
+    /// Sends `state` when it changed.
+    fn sync_state(&mut self) {
+        let Some(state) = self.state_message() else { return };
+        if self.last_state.as_ref() != Some(&state) && self.panel.as_ref().is_some_and(|p| p.is_ready()) {
+            self.post(&state);
+            self.last_state = Some(state);
+        }
+    }
+
+    fn on_panel_message(&mut self, body: String) {
+        let Some(msg) = PageMessage::parse(&body) else {
+            log::debug!("quick controls said something else: {body}");
+            return;
+        };
+        log::debug!("quick controls: {msg:?}");
+        let Some(stream) = &mut self.stream else { return };
+        match msg {
+            PageMessage::Ready { version } => {
+                log::info!("quick controls ready (protocol {version})");
+                if let Some(panel) = &mut self.panel {
+                    panel.set_ready();
+                }
+                self.last_state = None;
+                self.next_stats = Instant::now();
+                self.sync_state();
+            }
+            PageMessage::Layout { web, rects, dpr } => {
+                if let Some(panel) = &mut self.panel {
+                    if let Some(web) = panel.apply_layout(web, &rects, dpr) {
+                        stream.set_web_input(web);
+                        if !web {
+                            stream.window().focus_window();
+                        }
+                    }
+                }
+            }
+            PageMessage::FocusGame => {
+                if let Some(panel) = &mut self.panel {
+                    panel.focus_game();
+                }
+                stream.window().focus_window();
+            }
+            PageMessage::Exit | PageMessage::HandedOver => stream.end(),
+            PageMessage::TookOver => {
+                let opts = stream.options().clone();
+                self.restart(opts);
+            }
+            PageMessage::Quality { bitrate, fps, width, height, .. } => {
+                let mut opts = stream.options().clone();
+                opts.bitrate_kbps = bitrate.clamp(500, 150_000);
+                opts.fps = fps.clamp(10, 240);
+                if width >= 320 && height >= 200 {
+                    opts.width = width;
+                    opts.height = height;
+                }
+                log::info!("quality: {}x{} {} fps {} kbps", opts.width, opts.height, opts.fps, opts.bitrate_kbps);
+                self.restart(opts);
+            }
+            PageMessage::Fullscreen { on } => {
+                stream.set_fullscreen(on);
+                self.sync_state();
+            }
+            PageMessage::Keyboard => {
+                self.post(&overlay::notify_message("Type on your own keyboard: the app sends every key to the PC.", "info"));
+            }
+            PageMessage::Key { down, key, modifiers } => stream.send_key(down, key, modifiers),
+            PageMessage::ReleaseKeys => stream.release_all_keys(),
+        }
+    }
+
+    fn restart(&mut self, opts: StreamOptions) {
+        let Some(stream) = &mut self.stream else { return };
+        if let Err(e) = stream.restart(&self.rt, opts) {
+            log::warn!("restarting the stream: {e:#}");
+            stream.end();
+            self.post(&overlay::notify_message(&format!("Couldn't restart the stream: {e:#}"), "error"));
+        }
+        self.stats_cursor = StatsCursor::default();
+        self.sync_state();
+    }
+
+    fn on_view_request(&mut self, request: ViewRequest) {
+        match request {
+            ViewRequest::TogglePanel if self.panel.as_ref().is_some_and(|p| p.is_ready()) => self.post(&overlay::toggle_panel_message()),
+            ViewRequest::TogglePanel | ViewRequest::Menu if self.fallback => self.show_menu(),
+            _ => {}
+        }
+    }
+
+    /// The fallback menu: stats in the title, exit.
+    fn show_menu(&mut self) {
+        let Some(stream) = &mut self.stream else { return };
+        match menu::show(stream.window(), self.title_stats) {
+            Some(menu::Choice::Stats) => {
+                self.title_stats = !self.title_stats;
+                if !self.title_stats {
+                    stream.window().set_title("Luma Arcade");
+                }
+            }
+            Some(menu::Choice::Fullscreen) => stream.set_fullscreen(!stream.is_fullscreen()),
+            Some(menu::Choice::Exit) => stream.end(),
+            None => {}
+        }
+    }
+
+    /// Once a second: stats to the page (or the title), the ready timeout.
+    fn every_second(&mut self) {
+        let now = Instant::now();
+        if self.panel.as_ref().is_some_and(|p| p.timed_out()) {
+            log::info!("the quick controls page didn't answer: using the app's own menu");
+            self.use_fallback();
+        }
+        if now < self.next_stats {
+            return;
+        }
+        self.next_stats = now + Duration::from_secs(1);
+        self.sync_state();
+        let Some(stream) = &self.stream else { return };
+        let (codec, target_fps) = stream.session().connection().map(|c| (codec_name(c.format), c.fps)).unwrap_or(("H264", stream.options().fps));
+        let stats = stream.session().stats();
+        if self.panel.as_ref().is_some_and(|p| p.is_ready()) {
+            let message = stats.with(|s| overlay::stats_message(s, codec, target_fps, false, &mut self.stats_cursor, now));
+            self.post(&message);
+        } else if self.fallback && self.title_stats {
+            let line = stats.with(|s| overlay::title_stats(s, &mut self.stats_cursor, now));
+            stream.window().set_title(&format!("Luma Arcade · {line}"));
+        }
+    }
+
     fn after_stream_event(&mut self, event_loop: &ActiveEventLoop) {
+        if self.stream.is_some() {
+            let requests = self.stream.as_mut().map(|s| s.take_requests()).unwrap_or_default();
+            for request in requests {
+                self.on_view_request(request);
+            }
+            self.every_second();
+        }
         let Some(stream) = &mut self.stream else {
             event_loop.set_control_flow(ControlFlow::Wait);
             return;
         };
         stream.tick();
         if stream.outcome().is_some() {
+            if let Some(panel) = self.panel.take() {
+                panel.hide();
+            }
+            self.fallback = false;
             let stream = self.stream.take().expect("stream");
             let finished = stream.close(&self.rt);
             let r = &finished.report;
@@ -277,8 +523,21 @@ impl Shell {
             self.show_web(finished.outcome.message());
             event_loop.set_control_flow(ControlFlow::Wait);
         } else {
-            event_loop.set_control_flow(ControlFlow::WaitUntil(stream.deadline()));
+            let mut wake = stream.deadline().min(self.next_stats);
+            if let Some(ready) = self.panel.as_ref().and_then(|p| p.ready_deadline()) {
+                wake = wake.min(ready);
+            }
+            event_loop.set_control_flow(ControlFlow::WaitUntil(wake));
         }
+    }
+}
+
+/// The streamer's codec numbers (protocol.rs `codecs`), as the browser names them.
+fn codec_name(format: u32) -> &'static str {
+    match format {
+        f if f & 0x0F00 != 0 => "H265",
+        f if f & 0xF000 != 0 => "AV1",
+        _ => "H264",
     }
 }
 
@@ -381,6 +640,8 @@ impl ApplicationHandler<ShellEvent> for Shell {
                 }
                 self.reload_webview();
             }
+            ShellEvent::PanelChecked(url) => self.on_panel_checked(url),
+            ShellEvent::Panel(body) => self.on_panel_message(body),
             ShellEvent::ServerChecked(Err(message)) => {
                 if let Some(webview) = &self.webview {
                     let _ = webview.evaluate_script(&format!("window.showError({})", serde_json::to_string(&message).unwrap_or_default()));
@@ -393,6 +654,11 @@ impl ApplicationHandler<ShellEvent> for Shell {
     fn window_event(&mut self, event_loop: &ActiveEventLoop, id: WindowId, event: WindowEvent) {
         if let Some(stream) = &mut self.stream {
             if stream.window_id() == id {
+                if let WindowEvent::Resized(size) = &event {
+                    if let Some(panel) = &self.panel {
+                        panel.resize(size.width, size.height);
+                    }
+                }
                 stream.window_event(event);
                 self.after_stream_event(event_loop);
                 return;
@@ -416,6 +682,8 @@ impl ApplicationHandler<ShellEvent> for Shell {
     }
 
     fn exiting(&mut self, _event_loop: &ActiveEventLoop) {
+        // The layer lives in the stream window: it goes first.
+        self.panel = None;
         if let Some(stream) = self.stream.take() {
             let _ = stream.close(&self.rt);
         }

@@ -2,7 +2,7 @@
 //! test client runs one alone, the desktop app opens one from its web view.
 
 use std::collections::HashSet;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::mpsc as std_mpsc;
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -58,6 +58,18 @@ impl FrameSink for WindowSink {
     }
 }
 
+/// Something the stream window asks its owner to do.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ViewRequest {
+    /// Ctrl+Alt+Shift+M in the game: open or close the quick controls.
+    TogglePanel,
+    /// Esc held down (when [`StreamView::set_esc_hold_menu`] is on).
+    Menu,
+}
+
+/// Esc held this long opens the menu (fallback without the web panel).
+pub const ESC_HOLD: Duration = Duration::from_millis(1000);
+
 /// How a stream ended, with its numbers.
 pub struct Finished {
     pub outcome: Outcome,
@@ -72,6 +84,9 @@ pub struct StreamView {
     input: Arc<Mutex<InputState>>,
     pad_tx: std_mpsc::Sender<PadCommand>,
     pad_thread: Option<JoinHandle<()>>,
+    opts: StreamOptions,
+    notify: Notify,
+    generation: Arc<AtomicU64>,
     window: Arc<Window>,
     gpu: Gpu,
     started: Instant,
@@ -84,6 +99,11 @@ pub struct StreamView {
     video_rect: Rect,
     /// The host's last fatal log line: the best explanation when it fails.
     last_fatal: Option<String>,
+    requests: Vec<ViewRequest>,
+    /// Another layer (the quick controls) has the mouse and keyboard.
+    web_input: bool,
+    esc_hold_menu: bool,
+    esc_down_at: Option<Instant>,
 }
 
 impl StreamView {
@@ -98,22 +118,11 @@ impl StreamView {
 
         let sink = Arc::new(WindowSink { latest: Mutex::new(None), pending: AtomicBool::new(false), notify: notify.clone() });
         let started = Instant::now();
-        let mut session = rt.block_on(Session::start(opts, sink.clone()))?;
-        let mut events = session.take_events();
-        rt.spawn(async move {
-            while let Some(event) = events.recv().await {
-                notify(StreamEvent::Session(event));
-            }
-        });
-
+        let generation = Arc::new(AtomicU64::new(0));
+        let session = start_session(rt, opts.clone(), sink.clone(), notify.clone(), generation.clone())?;
         let input = Arc::new(Mutex::new(InputState::new()));
         let sender = session.input();
-        let (pad_tx, pad_rx) = std_mpsc::channel();
-        let pad_thread = {
-            let input = input.clone();
-            let sender = sender.clone();
-            std::thread::Builder::new().name("controllers".into()).spawn(move || gamepad::run(input, sender, pad_rx))?
-        };
+        let (pad_tx, pad_thread) = start_pads(input.clone(), sender.clone())?;
         let mut this = StreamView {
             sink,
             session,
@@ -121,6 +130,9 @@ impl StreamView {
             input,
             pad_tx,
             pad_thread: Some(pad_thread),
+            opts,
+            notify,
+            generation,
             window,
             gpu,
             started,
@@ -132,6 +144,10 @@ impl StreamView {
             keys: HashSet::new(),
             video_rect: Rect { left: 0.0, top: 0.0, width: 0.0, height: 0.0 },
             last_fatal: None,
+            requests: Vec::new(),
+            web_input: false,
+            esc_hold_menu: false,
+            esc_down_at: None,
         };
         if view.fullscreen {
             this.toggle_fullscreen();
@@ -152,6 +168,91 @@ impl StreamView {
         &self.session
     }
 
+    /// Ends the stream as if the window was closed.
+    pub fn end(&mut self) {
+        self.finish(Outcome::Done);
+    }
+
+    /// The options the current stream was started with.
+    pub fn options(&self) -> &StreamOptions {
+        &self.opts
+    }
+
+    /// What the window asked for since the last call.
+    pub fn take_requests(&mut self) -> Vec<ViewRequest> {
+        std::mem::take(&mut self.requests)
+    }
+
+    /// Another layer takes the mouse and keyboard (true) or gives them back.
+    /// Taking them lets go of the mouse and of every key the host holds.
+    pub fn set_web_input(&mut self, web: bool) {
+        if web && !self.web_input {
+            self.set_captured(false);
+            self.release_keys();
+        }
+        self.web_input = web;
+    }
+
+    pub fn web_input(&self) -> bool {
+        self.web_input
+    }
+
+    /// Holding Esc asks for the menu ([`ViewRequest::Menu`]).
+    pub fn set_esc_hold_menu(&mut self, on: bool) {
+        self.esc_hold_menu = on;
+    }
+
+    pub fn is_fullscreen(&self) -> bool {
+        self.fullscreen
+    }
+
+    pub fn set_fullscreen(&mut self, on: bool) {
+        if on != self.fullscreen {
+            self.toggle_fullscreen();
+        }
+    }
+
+    /// A key press sent as is (Alt+Tab and Send keys from the quick controls).
+    pub fn send_key(&self, down: bool, vk: u16, mods: u8) {
+        if let Some(Some(packet)) = self.with_input(|i| i.key(down, vk, mods)) {
+            self.sender.send(packet);
+        }
+    }
+
+    /// Lets go of every key the host holds.
+    pub fn release_all_keys(&mut self) {
+        self.release_keys();
+    }
+
+    /// Stops this stream and starts another with `opts` in the same window
+    /// (a quality change, or reconnecting as the player). The picture stays
+    /// on the last frame meanwhile.
+    pub fn restart(&mut self, rt: &tokio::runtime::Runtime, opts: StreamOptions) -> Result<()> {
+        self.release_keys();
+        let _ = self.pad_tx.send(PadCommand::Stop);
+        if let Some(t) = self.pad_thread.take() {
+            let _ = t.join();
+        }
+        // The old session's events (its close among them) go nowhere now.
+        self.generation.fetch_add(1, Ordering::AcqRel);
+        rt.block_on(self.session.stop());
+        self.session = start_session(rt, opts.clone(), self.sink.clone(), self.notify.clone(), self.generation.clone())?;
+        self.sender = self.session.input();
+        let (pad_tx, pad_thread) = start_pads(self.input.clone(), self.sender.clone())?;
+        self.pad_tx = pad_tx;
+        self.pad_thread = Some(pad_thread);
+        self.opts = opts;
+        self.started = Instant::now();
+        self.up_at = None;
+        self.last_fatal = None;
+        Ok(())
+    }
+
+    /// Since when the picture is up (`None` while connecting).
+    pub fn up_since(&self) -> Option<Instant> {
+        self.up_at
+    }
+
     /// Set once the stream is over; the owner then calls [`StreamView::close`].
     pub fn outcome(&self) -> Option<&Outcome> {
         self.outcome.as_ref()
@@ -165,15 +266,27 @@ impl StreamView {
 
     /// When [`StreamView::tick`] next needs to run.
     pub fn deadline(&self) -> Instant {
-        match (self.up_at, self.seconds) {
+        let limit = match (self.up_at, self.seconds) {
             (Some(up), Some(s)) => up + s,
             (Some(_), None) => Instant::now() + Duration::from_secs(3600),
             (None, _) => self.started + START_TIMEOUT,
+        };
+        match self.esc_down_at {
+            Some(at) if self.esc_hold_menu => limit.min(at + ESC_HOLD),
+            _ => limit,
         }
     }
 
     /// Checks the time limits.
     pub fn tick(&mut self) {
+        if let Some(at) = self.esc_down_at {
+            if self.esc_hold_menu && at.elapsed() >= ESC_HOLD {
+                self.esc_down_at = None;
+                self.release_keys();
+                self.set_captured(false);
+                self.requests.push(ViewRequest::Menu);
+            }
+        }
         if Instant::now() >= self.deadline() {
             let outcome = if self.up_at.is_some() {
                 Outcome::Done
@@ -299,6 +412,19 @@ impl StreamView {
             return;
         }
         let all = modifiers::CTRL | modifiers::ALT | modifiers::SHIFT;
+        if code == KeyCode::Escape {
+            self.esc_down_at = if down { self.esc_down_at.or(Some(Instant::now())) } else { None };
+        }
+        // The browser's quick-controls shortcut (stream/panel_shortcut.js):
+        // it never reaches the PC, and what the PC holds is let go.
+        if code == KeyCode::KeyM && mods & all == all && mods & modifiers::META == 0 {
+            if down {
+                self.release_keys();
+                self.set_captured(false);
+                self.requests.push(ViewRequest::TogglePanel);
+            }
+            return;
+        }
         if down && code == KeyCode::KeyQ && mods & all == all {
             self.set_captured(false);
             self.release_keys();
@@ -342,16 +468,23 @@ impl StreamView {
             }
             WindowEvent::RedrawRequested => self.render(),
             WindowEvent::Focused(false) => {
+                self.esc_down_at = None;
                 self.release_keys();
                 self.set_captured(false);
             }
             WindowEvent::KeyboardInput { event, .. } => {
+                if self.web_input {
+                    return;
+                }
+                if event.repeat && event.state == ElementState::Pressed && matches!(event.physical_key, PhysicalKey::Code(KeyCode::KeyM)) {
+                    return;
+                }
                 if let PhysicalKey::Code(code) = event.physical_key {
                     self.on_key(code, event.state == ElementState::Pressed);
                 }
             }
             WindowEvent::CursorMoved { position: PhysicalPosition { x, y }, .. } => {
-                if !self.captured {
+                if !self.captured && !self.web_input {
                     let rect = self.video_rect;
                     if let Some(Some(packet)) = self.with_input(|i| i.mouse_position(x, y, &rect)) {
                         self.sender.send(packet);
@@ -359,6 +492,9 @@ impl StreamView {
                 }
             }
             WindowEvent::MouseInput { state, button, .. } => {
+                if self.web_input {
+                    return;
+                }
                 let down = state == ElementState::Pressed;
                 if down && button == MouseButton::Left && !self.captured {
                     self.set_captured(true);
@@ -375,7 +511,7 @@ impl StreamView {
                     self.sender.send(packet);
                 }
             }
-            WindowEvent::MouseWheel { delta, .. } => {
+            WindowEvent::MouseWheel { delta, .. } if !self.web_input => {
                 // To browser WheelEvent terms (+deltaY = scroll down, 120 per notch).
                 let (dx, dy) = match delta {
                     MouseScrollDelta::LineDelta(x, y) => (-x as f64 * 120.0, -y as f64 * 120.0),
@@ -399,4 +535,27 @@ impl StreamView {
             }
         }
     }
+}
+
+/// Starts a session whose events reach `notify` while `generation` is still
+/// `mine` (a restarted stream's old session goes quiet).
+fn start_session(rt: &tokio::runtime::Runtime, opts: StreamOptions, sink: Arc<WindowSink>, notify: Notify, generation: Arc<AtomicU64>) -> Result<Session> {
+    let mine = generation.fetch_add(1, Ordering::AcqRel) + 1;
+    let mut session = rt.block_on(Session::start(opts, sink))?;
+    let mut events = session.take_events();
+    rt.spawn(async move {
+        while let Some(event) = events.recv().await {
+            if generation.load(Ordering::Acquire) != mine {
+                break;
+            }
+            notify(StreamEvent::Session(event));
+        }
+    });
+    Ok(session)
+}
+
+fn start_pads(input: Arc<Mutex<InputState>>, sender: InputSender) -> Result<(std_mpsc::Sender<PadCommand>, JoinHandle<()>)> {
+    let (pad_tx, pad_rx) = std_mpsc::channel();
+    let thread = std::thread::Builder::new().name("controllers".into()).spawn(move || gamepad::run(input, sender, pad_rx))?;
+    Ok((pad_tx, thread))
 }
