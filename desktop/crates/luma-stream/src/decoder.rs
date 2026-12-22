@@ -1,9 +1,10 @@
-//! Video decoding behind a trait, so a hardware decoder (D3D11VA / DXVA,
-//! Media Foundation) can replace the software one without touching the rest.
+//! Video decoding behind a trait: the graphics card's decoder (`mf`) when
+//! there is one, and OpenH264 on the processor otherwise.
 
 use anyhow::{anyhow, Result};
 
-/// A decoded picture in planar YUV 4:2:0 (I420), 8-bit.
+/// A decoded picture in YUV 4:2:0, 8-bit: planar (I420), or NV12 when `nv12`
+/// is set, where `u` holds U and V in pairs and `v` is empty.
 #[derive(Debug, Default, Clone)]
 pub struct YuvFrame {
     pub width: u32,
@@ -15,6 +16,7 @@ pub struct YuvFrame {
     pub y_stride: usize,
     /// Bytes per row of `u` and `v`.
     pub uv_stride: usize,
+    pub nv12: bool,
 }
 
 impl YuvFrame {
@@ -25,7 +27,7 @@ impl YuvFrame {
 
 /// Decodes Annex-B H.264 access units.
 pub trait VideoDecoder: Send {
-    /// A short name for logs and stats ("openh264", "d3d11va" ...).
+    /// A short name for logs and stats ("OpenH264", "graphics card").
     fn name(&self) -> &'static str;
 
     /// Decodes one access unit. On `Ok(true)` the picture is in `out`
@@ -50,7 +52,7 @@ impl OpenH264Decoder {
 
 impl VideoDecoder for OpenH264Decoder {
     fn name(&self) -> &'static str {
-        "openh264"
+        "OpenH264"
     }
 
     fn decode(&mut self, annex_b: &[u8], out: &mut YuvFrame) -> Result<bool> {
@@ -72,6 +74,7 @@ impl VideoDecoder for OpenH264Decoder {
         copy_plane(picture.v(), vs, cw, ch, &mut out.v);
         out.y_stride = w;
         out.uv_stride = cw;
+        out.nv12 = false;
         Ok(true)
     }
 }
@@ -85,7 +88,82 @@ fn copy_plane(src: &[u8], stride: usize, width: usize, height: usize, dst: &mut 
     }
 }
 
-/// The decoder to use by default.
-pub fn default_decoder() -> Result<Box<dyn VideoDecoder>> {
+/// Pictures in a row that may fail or come late before the processor takes over.
+const PATIENCE: u32 = 10;
+
+/// The graphics card's decoder until it lets us down, then OpenH264.
+struct WithFallback {
+    inner: Box<dyn VideoDecoder>,
+    fallback: Option<fn() -> Result<Box<dyn VideoDecoder>>>,
+    bad: u32,
+}
+
+impl VideoDecoder for WithFallback {
+    fn name(&self) -> &'static str {
+        self.inner.name()
+    }
+
+    fn decode(&mut self, annex_b: &[u8], out: &mut YuvFrame) -> Result<bool> {
+        let result = self.inner.decode(annex_b, out);
+        self.bad = if matches!(result, Ok(true)) { 0 } else { self.bad + 1 };
+        if self.bad >= PATIENCE {
+            if let Some(make) = self.fallback.take() {
+                log::warn!("decoding on the {} isn't working ({}); using the processor", self.inner.name(), match &result {
+                    Err(e) => format!("{e:#}"),
+                    Ok(_) => "pictures come late".into(),
+                });
+                self.inner = make()?;
+                // An error makes the caller ask for a keyframe, which the
+                // new decoder needs.
+                return Err(anyhow!("changed the video decoder"));
+            }
+        }
+        result
+    }
+}
+
+fn software() -> Result<Box<dyn VideoDecoder>> {
     Ok(Box::new(OpenH264Decoder::new()?))
+}
+
+/// The decoder to use by default. LUMA_ARCADE_DECODER=software skips the
+/// graphics card.
+pub fn default_decoder() -> Result<Box<dyn VideoDecoder>> {
+    #[cfg(windows)]
+    if std::env::var("LUMA_ARCADE_DECODER").as_deref() != Ok("software") {
+        match crate::mf::MfDecoder::new() {
+            Ok(d) => return Ok(Box::new(WithFallback { inner: Box::new(d), fallback: Some(software), bad: 0 })),
+            Err(e) => log::info!("no video decoding on the graphics card ({e:#}); using the processor"),
+        }
+    }
+    software()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Broken(bool);
+    impl VideoDecoder for Broken {
+        fn name(&self) -> &'static str {
+            "broken"
+        }
+        fn decode(&mut self, _: &[u8], _: &mut YuvFrame) -> Result<bool> {
+            if self.0 { Err(anyhow!("no")) } else { Ok(false) }
+        }
+    }
+
+    #[test]
+    fn falls_back_when_the_graphics_card_fails_or_lags() {
+        for errors in [true, false] {
+            let mut d = WithFallback { inner: Box::new(Broken(errors)), fallback: Some(software), bad: 0 };
+            let mut out = YuvFrame::default();
+            for _ in 0..PATIENCE - 1 {
+                let _ = d.decode(&[], &mut out);
+                assert_eq!(d.name(), "broken");
+            }
+            assert!(d.decode(&[], &mut out).is_err(), "asks for a keyframe");
+            assert_eq!(d.name(), "OpenH264");
+        }
+    }
 }

@@ -2326,7 +2326,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "luma-arcade"
-version = "1.6.1"
+version = "1.7.0"
 dependencies = [
  "anyhow",
  "env_logger",
@@ -2349,13 +2349,14 @@ dependencies = [
 
 [[package]]
 name = "luma-stream"
-version = "1.6.1"
+version = "1.7.0"
 dependencies = [
  "anyhow",
  "async-trait",
  "audiopus_sys",
  "bytes",
  "cpal",
+ "env_logger",
  "futures-util",
  "log",
  "openh264",
@@ -2369,11 +2370,12 @@ dependencies = [
  "tokio-tungstenite",
  "url",
  "webrtc",
+ "windows",
 ]
 
 [[package]]
 name = "luma-stream-cli"
-version = "1.6.1"
+version = "1.7.0"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -2392,7 +2394,7 @@ dependencies = [
 
 [[package]]
 name = "luma-view"
-version = "1.6.1"
+version = "1.7.0"
 dependencies = [
  "anyhow",
  "gilrs",

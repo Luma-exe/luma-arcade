@@ -110,7 +110,7 @@ impl StreamOptions {
             width: self.width,
             height: self.height,
             play_audio_local: self.play_audio_local,
-            // H.264 only: the software decoder can't do 4:4:4, H.265 or AV1.
+            // H.264 only: the fallback decoder can't do 4:4:4, H.265 or AV1.
             supported_codecs: codecs::H264,
             hdr: false,
         }
@@ -903,11 +903,13 @@ fn decode_thread(shared: Arc<Shared>, frames: std::sync::mpsc::Receiver<Frame>, 
             return;
         }
     };
-    shared.stats.with(|s| s.decoder = Some(decoder.name()));
     let mut yuv = YuvFrame::default();
     while let Ok(frame) = frames.recv() {
         let started = Instant::now();
-        match decoder.decode(&frame.data, &mut yuv) {
+        let result = decoder.decode(&frame.data, &mut yuv);
+        // It can change while streaming (see WithFallback).
+        shared.stats.with(|s| s.decoder = Some(decoder.name()));
+        match result {
             Ok(true) => {
                 let now = Instant::now();
                 shared.stats.record_decoded(frame.last_packet_at, now - started, now, yuv.width, yuv.height);

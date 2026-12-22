@@ -36,6 +36,7 @@ ships with its source; run `cargo tree` for the complete graph):
 | tokio, tokio-tungstenite, reqwest, url | MIT (/ Apache-2.0) | Async runtime, WebSocket, HTTP |
 | serde, serde_json, anyhow, thiserror, log, bytes, futures-util, async-trait | MIT OR Apache-2.0 | Plumbing |
 | wgpu | MIT OR Apache-2.0 | Rendering (window mode) |
+| windows | MIT OR Apache-2.0 | Windows' own video decoder (Media Foundation, Direct3D 11) |
 | winit | Apache-2.0 | Window and input events |
 | gilrs | MIT OR Apache-2.0 | Controllers |
 | sha2 | MIT OR Apache-2.0 | Checking downloaded updates |

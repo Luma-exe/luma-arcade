@@ -14,6 +14,8 @@ pub mod http;
 pub mod ice;
 pub mod input;
 pub mod keymap;
+#[cfg(windows)]
+pub mod mf;
 pub mod protocol;
 pub mod session;
 pub mod signaling;

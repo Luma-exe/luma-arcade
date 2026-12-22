@@ -41,6 +41,10 @@ sign-in; closing the stream (or the host ending it) brings the web view back.
   app; the rest stays in the web page's own player.
 - The web view's user agent ends in `LumaArcadeDesktop/<version>`, so the web
   app can tell it runs in the desktop client.
+- **Video decoding** happens on the graphics card. If there's none that can, or it
+  fails or lags during a game, the processor takes over by itself. Detailed
+  stats show which one is in use. `LUMA_ARCADE_DECODER=software` forces the
+  processor.
 - **Updates:** at its start and every six hours it asks GitHub for the latest
   release. If that is newer and has `LumaArcadePlayer.exe`, a dialog offers it
   (never during a game). "Update now" downloads it, checks it against the
@@ -84,7 +88,7 @@ after N s.
 
 | Path | What |
 |---|---|
-| `crates/luma-stream` | Library: signaling (tokio-tungstenite), WebRTC (webrtc-rs), RTP H.264 depacketizer and frame assembler, decoder trait with OpenH264 behind it, Opus decode + playback (libopus, cpal), input encoders, Luma activity reports |
+| `crates/luma-stream` | Library: signaling (tokio-tungstenite), WebRTC (webrtc-rs), RTP H.264 depacketizer and frame assembler, H.264 decoding on the graphics card (Media Foundation + Direct3D 11) with OpenH264 as the fallback, Opus decode + playback (libopus, cpal), input encoders, Luma activity reports |
 | `crates/luma-view` | The stream window (winit + wgpu): YUV rendering, keyboard/mouse/controller input, stream outcomes |
 | `crates/luma-stream-cli` | `luma-stream-cli`: headless timing runs, `--probe-input`, or `--window` |
 | `crates/luma-arcade` | `luma-arcade`: the desktop app (WebView2 shell + native streams) |

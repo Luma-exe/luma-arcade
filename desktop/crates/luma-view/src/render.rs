@@ -1,4 +1,5 @@
-//! wgpu rendering of decoded I420 pictures: three R8 textures, converted
+//! wgpu rendering of decoded pictures: I420 as three R8 textures, NV12 as an
+//! R8 and an RG8 one, converted
 //! to RGB in a shader (BT.709 limited range, what the host encodes).
 
 use std::sync::Arc;
@@ -35,6 +36,7 @@ pub fn color_bars(width: u32, height: u32) -> YuvFrame {
         v: vec![0; (cw * ch) as usize],
         y_stride: width as usize,
         uv_stride: cw as usize,
+        nv12: false,
     };
     for row in 0..height {
         for x in 0..width {
@@ -75,10 +77,21 @@ fn vs(@builtin(vertex_index) i: u32) -> Out {
 
 @fragment
 fn fs(in: Out) -> @location(0) vec4<f32> {
+    return color(textureSample(tex_y, samp, in.uv).r, textureSample(tex_u, samp, in.uv).r, textureSample(tex_v, samp, in.uv).r);
+}
+
+// NV12: tex_u has U and V together.
+@fragment
+fn fs_nv12(in: Out) -> @location(0) vec4<f32> {
+    let uv = textureSample(tex_u, samp, in.uv).rg;
+    return color(textureSample(tex_y, samp, in.uv).r, uv.x, uv.y);
+}
+
+fn color(sy: f32, su: f32, sv: f32) -> vec4<f32> {
     // BT.709, limited range.
-    let y = (textureSample(tex_y, samp, in.uv).r - 16.0 / 255.0) * (255.0 / 219.0);
-    let u = (textureSample(tex_u, samp, in.uv).r - 128.0 / 255.0) * (255.0 / 224.0);
-    let v = (textureSample(tex_v, samp, in.uv).r - 128.0 / 255.0) * (255.0 / 224.0);
+    let y = (sy - 16.0 / 255.0) * (255.0 / 219.0);
+    let u = (su - 128.0 / 255.0) * (255.0 / 224.0);
+    let v = (sv - 128.0 / 255.0) * (255.0 / 224.0);
     let rgb = vec3<f32>(
         y + 1.5748 * v,
         y - 0.1873 * u - 0.4681 * v,
@@ -91,7 +104,8 @@ fn fs(in: Out) -> @location(0) vec4<f32> {
 struct Planes {
     y: wgpu::Texture,
     u: wgpu::Texture,
-    v: wgpu::Texture,
+    /// None for NV12, whose `u` has both.
+    v: Option<wgpu::Texture>,
     bind_group: wgpu::BindGroup,
 }
 
@@ -101,6 +115,7 @@ pub struct Gpu {
     queue: wgpu::Queue,
     config: wgpu::SurfaceConfiguration,
     pipeline: wgpu::RenderPipeline,
+    pipeline_nv12: wgpu::RenderPipeline,
     layout: wgpu::BindGroupLayout,
     sampler: wgpu::Sampler,
     planes: Option<Planes>,
@@ -175,7 +190,7 @@ impl Gpu {
             bind_group_layouts: &[Some(&layout)],
             immediate_size: 0,
         });
-        let pipeline = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        let make_pipeline = |entry| device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some("yuv"),
             layout: Some(&pipeline_layout),
             vertex: wgpu::VertexState {
@@ -189,7 +204,7 @@ impl Gpu {
             multisample: wgpu::MultisampleState::default(),
             fragment: Some(wgpu::FragmentState {
                 module: &shader,
-                entry_point: Some("fs"),
+                entry_point: Some(entry),
                 compilation_options: Default::default(),
                 targets: &[Some(wgpu::ColorTargetState {
                     format: config.format,
@@ -200,23 +215,24 @@ impl Gpu {
             multiview_mask: None,
             cache: None,
         });
+        let (pipeline, pipeline_nv12) = (make_pipeline("fs"), make_pipeline("fs_nv12"));
         let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
             label: Some("yuv"),
             mag_filter: wgpu::FilterMode::Linear,
             min_filter: wgpu::FilterMode::Linear,
             ..Default::default()
         });
-        Ok(Gpu { surface, device, queue, config, pipeline, layout, sampler, planes: None, frame_size: (0, 0) })
+        Ok(Gpu { surface, device, queue, config, pipeline, pipeline_nv12, layout, sampler, planes: None, frame_size: (0, 0) })
     }
 
-    fn plane(&self, label: &str, w: u32, h: u32) -> wgpu::Texture {
+    fn plane(&self, label: &str, w: u32, h: u32, format: wgpu::TextureFormat) -> wgpu::Texture {
         self.device.create_texture(&wgpu::TextureDescriptor {
             label: Some(label),
             size: wgpu::Extent3d { width: w.max(1), height: h.max(1), depth_or_array_layers: 1 },
             mip_level_count: 1,
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::R8Unorm,
+            format,
             usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
             view_formats: &[],
             texture_binding_view_dimension: None,
@@ -231,12 +247,13 @@ impl Gpu {
         }
         let (cw, ch) = yuv.chroma_size();
         let resized = self.frame_size != (yuv.width, yuv.height) || self.planes.is_none();
-        if resized {
-            let y = self.plane("y", yuv.width, yuv.height);
-            let u = self.plane("u", cw, ch);
-            let v = self.plane("v", cw, ch);
+        if resized || self.planes.as_ref().is_some_and(|p| p.v.is_none() != yuv.nv12) {
+            use wgpu::TextureFormat::{R8Unorm, Rg8Unorm};
+            let y = self.plane("y", yuv.width, yuv.height, R8Unorm);
+            let u = self.plane("u", cw, ch, if yuv.nv12 { Rg8Unorm } else { R8Unorm });
+            let v = (!yuv.nv12).then(|| self.plane("v", cw, ch, R8Unorm));
             let view = |t: &wgpu::Texture| t.create_view(&wgpu::TextureViewDescriptor::default());
-            let (vy, vu, vv) = (view(&y), view(&u), view(&v));
+            let (vy, vu, vv) = (view(&y), view(&u), view(v.as_ref().unwrap_or(&u)));
             let bind_group = self.device.create_bind_group(&wgpu::BindGroupDescriptor {
                 label: Some("yuv"),
                 layout: &self.layout,
@@ -252,7 +269,7 @@ impl Gpu {
         }
         let planes = self.planes.as_ref().expect("planes");
         let write = |tex: &wgpu::Texture, data: &[u8], stride: usize, w: u32, h: u32| {
-            let needed = stride * (h as usize - 1) + w as usize;
+            let needed = stride * (h as usize - 1) + (w * tex.format().block_copy_size(None).unwrap_or(1)) as usize;
             if data.len() < needed {
                 return;
             }
@@ -265,7 +282,9 @@ impl Gpu {
         };
         write(&planes.y, &yuv.y, yuv.y_stride, yuv.width, yuv.height);
         write(&planes.u, &yuv.u, yuv.uv_stride, cw, ch);
-        write(&planes.v, &yuv.v, yuv.uv_stride, cw, ch);
+        if let Some(v) = &planes.v {
+            write(v, &yuv.v, yuv.uv_stride, cw, ch);
+        }
         resized
     }
 
@@ -312,7 +331,7 @@ impl Gpu {
                 let r = letterbox(width, height, self.frame_size.0, self.frame_size.1);
                 if r.width >= 1.0 && r.height >= 1.0 {
                     pass.set_viewport(r.left as f32, r.top as f32, r.width as f32, r.height as f32, 0.0, 1.0);
-                    pass.set_pipeline(&self.pipeline);
+                    pass.set_pipeline(if planes.v.is_none() { &self.pipeline_nv12 } else { &self.pipeline });
                     pass.set_bind_group(0, &planes.bind_group, &[]);
                     pass.draw(0..3, 0..1);
                 }
