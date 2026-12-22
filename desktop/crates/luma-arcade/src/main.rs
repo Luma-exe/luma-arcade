@@ -13,6 +13,7 @@ use std::time::{Duration, Instant};
 
 use anyhow::{Context, Result};
 use luma_stream::http::{self, ServerUrls};
+use luma_stream::audio::Volume;
 use luma_stream::StreamOptions;
 use luma_view::{Notify, StreamEvent, StreamView, ViewOptions, ViewRequest};
 use overlay::{Overlay, PageMessage, StatsCursor};
@@ -81,6 +82,7 @@ fn run() -> Result<()> {
         stats_cursor: StatsCursor::default(),
         next_stats: Instant::now(),
         last_state: None,
+        config_changed: false,
     };
     event_loop.run_app(&mut app).context("event loop")?;
     Ok(())
@@ -153,6 +155,8 @@ struct Shell {
     stats_cursor: StatsCursor,
     next_stats: Instant,
     last_state: Option<Value>,
+    /// The settings file is behind (saved once a second at most).
+    config_changed: bool,
 }
 
 /// Browser arguments: the same for every web view on the one WebView2 profile.
@@ -267,7 +271,9 @@ impl Shell {
         let Some((session, _)) = self.pending.take() else { return };
         let Some(server) = self.config.server.clone() else { return };
         let Ok(urls) = ServerUrls::new(&server, PREFIX) else { return };
-        let opts = StreamOptions::new(urls, session, host_id, app_id);
+        let mut opts = StreamOptions::new(urls, session, host_id, app_id);
+        // As the user left it, before the page has loaded to say so itself.
+        opts.volume = Volume::new(self.config.volume.unwrap_or(100) as f32 / 100.0);
         let proxy = self.proxy.clone();
         let notify: Notify = Arc::new(move |e| {
             let _ = proxy.send_event(ShellEvent::Stream(e));
@@ -348,6 +354,8 @@ impl Shell {
         self.fallback = true;
         if let Some(stream) = &mut self.stream {
             stream.set_esc_hold_menu(true);
+            // Its menu has no volume.
+            stream.options().volume.set(1.0);
         }
     }
 
@@ -383,6 +391,10 @@ impl Shell {
         match msg {
             PageMessage::Ready { version } => {
                 log::info!("quick controls ready (protocol {version})");
+                if version < 2 {
+                    // An older page's slider doesn't reach the app: never leave it quiet with no way back.
+                    stream.options().volume.set(1.0);
+                }
                 if let Some(panel) = &mut self.panel {
                     panel.set_ready();
                 }
@@ -431,6 +443,14 @@ impl Shell {
             }
             PageMessage::Key { down, key, modifiers } => stream.send_key(down, key, modifiers),
             PageMessage::ReleaseKeys => stream.release_all_keys(),
+            PageMessage::Volume { level } => {
+                stream.options().volume.set(level / 100.0);
+                let level = level.clamp(0.0, 100.0).round() as u8;
+                if self.config.volume != Some(level) {
+                    self.config.volume = Some(level);
+                    self.config_changed = true;
+                }
+            }
         }
     }
 
@@ -480,6 +500,7 @@ impl Shell {
             return;
         }
         self.next_stats = now + Duration::from_secs(1);
+        self.save_config();
         self.sync_state();
         let Some(stream) = &self.stream else { return };
         let (codec, target_fps) = stream.session().connection().map(|c| (codec_name(c.format), c.fps)).unwrap_or(("H264", stream.options().fps));
@@ -490,6 +511,14 @@ impl Shell {
         } else if self.fallback && self.title_stats {
             let line = stats.with(|s| overlay::title_stats(s, &mut self.stats_cursor, now));
             stream.window().set_title(&format!("Luma Arcade · {line}"));
+        }
+    }
+
+    fn save_config(&mut self) {
+        if std::mem::take(&mut self.config_changed) {
+            if let Err(e) = self.config.save() {
+                log::warn!("couldn't save the settings: {e:#}");
+            }
         }
     }
 
@@ -511,6 +540,7 @@ impl Shell {
                 panel.hide();
             }
             self.fallback = false;
+            self.save_config();
             let stream = self.stream.take().expect("stream");
             let finished = stream.close(&self.rt);
             let r = &finished.report;

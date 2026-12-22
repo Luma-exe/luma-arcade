@@ -5,6 +5,7 @@
 
 use std::collections::VecDeque;
 use std::ffi::c_int;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 
 use anyhow::{anyhow, Context, Result};
@@ -98,6 +99,88 @@ impl Drop for OpusDecoder {
     }
 }
 
+/// How loud a stream plays: the user's volume (shared by every session of a
+/// window, so a quality switch keeps it) and a per-session mute that keeps a
+/// session silent until it takes over.
+#[derive(Debug, Clone)]
+pub struct Volume {
+    level: Arc<AtomicU32>,
+    held: Arc<AtomicBool>,
+}
+
+impl Default for Volume {
+    fn default() -> Self {
+        Self::new(1.0)
+    }
+}
+
+impl Volume {
+    /// `level`: 0..1, linear like an `<audio>` element's volume.
+    pub fn new(level: f32) -> Self {
+        let v = Self { level: Arc::new(AtomicU32::new(0)), held: Arc::new(AtomicBool::new(false)) };
+        v.set(level);
+        v
+    }
+
+    pub fn set(&self, level: f32) {
+        let level = if level.is_finite() { level.clamp(0.0, 1.0) } else { 1.0 };
+        self.level.store(level.to_bits(), Ordering::Relaxed);
+    }
+
+    pub fn level(&self) -> f32 {
+        f32::from_bits(self.level.load(Ordering::Relaxed))
+    }
+
+    /// The same user volume for another session, silent until [`Volume::release`].
+    pub fn held(&self) -> Self {
+        Self { level: self.level.clone(), held: Arc::new(AtomicBool::new(true)) }
+    }
+
+    /// Silences this session only.
+    pub fn hold(&self) {
+        self.held.store(true, Ordering::Relaxed);
+    }
+
+    /// Lets this session be heard.
+    pub fn release(&self) {
+        self.held.store(false, Ordering::Relaxed);
+    }
+
+    /// The factor samples end up multiplied by.
+    pub fn gain(&self) -> f32 {
+        if self.held.load(Ordering::Relaxed) {
+            0.0
+        } else {
+            self.level()
+        }
+    }
+}
+
+/// Moves toward the wanted gain a little per frame, so a change never clicks.
+struct Ramp {
+    volume: Volume,
+    current: f32,
+    step: f32,
+    channels: usize,
+}
+
+/// Silence to full volume in this long (the browser's AUDIO_FADE_MS).
+const FADE_MS: f32 = 40.0;
+
+impl Ramp {
+    fn new(volume: Volume, rate: u32, channels: usize) -> Self {
+        let current = volume.gain();
+        Self { volume, current, step: 1000.0 / (rate.max(1) as f32 * FADE_MS), channels: channels.max(1) }
+    }
+
+    /// The gain for the next frame, given the wanted one.
+    fn next(&mut self, target: f32) -> f32 {
+        let gap = target - self.current;
+        self.current = if gap.abs() <= self.step { target } else { self.current + self.step * gap.signum() };
+        self.current
+    }
+}
+
 /// Interleaved samples waiting for the sound card.
 struct Ring {
     samples: VecDeque<f32>,
@@ -123,7 +206,7 @@ pub struct AudioPlayer {
 
 impl AudioPlayer {
     /// `source_rate` / `source_channels`: what the decoder produces.
-    pub fn new(source_rate: u32, source_channels: usize) -> Result<Self> {
+    pub fn new(source_rate: u32, source_channels: usize, volume: Volume) -> Result<Self> {
         let host = cpal::default_host();
         let device = host.default_output_device().context("no audio output device")?;
         let supported = device.default_output_config().context("no default audio output config")?;
@@ -139,19 +222,20 @@ impl AudioPlayer {
             playing: false,
             underruns: 0,
         }));
+        let mut ramp = Ramp::new(volume, device_rate, device_channels);
         let err = |e| log::warn!("audio output: {e}");
         let stream = match sample_format {
             cpal::SampleFormat::F32 => {
                 let ring = ring.clone();
-                device.build_output_stream::<f32, _, _>(config, move |data, _| fill(&ring, data, |s| s), err, None)?
+                device.build_output_stream::<f32, _, _>(config, move |data, _| fill(&ring, &mut ramp, data, |s| s), err, None)?
             }
             cpal::SampleFormat::I16 => {
                 let ring = ring.clone();
-                device.build_output_stream::<i16, _, _>(config, move |data, _| fill(&ring, data, |s| (s.clamp(-1.0, 1.0) * 32767.0) as i16), err, None)?
+                device.build_output_stream::<i16, _, _>(config, move |data, _| fill(&ring, &mut ramp, data, |s| (s.clamp(-1.0, 1.0) * 32767.0) as i16), err, None)?
             }
             cpal::SampleFormat::I32 => {
                 let ring = ring.clone();
-                device.build_output_stream::<i32, _, _>(config, move |data, _| fill(&ring, data, |s| (s.clamp(-1.0, 1.0) as f64 * 2147483647.0) as i32), err, None)?
+                device.build_output_stream::<i32, _, _>(config, move |data, _| fill(&ring, &mut ramp, data, |s| (s.clamp(-1.0, 1.0) as f64 * 2147483647.0) as i32), err, None)?
             }
             other => return Err(anyhow!("unsupported audio sample format {other:?}")),
         };
@@ -231,12 +315,17 @@ impl AudioPlayer {
     }
 }
 
-fn fill<T: Copy>(ring: &Arc<Mutex<Ring>>, data: &mut [T], convert: impl Fn(f32) -> T) {
+fn fill<T: Copy>(ring: &Mutex<Ring>, ramp: &mut Ramp, data: &mut [T], convert: impl Fn(f32) -> T) {
     let Ok(mut ring) = ring.lock() else { return };
     if !ring.playing && ring.samples.len() >= ring.start_level {
         ring.playing = true;
     }
-    for out in data.iter_mut() {
+    let target = ramp.volume.gain();
+    let mut gain = ramp.current;
+    for (i, out) in data.iter_mut().enumerate() {
+        if i % ramp.channels == 0 {
+            gain = ramp.next(target);
+        }
         let s = if ring.playing {
             match ring.samples.pop_front() {
                 Some(s) => s,
@@ -249,6 +338,60 @@ fn fill<T: Copy>(ring: &Arc<Mutex<Ring>>, data: &mut [T], convert: impl Fn(f32) 
         } else {
             0.0
         };
-        *out = convert(s);
+        *out = convert(s * gain);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ring(samples: impl IntoIterator<Item = f32>) -> Mutex<Ring> {
+        Mutex::new(Ring { samples: samples.into_iter().collect(), max: 1 << 20, start_level: 0, playing: false, underruns: 0 })
+    }
+
+    fn play(ramp: &mut Ramp, frames: usize) -> Vec<f32> {
+        let ring = ring(vec![1.0; frames * 2]);
+        let mut out = vec![0f32; frames * 2];
+        fill(&ring, ramp, &mut out, |s| s);
+        out
+    }
+
+    #[test]
+    fn volume_scales_the_samples() {
+        for (level, want) in [(1.0, 1.0), (0.25, 0.25), (0.0, 0.0), (7.0, 1.0), (-1.0, 0.0)] {
+            let mut ramp = Ramp::new(Volume::new(level), 48000, 2);
+            assert!(play(&mut ramp, 64).iter().all(|s| *s == want), "{level}");
+        }
+    }
+
+    #[test]
+    fn a_change_fades_without_a_jump_and_lands_exactly() {
+        let volume = Volume::new(1.0);
+        let mut ramp = Ramp::new(volume.clone(), 48000, 2);
+        volume.set(0.0);
+        let out = play(&mut ramp, 48 * 45);
+        assert!(out[0] < 1.0 && out[0] > 0.99);
+        // Both channels of a frame get the same gain; no step is audible.
+        assert!(out.chunks(2).all(|f| f[0] == f[1]));
+        assert!(out.chunks(2).collect::<Vec<_>>().windows(2).all(|w| (w[0][0] - w[1][0]).abs() < 0.001));
+        assert_eq!(*out.last().unwrap(), 0.0);
+        volume.set(0.5);
+        assert_eq!(*play(&mut ramp, 48 * 45).last().unwrap(), 0.5);
+    }
+
+    #[test]
+    fn a_held_session_is_silent_until_released() {
+        let volume = Volume::new(0.5);
+        let next = volume.held();
+        assert_eq!((volume.gain(), next.gain()), (0.5, 0.0));
+        let mut ramp = Ramp::new(next.clone(), 48000, 2);
+        assert!(play(&mut ramp, 64).iter().all(|s| *s == 0.0));
+        // The user's volume is one for both.
+        volume.set(0.8);
+        next.release();
+        assert_eq!(next.gain(), 0.8);
+        volume.hold();
+        assert_eq!((volume.gain(), next.gain()), (0.0, 0.8));
     }
 }

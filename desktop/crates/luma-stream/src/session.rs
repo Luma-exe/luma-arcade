@@ -23,7 +23,7 @@ use rtc::rtcp::payload_feedbacks::picture_loss_indication::PictureLossIndication
 use rtc::rtp_transceiver::rtp_sender::{RTCRtpCodec, RTCRtpCodecParameters, RtpCodecKind};
 use rtc::rtp_transceiver::rtp_sender::RTCPFeedback;
 
-use crate::audio::{AudioPlayer, OpusDecoder, OpusLayout};
+use crate::audio::{AudioPlayer, OpusDecoder, OpusLayout, Volume};
 use crate::decoder::{VideoDecoder, YuvFrame};
 use crate::h264::{AssemblerConfig, AssemblerEvent, Frame, FrameAssembler, RtpPacket};
 use crate::http::{self, ActivityAnswer, ActivityReport, CoopStream, QualitySample, ServerUrls};
@@ -61,6 +61,8 @@ pub struct StreamOptions {
     pub play_audio_local: bool,
     pub relay_hold: Duration,
     pub audio: bool,
+    /// How loud it plays; clones share the user's level.
+    pub volume: Volume,
     pub activity_reports: bool,
     pub decoder: DecoderFactory,
 }
@@ -82,6 +84,7 @@ impl StreamOptions {
             play_audio_local: false,
             relay_hold: RELAY_HOLD,
             audio: true,
+            volume: Volume::default(),
             activity_reports: true,
             decoder: Arc::new(crate::decoder::default_decoder),
         }
@@ -933,7 +936,7 @@ fn audio_thread(shared: Arc<Shared>, packets: std::sync::mpsc::Receiver<(u16, by
             return;
         }
     };
-    let mut player = match AudioPlayer::new(layout.sample_rate, decoder.channels()) {
+    let mut player = match AudioPlayer::new(layout.sample_rate, decoder.channels(), shared.opts.volume.clone()) {
         Ok(p) => {
             log::info!("audio output: {}", p.device_description());
             shared.stats.with(|s| s.audio_output = Some(p.device_description()));

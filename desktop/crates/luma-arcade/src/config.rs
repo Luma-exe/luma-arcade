@@ -9,6 +9,9 @@ use serde::{Deserialize, Serialize};
 pub struct Config {
     /// e.g. `https://arcade.lumaplayground.com` (no trailing slash, no /stream).
     pub server: Option<String>,
+    /// The stream's volume, 0-100 (the side panel's slider).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub volume: Option<u8>,
 }
 
 pub fn data_dir() -> PathBuf {
@@ -72,6 +75,12 @@ pub async fn check_server(input: &str) -> Result<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn older_files_load() {
+        let c: Config = serde_json::from_str(r#"{"server":"https://a.example"}"#).unwrap();
+        assert_eq!((c.server.as_deref(), c.volume), (Some("https://a.example"), None));
+    }
 
     #[test]
     fn addresses() {

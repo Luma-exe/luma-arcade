@@ -84,6 +84,10 @@ pub enum PageMessage {
     HandedOver,
     TookOver,
     FocusGame,
+    /// The volume slider and Mute: 0-100.
+    Volume {
+        level: f32,
+    },
 }
 
 fn one() -> f64 {
@@ -375,6 +379,7 @@ mod tests {
         );
         assert_eq!(PageMessage::parse(r#"{"type":"key","down":true,"key":164,"modifiers":4}"#), Some(PageMessage::Key { down: true, key: 164, modifiers: 4 }));
         assert_eq!(PageMessage::parse(r#"{"type":"fullscreen","on":true}"#), Some(PageMessage::Fullscreen { on: true }));
+        assert_eq!(PageMessage::parse(r#"{"type":"volume","level":35}"#), Some(PageMessage::Volume { level: 35.0 }));
         for t in ["exit", "keyboard", "releaseKeys", "handedOver", "tookOver", "focusGame"] {
             assert!(PageMessage::parse(&format!(r#"{{"type":"{t}"}}"#)).is_some(), "{t}");
         }
