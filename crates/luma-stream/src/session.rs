@@ -331,6 +331,17 @@ impl Session {
         dc.outstanding_bytes().await.ok()
     }
 
+    /// Sends one packet now (not through the input queue) and returns the
+    /// channel's unacknowledged byte count right after handing it to SCTP.
+    pub async fn send_now(&self, channel: u8, data: &[u8]) -> Result<usize> {
+        let dc = {
+            let table = self.shared.channels.lock().map_err(|_| anyhow!("poisoned"))?;
+            table.channels.get(channel as usize).cloned().flatten().ok_or_else(|| anyhow!("channel {channel} isn't open"))?
+        };
+        dc.send(BytesMut::from(data)).await?;
+        Ok(dc.outstanding_bytes().await.unwrap_or(0))
+    }
+
     /// Whether a data channel delivers reliably (retransmits until acknowledged).
     pub async fn channel_is_reliable(&self, channel: u8) -> Option<bool> {
         let dc = self.shared.channels.lock().ok()?.channels.get(channel as usize)?.clone()?;

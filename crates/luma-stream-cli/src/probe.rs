@@ -64,24 +64,25 @@ fn near(blocks: &[(u32, u32)], x: f64, y: f64, radius: f64) -> bool {
 /// MOUSE_RELIABLE, one Shift tap on KEYBOARD) and checks the streamer's SCTP
 /// stack acknowledged every byte.
 pub async fn delivery(session: &Session) -> String {
-    let input = session.input();
     let mut lines = Vec::new();
     for (ch, name) in [(channel::MOUSE_RELIABLE, "MOUSE_RELIABLE"), (channel::KEYBOARD, "KEYBOARD")] {
         let reliable = session.channel_is_reliable(ch).await;
-        let sent = if ch == channel::KEYBOARD {
+        let packets: Vec<Vec<u8>> = if ch == channel::KEYBOARD {
             // VK_LSHIFT down + up.
-            input.send((ch, encode::key(true, 0xA0, modifiers::SHIFT)));
-            input.send((ch, encode::key(false, 0xA0, 0)));
-            2
+            vec![encode::key(true, 0xA0, modifiers::SHIFT), encode::key(false, 0xA0, 0)]
         } else {
-            for i in 0..20 {
-                let f = 0.40 + i as f64 * 0.005;
-                input.send((ch, encode::mouse_position(f * 4096.0, 0.5 * 4096.0, 4096.0, 4096.0)));
-            }
-            20
+            (0..20).map(|i| encode::mouse_position((0.40 + i as f64 * 0.005) * 4096.0, 0.5 * 4096.0, 4096.0, 4096.0)).collect()
         };
+        let mut in_flight = 0;
+        let mut errors = 0;
+        for p in &packets {
+            match session.send_now(ch, p).await {
+                Ok(n) => in_flight = in_flight.max(n),
+                Err(_) => errors += 1,
+            }
+        }
         let mut left = session.unacknowledged(ch).await;
-        for _ in 0..20 {
+        for _ in 0..40 {
             if left == Some(0) {
                 break;
             }
@@ -89,13 +90,14 @@ pub async fn delivery(session: &Session) -> String {
             left = session.unacknowledged(ch).await;
         }
         lines.push(format!(
-            "{name} ({}): {sent} messages sent, {} bytes unacknowledged",
+            "{name} ({}): {} sent ({errors} failed), up to {in_flight} bytes in flight, {} unacknowledged after",
             match reliable {
                 Some(true) => "reliable",
                 Some(false) => "unreliable",
                 None => "?",
             },
-            left.map(|l| l.to_string()).unwrap_or_else(|| "? (not open)".into())
+            packets.len(),
+            left.map(|l| l.to_string()).unwrap_or_else(|| "?".into())
         ));
     }
     format!("input delivery: {}", lines.join("; "))
