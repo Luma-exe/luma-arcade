@@ -557,6 +557,9 @@ impl Shell {
         }) {
             Ok(panel) => {
                 log::info!("quick controls: {url}");
+                if let Some(stream) = &mut self.stream {
+                    stream.layer_added();
+                }
                 self.panel = Some(panel);
             }
             Err(e) => {

@@ -135,6 +135,8 @@ pub struct StreamView {
     pad_handoff: Vec<Instant>,
     window: Arc<Window>,
     gpu: Gpu,
+    /// Pictures shown since a layer came over the video ([`Self::layer_added`]).
+    layer_shown: Option<u32>,
     started: Instant,
     up_at: Option<Instant>,
     seconds: Option<Duration>,
@@ -200,6 +202,7 @@ impl StreamView {
             pad_handoff: Vec::new(),
             window,
             gpu,
+            layer_shown: None,
             started,
             up_at: None,
             seconds: view.seconds,
@@ -248,6 +251,13 @@ impl StreamView {
     /// What the window asked for since the last call.
     pub fn take_requests(&mut self) -> Vec<ViewRequest> {
         std::mem::take(&mut self.requests)
+    }
+
+    /// A web view was laid over the video. If that happens before the first
+    /// picture, Windows never shows any: the window stays black until its
+    /// surface is connected anew, which has to come after a picture.
+    pub fn layer_added(&mut self) {
+        self.layer_shown = Some(0);
     }
 
     /// Another layer takes the mouse and keyboard (true) or gives them back.
@@ -706,6 +716,17 @@ impl StreamView {
         };
         let size = self.window.inner_size();
         if self.gpu.present(size.width, size.height) {
+            if let Some(shown) = &mut self.layer_shown {
+                *shown += 1;
+                // Once more a little later, should the layer still have been
+                // settling in the first time.
+                if matches!(*shown, 1 | 30) {
+                    self.gpu.reconnect();
+                }
+                if *shown == 30 {
+                    self.layer_shown = None;
+                }
+            }
             if let Some(received) = received {
                 self.session.stats().record_presented(received, Instant::now());
             }

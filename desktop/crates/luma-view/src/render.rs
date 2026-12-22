@@ -288,6 +288,12 @@ impl Gpu {
         resized
     }
 
+    /// Connects to the window anew, at the same size (see
+    /// `StreamView::layer_added`).
+    pub fn reconnect(&mut self) {
+        self.surface.configure(&self.device, &self.config);
+    }
+
     /// Draws the current picture; returns true when a frame was presented.
     pub fn present(&mut self, width: u32, height: u32) -> bool {
         if width == 0 || height == 0 {
