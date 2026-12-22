@@ -1,0 +1,102 @@
+# Luma Arcade Desktop
+
+The streaming engine of a native Windows client for Luma Arcade.
+
+It connects to a Luma Arcade server exactly the way the browser does: same
+`mlSession` sign-in cookie, same control WebSocket through Luma's `/stream`
+proxy, WebRTC with H.264 video and Opus audio, and input over the same data
+channels in the same binary formats. The server can't tell it from a
+browser, so every Luma rule (turns, seats, co-op, play time, AFK) applies
+unchanged. `PROTOCOL.md` documents the protocol, with citations into the
+browser client's source.
+
+Status: the engine and a test client. There is no launcher UI yet.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `crates/luma-stream` | Library: signaling (tokio-tungstenite), WebRTC (webrtc-rs), RTP H.264 depacketizer and frame assembler, decoder trait with OpenH264 behind it, Opus decode + playback (libopus, cpal), input encoders, Luma activity reports |
+| `crates/luma-stream-cli` | `luma-stream-cli`: headless timing runs, or a window (winit + wgpu) with audio, keyboard, mouse and controllers |
+| `tools/gen_input_fixtures.mjs` | Runs the browser client's own JS input encoders under Node to record the byte fixtures the Rust tests compare against |
+| `PROTOCOL.md` | The wire protocol |
+
+## Build
+
+Needs Rust (stable, MSVC toolchain), Visual Studio 2022 Build Tools and
+CMake (libopus is built from source). No LLVM, NASM or FFmpeg.
+
+```
+cargo build --release
+cargo test
+```
+
+The binary is `target/release/luma-stream-cli.exe`.
+
+## Use
+
+Copy the `mlSession` cookie from a signed-in browser (DevTools > Application
+> Cookies), then:
+
+```
+# what can I stream?
+luma-stream-cli --server https://arcade.lumaplayground.com --cookie <mlSession> --list
+
+# headless: stream 20 s, print frame timings
+luma-stream-cli --server https://arcade.lumaplayground.com --cookie <mlSession> --host <hostId> --app <appId> --seconds 20
+
+# in a window, with audio and input
+luma-stream-cli --server https://arcade.lumaplayground.com --cookie <mlSession> --host <hostId> --app <appId> --window
+```
+
+`hostId` and `appId` are the numbers in the browser's
+`stream.html?hostId=...&appId=...` URL. Instead of `--cookie` you can sign
+in with `--user <name> --password-env <VAR>` (the password is read from
+that environment variable).
+
+Other options: `--width/--height/--fps/--bitrate` (default 1920x1080, 60
+fps, 20000 kbps), `--no-audio`, `--no-activity` (stop sending Luma's
+30-second activity reports; you'll be AFK-kicked after 20 minutes),
+`--relay-hold-ms`, `-v`/`-vv`. Run `--help` for all of them.
+
+The report at the end:
+
+| Line | Meaning |
+|---|---|
+| frames decoded, fps | Decoded pictures and their rate while streaming |
+| dropped / lost / PLIs | Frames lost to packet loss, packets missing, key-frame requests sent |
+| last packet->decoded | From the frame's last RTP packet arriving to the decoded picture (avg / p90 / max) |
+| decode | Decoder time per frame |
+| last packet->present | (window) From the last RTP packet to the frame being presented |
+
+Window controls: click to capture the mouse (relative movement, like the
+browser's pointer lock); **Ctrl+Alt+Shift+Q** releases it; **F11** toggles
+fullscreen. Controllers join when you press a button, as in the browser.
+Closing the window stops the stream (it sends `Stop`, which ends the
+session on the host, never the game).
+
+Exit codes: 0 done, 1 failure, 2 Luma ended the stream on purpose (4xxx
+close: no access, PC in use, out of time, kicked, moved), 3 any other close.
+
+`luma-stream-cli --renderer-self-test` checks the GPU path without a server
+(draws colour bars for 3 s).
+
+## Tests
+
+`cargo test` needs no server. It covers:
+
+- input encoding, byte for byte against the browser's JS (51 recorded cases
+  plus the key-code table), controller joining and feedback parsing;
+- control-socket and data-channel JSON in both directions, close codes,
+  URLs/cookies, the activity report, relay-candidate holding;
+- RTP H.264 depacketizing (single NAL, STAP-A, FU-A, errors) from hand-made
+  fixtures, frame assembly with reordering, loss, duplicates and sequence
+  wrap, and an encode -> packetize -> assemble -> decode round trip;
+- Opus decode and loss concealment.
+
+To regenerate the input fixtures from a browser-client checkout:
+`node tools/gen_input_fixtures.mjs <path/to/static>`.
+
+## License
+
+GPL-3.0. See `LICENSE` and `THIRD-PARTY.md`.
