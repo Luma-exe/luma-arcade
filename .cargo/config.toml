@@ -1,0 +1,4 @@
+[env]
+# audiopus_sys builds the bundled libopus with CMake; CMake 4 refuses its
+# old cmake_minimum_required without this.
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"

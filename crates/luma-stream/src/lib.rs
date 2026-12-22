@@ -1,0 +1,21 @@
+//! Streaming engine for the Luma Arcade native Windows client.
+//!
+//! It speaks exactly the protocol the browser client speaks (see
+//! PROTOCOL.md at the repository root): the same sign-in cookie, the same
+//! control WebSocket through Luma's `/stream` proxy, WebRTC with H.264 video
+//! and Opus audio, and input over the same data channels in the same binary
+//! formats. Every Luma rule (turns, seats, co-op, play time, AFK) applies
+//! unchanged because the server can't tell it from a browser.
+
+pub mod audio;
+pub mod decoder;
+pub mod h264;
+pub mod http;
+pub mod input;
+pub mod keymap;
+pub mod protocol;
+pub mod session;
+pub mod signaling;
+pub mod stats;
+
+pub use session::{DecodedFrame, FrameSink, InputSender, NullSink, Session, SessionEvent, StreamOptions};
