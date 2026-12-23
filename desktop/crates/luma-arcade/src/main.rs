@@ -710,6 +710,8 @@ impl Shell {
         match request {
             ViewRequest::TogglePanel if self.panel.as_ref().is_some_and(|p| p.is_ready()) => self.post(&overlay::toggle_panel_message()),
             ViewRequest::TogglePanel | ViewRequest::Menu if self.fallback => self.show_menu(),
+            // The page didn't ask for it.
+            ViewRequest::Switched { tag: luma_view::CODEC_SWITCH, .. } => self.on_switched(0, true),
             ViewRequest::Switched { tag, ok } => self.on_switched(tag, ok),
             _ => {}
         }

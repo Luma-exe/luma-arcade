@@ -1,11 +1,11 @@
 # Luma Arcade for Windows (desktop app)
 
 A Windows app for playing on a Luma Arcade server, next to the browser version. Part of [Luma Arcade](../README.md).
-Sign in, see your PCs and games exactly as on the website, and play with less delay.
+Sign in, see your PCs and games exactly as on the website, and play in a native window.
 
 **[Download LumaArcadePlayer.exe](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe)**: Windows 10 or 11, 64-bit. No install needed: run it, type your Luma Arcade address, sign in.
 
-On a test stream it put frames on screen in about 6 ms after they arrived, against about 19 ms in Microsoft Edge on the same stream.
+On test streams of moving 1080p gameplay, a frame was decoded and handed to Windows about 4 ms after its last packet arrived. That can't be compared with a browser's own numbers, which are taken at other points.
 Early preview: Windows may warn about an unknown publisher (the exe isn't code-signed yet).
 
 ## How it works
@@ -14,7 +14,7 @@ The streaming engine below is a native client for Luma Arcade.
 
 It connects to a Luma Arcade server exactly the way the browser does: same
 `mlSession` sign-in cookie, same control WebSocket through Luma's `/stream`
-proxy, WebRTC with H.264 video and Opus audio, and input over the same data
+proxy, WebRTC with H.264 or H.265 video and Opus audio, and input over the same data
 channels in the same binary formats. The server can't tell it from a
 browser, so every Luma rule (turns, seats, co-op, play time, AFK) applies
 unchanged. `PROTOCOL.md` documents the protocol, with citations into the
@@ -41,8 +41,12 @@ sign-in; closing the stream (or the host ending it) brings the web view back.
   app; the rest stays in the web page's own player.
 - The web view's user agent ends in `LumaArcadeDesktop/<version>`, so the web
   app can tell it runs in the desktop client.
+- **H.265** is what the app asks for when this PC's graphics card decodes it (the
+  host picks it if it can encode it). It needs no codec from the Microsoft
+  Store. If it fails or can't keep up, the stream goes on in H.264 by itself.
+  `LUMA_ARCADE_CODEC=h264` leaves it out.
 - **Video decoding** happens on the graphics card. If there's none that can, or it
-  fails or lags during a game, the processor takes over by itself. Detailed
+  fails or lags during a game, the processor takes over by itself (H.264). Detailed
   stats show which one is in use. `LUMA_ARCADE_DECODER=software` forces the
   processor.
 - **Updates:** at its start and every six hours it asks GitHub for the latest

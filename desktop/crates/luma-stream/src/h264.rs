@@ -4,7 +4,8 @@
 //! STAP-A, FU-A). [`FrameAssembler`] puts packets back in sequence order,
 //! groups them into frames (same timestamp, ending with the marker bit) and
 //! reports losses, so the caller can drop broken frames and ask for a key
-//! frame (RTCP PLI), as a browser does.
+//! frame (RTCP PLI), as a browser does. It does the same for H.265, whose
+//! packets are read in [`crate::hevc`].
 
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
@@ -47,7 +48,7 @@ pub fn starts_with_sps(payload: &[u8]) -> bool {
 /// State carried between the FU-A fragments of one NAL unit.
 #[derive(Debug, Default, Clone)]
 pub struct FuState {
-    in_fragment: bool,
+    pub(crate) in_fragment: bool,
 }
 
 impl FuState {
@@ -117,20 +118,47 @@ pub fn depacketize(payload: &[u8], fu: &mut FuState, out: &mut Vec<u8>) -> Resul
 
 /// A small set of NAL unit types.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub struct NalTypes(u32);
+pub struct NalTypes(u64);
 
 impl NalTypes {
     pub fn push(&mut self, t: u8) {
-        self.0 |= 1 << (t & 0x1F);
+        self.0 |= 1 << (t & 0x3F);
     }
     pub fn contains(&self, t: u8) -> bool {
-        self.0 & (1 << (t & 0x1F)) != 0
+        self.0 & (1 << (t & 0x3F)) != 0
     }
     pub fn merge(&mut self, other: NalTypes) {
         self.0 |= other.0;
     }
-    pub fn is_keyframe(&self) -> bool {
-        self.contains(NAL_IDR)
+}
+
+/// What the video is encoded with.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Codec {
+    H264,
+    H265,
+}
+
+impl Codec {
+    fn starts_keyframe(self, payload: &[u8]) -> bool {
+        match self {
+            Codec::H264 => starts_with_sps(payload),
+            Codec::H265 => crate::hevc::starts_with_parameters(payload),
+        }
+    }
+
+    fn depacketize(self, payload: &[u8], fu: &mut FuState, out: &mut Vec<u8>) -> Result<NalTypes, DepacketizeError> {
+        match self {
+            Codec::H264 => depacketize(payload, fu, out),
+            Codec::H265 => crate::hevc::depacketize(payload, fu, out),
+        }
+    }
+
+    fn is_keyframe(self, types: NalTypes) -> bool {
+        match self {
+            Codec::H264 => types.contains(NAL_IDR),
+            Codec::H265 => (0..64).any(|t| crate::hevc::is_irap(t) && types.contains(t)),
+        }
     }
 }
 
@@ -150,6 +178,7 @@ pub struct Frame {
     pub data: Vec<u8>,
     pub timestamp: u32,
     pub nal_types: NalTypes,
+    pub keyframe: bool,
     pub packets: usize,
     /// When the frame's last packet (in arrival order) was received.
     pub last_packet_at: Instant,
@@ -159,7 +188,7 @@ pub struct Frame {
 
 impl Frame {
     pub fn is_keyframe(&self) -> bool {
-        self.nal_types.is_keyframe()
+        self.keyframe
     }
 }
 
@@ -173,6 +202,7 @@ pub enum AssemblerEvent {
 
 #[derive(Debug, Clone, Copy)]
 pub struct AssemblerConfig {
+    pub codec: Codec,
     /// How long a gap may stay open waiting for a late / retransmitted packet.
     pub max_wait: Duration,
     /// Most packets held while waiting.
@@ -181,7 +211,7 @@ pub struct AssemblerConfig {
 
 impl Default for AssemblerConfig {
     fn default() -> Self {
-        Self { max_wait: Duration::from_millis(40), max_buffered: 4096 }
+        Self { codec: Codec::H264, max_wait: Duration::from_millis(40), max_buffered: 4096 }
     }
 }
 
@@ -246,7 +276,7 @@ impl FrameAssembler {
         }
         let mut events = Vec::new();
         match self.next {
-            None if self.buffer.is_empty() && starts_with_sps(&packet.payload) => {
+            None if self.buffer.is_empty() && self.config.codec.starts_keyframe(&packet.payload) => {
                 // The very first packet opens a key frame (SPS first, as the
                 // server's packetizer sends it): start right here.
                 self.next = Some(ext);
@@ -368,7 +398,7 @@ impl FrameAssembler {
             first_at = Some(first_at.map_or(p.received_at, |t: Instant| t.min(p.received_at)));
             last_at = Some(last_at.map_or(p.received_at, |t: Instant| t.max(p.received_at)));
             if error.is_none() {
-                match depacketize(&p.payload, &mut fu, &mut data) {
+                match self.config.codec.depacketize(&p.payload, &mut fu, &mut data) {
                     Ok(t) => types.merge(t),
                     Err(e) => error = Some(e),
                 }
@@ -380,6 +410,7 @@ impl FrameAssembler {
                 data,
                 timestamp,
                 nal_types: types,
+                keyframe: self.config.codec.is_keyframe(types),
                 packets,
                 last_packet_at: last_at.expect("at least one packet"),
                 first_packet_at: first_at.expect("at least one packet"),

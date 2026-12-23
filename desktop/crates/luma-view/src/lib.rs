@@ -12,7 +12,7 @@ use luma_stream::protocol::close_codes;
 use luma_stream::stats::Report;
 use luma_stream::SessionEvent;
 
-pub use view::{Finished, Notify, StreamEvent, StreamView, ViewOptions, ViewRequest, ESC_HOLD};
+pub use view::{CODEC_SWITCH, Finished, Notify, StreamEvent, StreamView, ViewOptions, ViewRequest, ESC_HOLD};
 
 /// What a stream ended with, for the exit code.
 pub enum Outcome {

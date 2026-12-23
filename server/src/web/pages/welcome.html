@@ -760,13 +760,8 @@ figcaption b{color:#0b2f73}
 .papp-n{font-size:12px;color:#2f2f2f}
 .papp-c{min-width:0;background:#fff;border:1px solid #7f9db9;padding:10px 12px}
 .papp-c figcaption{font-size:12px;font-weight:700;color:#0b2f73}
-.papp-c em{font-style:normal;font-weight:400;color:#4a483e}
-.papp-c dl{margin:8px 0 0}
-.papp-c dl>div{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;margin-top:6px;font-size:12px}
-.papp-c dd{display:flex;align-items:center;gap:8px;margin:0;padding-right:46px}
-.papp-c dd i{flex:none;height:18px;border:1px solid #6d6b60;background:#b5b2a4}
-.papp-c dd i.on{border-color:#1f7a1f;background:repeating-linear-gradient(90deg,#3fbf3f 0 8px,#fff 8px 10px)}
-.papp-c dd b{white-space:nowrap}
+.papp-c ul{margin:6px 0 0;padding-left:18px;font-size:12px}
+.papp-c li{margin-top:6px}
 @media (max-width:760px){.papp{grid-template-columns:minmax(0,1fr)}}
 .flow2{list-style:decimal;padding-left:22px;margin:4px 0 0}
 .flow2 li{padding:0 0 6px 2px;color:#2f2f2f;font-size:12.5px;line-height:1.45}
@@ -931,7 +926,7 @@ figcaption b{color:#0b2f73}
           <a class="xp-btn xp-btn-primary xp-btn-lg" id="heroDl" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe">Download for Windows</a>
           <a class="tl" href="/howitworks/">See how it works</a>
         </div>
-        <p class="friend"><b>Got a link from a friend?</b> Just open it. Nothing to download. <b>On a Windows PC?</b> The <a href="#h-app">player app</a> is the best way to play: it shows each frame about 3 times sooner than a browser.</p>
+        <p class="friend"><b>Got a link from a friend?</b> Just open it. Nothing to download. <b>On a Windows PC?</b> The <a href="#h-app">player app</a> is the best way to play.</p>
       </div>
 
       <div class="pcwrap" id="pcWin">
@@ -997,20 +992,20 @@ figcaption b{color:#0b2f73}
 </fieldset>
 <fieldset class="xp-group papp" aria-labelledby="h-app"><legend>Playing on Windows</legend>
       <div class="papp-t">
-        <h2 id="h-app">On Windows, play in the app. It's about 3 times faster than a browser at showing each frame.</h2>
-        <p class="big">Same account, same games, and controls that feel more direct. One file, nothing to install, and it updates itself.</p>
+        <h2 id="h-app">On Windows, play in the app.</h2>
+        <p class="big">Same account, same games, same address. One file and nothing to install.</p>
         <div class="cta-row">
           <a class="xp-btn xp-btn-primary xp-btn-lg" href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe">Get the player app</a>
           <span class="papp-n">Free preview for Windows. Everything else plays in the browser.</span>
         </div>
       </div>
       <figure class="papp-c">
-        <figcaption>Time to show a frame once it arrives <em>(shorter is better)</em></figcaption>
-        <dl>
-          <div><dt>Player app</dt><dd><i class="on" style="width:31.6%"></i><b>6 ms</b></dd></div>
-          <div><dt>Browser</dt><dd><i style="width:100%"></i><b>19 ms</b></dd></div>
-        </dl>
-        <p class="note">Measured on one test stream, against Microsoft Edge. Your internet delay is the same in both.</p>
+        <figcaption>What the app adds</figcaption>
+        <ul>
+          <li><b>A sharper picture for the same internet speed.</b> It uses H.265 video when both PCs can, and H.264 when they can't.</li>
+          <li><b>Its own window.</b> No tabs or address bar, and the same quick controls over the game.</li>
+          <li><b>Always up to date.</b> It tells you about a new version and installs it for you.</li>
+        </ul>
       </figure>
 </fieldset>
 <fieldset class="xp-group final" aria-labelledby="h-cta"><legend>Get started</legend>

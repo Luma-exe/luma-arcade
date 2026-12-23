@@ -2,14 +2,19 @@
 //!
 //! It speaks exactly the protocol the browser client speaks (see
 //! PROTOCOL.md at the repository root): the same sign-in cookie, the same
-//! control WebSocket through Luma's `/stream` proxy, WebRTC with H.264 video
+//! control WebSocket through Luma's `/stream` proxy, WebRTC with H.264 or H.265 video
 //! and Opus audio, and input over the same data channels in the same binary
 //! formats. Every Luma rule (turns, seats, co-op, play time, AFK) applies
 //! unchanged because the server can't tell it from a browser.
 
 pub mod audio;
+#[cfg(windows)]
+mod d3d;
 pub mod decoder;
+#[cfg(windows)]
+pub mod dxva;
 pub mod h264;
+pub mod hevc;
 pub mod http;
 pub mod ice;
 pub mod input;

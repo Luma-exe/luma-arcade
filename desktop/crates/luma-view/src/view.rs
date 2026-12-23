@@ -91,6 +91,9 @@ pub const SWITCH_TIMEOUT: Duration = Duration::from_secs(20);
 /// session's first, and ignores a repeat (stream/switch.js).
 const PAD_HANDOFF: [Duration; 4] = [Duration::from_millis(150), Duration::from_millis(500), Duration::from_millis(1200), Duration::from_millis(2500)];
 
+/// The tag of a switch the view started itself, from H.265 to H.264.
+pub const CODEC_SWITCH: u32 = u32::MAX;
+
 /// A session on its way to replace the one that's playing.
 struct Switching {
     id: u64,
@@ -212,7 +215,7 @@ impl StreamView {
             keys: HashSet::new(),
             video_rect: Rect { left: 0.0, top: 0.0, width: 0.0, height: 0.0 },
             last_fatal: None,
-            rt: None,
+            rt: Some(rt.handle().clone()),
             requests: Vec::new(),
             web_input: false,
             esc_hold_menu: false,
@@ -390,15 +393,24 @@ impl StreamView {
         });
     }
 
+    fn log_shown(&self) {
+        let (decoded, shown) = self.session.stats().with(|s| (s.frames_decoded, s.frames_presented));
+        log::info!("session {}: {decoded} pictures decoded, {shown} shown", self.id);
+    }
+
     /// The new session has a picture: it is the stream now.
     fn take_over(&mut self) {
         if !self.switching.as_ref().is_some_and(|s| s.has_picture && s.session.is_some()) {
             return;
         }
         let (Some(next), Some(rt)) = (self.switching.take(), self.rt.clone()) else { return };
+        self.log_shown();
         self.release_session(&rt);
         self.session = *next.session.expect("checked");
         self.sink = next.sink;
+        // Its first picture was announced while the old session was on; from
+        // here on it has to announce the next ones.
+        self.sink.pending.store(false, Ordering::Release);
         self.id = next.id;
         self.opts = next.opts;
         self.released = false;
@@ -424,6 +436,11 @@ impl StreamView {
         if let Some(session) = &next.session {
             rt.spawn(session.stopper());
         }
+        if next.tag == CODEC_SWITCH {
+            // The old one shows nothing any more.
+            self.finish(why);
+            return;
+        }
         if !self.released {
             self.requests.push(ViewRequest::Switched { tag: next.tag, ok: false });
             return;
@@ -441,6 +458,7 @@ impl StreamView {
             SessionEvent::Log { message, ty: Some(ty) } if format!("{ty:?}").starts_with("Fatal") => {
                 self.switch_failed(Outcome::Failed(message.clone()));
             }
+            SessionEvent::CodecTrouble => self.switch_failed(Outcome::Failed("the picture can't be decoded".into())),
             // It hasn't started for the user yet: that's take_over's to say.
             SessionEvent::ConnectionComplete(_) => {}
             _ => {
@@ -530,6 +548,7 @@ impl StreamView {
         }
         rt.block_on(self.session.stop());
         let report = self.session.stats().report();
+        self.log_shown();
         let mut outcome = self.outcome.take().unwrap_or(Outcome::Done);
         // A close without its own reason: the host's fatal line says more.
         if let (Some(fatal), Outcome::Ended(code, reason)) = (self.last_fatal.take(), &outcome) {
@@ -581,6 +600,13 @@ impl StreamView {
             StreamEvent::Session(..) if self.released => {}
             StreamEvent::Session(_, event) => {
                 match &event {
+                    // The same again, which now gets H.264. A switch under
+                    // way does already.
+                    SessionEvent::CodecTrouble => {
+                        if let (None, Some(rt)) = (&self.switching, self.rt.clone()) {
+                            self.start_switch(&rt, self.opts.clone(), CODEC_SWITCH, false);
+                        }
+                    }
                     SessionEvent::ConnectionComplete(cc) => {
                         self.with_input(|i| i.set_streamer_size(cc.width, cc.height));
                     }

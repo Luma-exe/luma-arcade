@@ -1,7 +1,11 @@
-//! Video decoding behind a trait: the graphics card's decoder (`mf`) when
-//! there is one, and OpenH264 on the processor otherwise.
+//! Video decoding behind a trait: the graphics card's decoders (`mf` for
+//! H.264, `dxva` for H.265) when there is one, and OpenH264 on the processor
+//! otherwise, which is why H.265 is only asked for when the card can do it.
 
 use anyhow::{anyhow, Result};
+
+use crate::h264::Codec;
+use crate::protocol::codecs;
 
 /// A decoded picture in YUV 4:2:0, 8-bit: planar (I420), or NV12 when `nv12`
 /// is set, where `u` holds U and V in pairs and `v` is empty.
@@ -25,7 +29,7 @@ impl YuvFrame {
     }
 }
 
-/// Decodes Annex-B H.264 access units.
+/// Decodes Annex-B access units.
 pub trait VideoDecoder: Send {
     /// A short name for logs and stats ("OpenH264", "graphics card").
     fn name(&self) -> &'static str;
@@ -126,11 +130,40 @@ fn software() -> Result<Box<dyn VideoDecoder>> {
     Ok(Box::new(OpenH264Decoder::new()?))
 }
 
-/// The decoder to use by default. LUMA_ARCADE_DECODER=software skips the
-/// graphics card.
-pub fn default_decoder() -> Result<Box<dyn VideoDecoder>> {
+/// LUMA_ARCADE_DECODER=software skips the graphics card.
+#[cfg(windows)]
+fn graphics_card_allowed() -> bool {
+    std::env::var("LUMA_ARCADE_DECODER").as_deref() != Ok("software")
+}
+
+/// The codecs to ask the host for ([`codecs`]) at this size: H.265 looks
+/// better at the same bitrate, so the host picks it if it can. H.264 always
+/// works. LUMA_ARCADE_CODEC=h264 leaves it at that.
+pub fn wanted_codecs(width: u32, height: u32) -> u32 {
     #[cfg(windows)]
-    if std::env::var("LUMA_ARCADE_DECODER").as_deref() != Ok("software") {
+    if graphics_card_allowed() && std::env::var("LUMA_ARCADE_CODEC").as_deref() != Ok("h264") && crate::dxva::supported(width, height) {
+        return codecs::H264 | codecs::H265;
+    }
+    let _ = (width, height);
+    codecs::H264
+}
+
+/// H.265 doesn't work here after all: [`wanted_codecs`] stops offering it.
+pub fn give_up_h265() {
+    #[cfg(windows)]
+    crate::dxva::give_up();
+}
+
+/// The decoder to use by default.
+pub fn default_decoder(codec: Codec) -> Result<Box<dyn VideoDecoder>> {
+    if codec == Codec::H265 {
+        #[cfg(windows)]
+        return Ok(Box::new(crate::dxva::HevcDecoder::new()?));
+        #[cfg(not(windows))]
+        return Err(anyhow!("no H.265 decoder"));
+    }
+    #[cfg(windows)]
+    if graphics_card_allowed() {
         match crate::mf::MfDecoder::new() {
             Ok(d) => return Ok(Box::new(WithFallback { inner: Box::new(d), fallback: Some(software), bad: 0 })),
             Err(e) => log::info!("no video decoding on the graphics card ({e:#}); using the processor"),

@@ -34,7 +34,6 @@ fn fixture_payloads_depacketize() {
         for t in case["nal_types"].as_array().unwrap() {
             assert!(types.contains(t.as_u64().unwrap() as u8), "{name}: NAL type {t}");
         }
-        assert_eq!(types.is_keyframe(), types.contains(NAL_IDR), "{name}");
     }
 }
 

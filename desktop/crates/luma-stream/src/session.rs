@@ -18,14 +18,14 @@ use webrtc::peer_connection::{
 };
 
 use rtc::peer_connection::configuration::interceptor_registry::register_default_interceptors;
-use rtc::peer_connection::configuration::media_engine::{MIME_TYPE_H264, MIME_TYPE_OPUS};
+use rtc::peer_connection::configuration::media_engine::{MIME_TYPE_H264, MIME_TYPE_HEVC, MIME_TYPE_OPUS};
 use rtc::rtcp::payload_feedbacks::picture_loss_indication::PictureLossIndication;
 use rtc::rtp_transceiver::rtp_sender::{RTCRtpCodec, RTCRtpCodecParameters, RtpCodecKind};
 use rtc::rtp_transceiver::rtp_sender::RTCPFeedback;
 
 use crate::audio::{AudioPlayer, OpusDecoder, OpusLayout, Volume};
-use crate::decoder::{VideoDecoder, YuvFrame};
-use crate::h264::{AssemblerConfig, AssemblerEvent, Frame, FrameAssembler, RtpPacket};
+use crate::decoder::{give_up_h265, wanted_codecs, VideoDecoder, YuvFrame};
+use crate::h264::{AssemblerConfig, AssemblerEvent, Codec, Frame, FrameAssembler, RtpPacket};
 use crate::http::{self, ActivityAnswer, ActivityReport, CoopStream, QualitySample, ServerUrls};
 use crate::input::{self, channel, InputFeedback, Packet};
 use crate::protocol::{
@@ -43,7 +43,7 @@ pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 /// Luma's activity report interval (component/activity.js:11).
 pub const ACTIVITY_REPORT_INTERVAL: Duration = Duration::from_secs(30);
 
-pub type DecoderFactory = Arc<dyn Fn() -> Result<Box<dyn VideoDecoder>> + Send + Sync>;
+pub type DecoderFactory = Arc<dyn Fn(Codec) -> Result<Box<dyn VideoDecoder>> + Send + Sync>;
 
 #[derive(Clone)]
 pub struct StreamOptions {
@@ -103,15 +103,15 @@ impl StreamOptions {
         }
     }
 
-    pub fn stream_settings(&self) -> StreamSettings {
+    /// What to ask the host for, with the [`codecs`] it may pick from.
+    pub fn stream_settings(&self, supported_codecs: u32) -> StreamSettings {
         StreamSettings {
             bitrate_kbps: self.bitrate_kbps,
             fps: self.fps,
             width: self.width,
             height: self.height,
             play_audio_local: self.play_audio_local,
-            // H.264 only: the fallback decoder can't do 4:4:4, H.265 or AV1.
-            supported_codecs: codecs::H264,
+            supported_codecs,
             hdr: false,
         }
     }
@@ -153,6 +153,9 @@ pub enum SessionEvent {
     /// The control socket closed (4xxx = Luma ended it on purpose).
     Closed { code: u16, reason: String },
     Failed(String),
+    /// H.265 doesn't decode here. Nothing more will be shown; a new session
+    /// gets H.264.
+    CodecTrouble,
 }
 
 /// Sends input packets; also tracks the last input for Luma's idle time.
@@ -264,6 +267,10 @@ impl Session {
             video_frame_queue_size: opts.video_frame_queue_size,
             audio_sample_queue_size: opts.audio_sample_queue_size,
         });
+
+        // Asking the graphics card takes a moment the first time: start now.
+        let (width, height) = (opts.width, opts.height);
+        tokio::task::spawn_blocking(move || wanted_codecs(width, height));
 
         // Control messages.
         {
@@ -414,7 +421,9 @@ async fn on_server_message(shared: &Arc<Shared>, message: ServerMessage) -> Resu
             *shared.peer.lock().unwrap() = Some(peer);
             // 3. + 4. (stream/index.js:507-509, 730-771)
             shared.signaling.send(&ClientMessage::SetTransport(TransportType::WebRTC));
-            shared.signaling.send(&ClientMessage::StartStream { settings: shared.opts.stream_settings() });
+            let (width, height) = (shared.opts.width, shared.opts.height);
+            let codecs = tokio::task::spawn_blocking(move || wanted_codecs(width, height)).await?;
+            shared.signaling.send(&ClientMessage::StartStream { settings: shared.opts.stream_settings(codecs) });
         }
         ServerMessage::WebRtc(SignalingMessage::Description(desc)) => on_remote_description(shared, desc).await?,
         ServerMessage::WebRtc(SignalingMessage::AddIceCandidate(candidate)) => {
@@ -434,7 +443,7 @@ async fn on_server_message(shared: &Arc<Shared>, message: ServerMessage) -> Resu
                 cc.audio_sample_rate,
                 cc.audio_channel_count
             );
-            if cc.format != codecs::H264 {
+            if !matches!(cc.format, codecs::H264 | codecs::H265) {
                 shared.emit(SessionEvent::Failed(format!("host picked {}, which this client can't decode", codecs::name(cc.format).unwrap_or("an unknown codec"))));
             }
             *shared.connection.lock().unwrap() = Some(cc.clone());
@@ -465,22 +474,26 @@ fn video_feedback() -> Vec<RTCPFeedback> {
 
 fn media_engine() -> Result<MediaEngine> {
     let mut media = MediaEngine::default();
-    // What the streamer offers for H.264 (Constrained Baseline id); the host
-    // encodes whatever StartStream allowed (PROTOCOL.md 4.1).
-    media.register_codec(
-        RTCRtpCodecParameters {
-            rtp_codec: RTCRtpCodec {
-                mime_type: MIME_TYPE_H264.to_owned(),
-                clock_rate: 90000,
-                channels: 0,
-                sdp_fmtp_line: "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f".to_owned(),
-                rtcp_feedback: video_feedback(),
+    // What the streamer offers for H.264 (Constrained Baseline id) and H.265
+    // (Main); the host encodes whatever StartStream allowed (PROTOCOL.md 4.1).
+    for (mime_type, payload_type, fmtp) in
+        [(MIME_TYPE_H264, 96, "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"), (MIME_TYPE_HEVC, 98, "")]
+    {
+        media.register_codec(
+            RTCRtpCodecParameters {
+                rtp_codec: RTCRtpCodec {
+                    mime_type: mime_type.to_owned(),
+                    clock_rate: 90000,
+                    channels: 0,
+                    sdp_fmtp_line: fmtp.to_owned(),
+                    rtcp_feedback: video_feedback(),
+                },
+                payload_type,
+                ..Default::default()
             },
-            payload_type: 96,
-            ..Default::default()
-        },
-        RtpCodecKind::Video,
-    )?;
+            RtpCodecKind::Video,
+        )?;
+    }
     media.register_codec(
         RTCRtpCodecParameters {
             rtp_codec: RTCRtpCodec {
@@ -799,7 +812,12 @@ const PLI_INTERVAL: Duration = Duration::from_millis(250);
 
 async fn video_task(shared: Arc<Shared>, track: Arc<dyn TrackRemote>) {
     let ssrc = track.ssrcs().await.first().copied().unwrap_or(0);
-    log::info!("video track (ssrc {ssrc})");
+    // The host said what it encodes before it offered the track.
+    let codec = match shared.connection.lock().unwrap().as_ref().map(|c| c.format) {
+        Some(codecs::H265) => Codec::H265,
+        _ => Codec::H264,
+    };
+    log::info!("{codec:?} video track (ssrc {ssrc})");
     let need_keyframe = Arc::new(AtomicBool::new(false));
     let (frame_tx, frame_rx) = std::sync::mpsc::channel::<Frame>();
     {
@@ -807,10 +825,10 @@ async fn video_task(shared: Arc<Shared>, track: Arc<dyn TrackRemote>) {
         let need_keyframe = need_keyframe.clone();
         std::thread::Builder::new()
             .name("luma-video-decode".into())
-            .spawn(move || decode_thread(shared, frame_rx, need_keyframe))
+            .spawn(move || decode_thread(shared, codec, frame_rx, need_keyframe))
             .expect("spawn decoder thread");
     }
-    let mut assembler = FrameAssembler::new(AssemblerConfig::default());
+    let mut assembler = FrameAssembler::new(AssemblerConfig { codec, ..Default::default() });
     // Start on a key frame (the host sends one first).
     let mut waiting_keyframe: Option<Instant> = Some(Instant::now());
     let mut last_pli: Option<Instant> = None;
@@ -879,6 +897,9 @@ async fn video_task(shared: Arc<Shared>, track: Arc<dyn TrackRemote>) {
                         shared.stats.with(|s| s.keyframes += 1);
                     }
                     if frame_tx.send(frame).is_err() {
+                        // Nothing decodes them any more. They still arrive
+                        // until the session closes and must go somewhere.
+                        while track.poll().await.is_some() {}
                         return;
                     }
                 }
@@ -895,18 +916,73 @@ async fn video_task(shared: Arc<Shared>, track: Arc<dyn TrackRemote>) {
     log::info!("video track ended");
 }
 
-fn decode_thread(shared: Arc<Shared>, frames: std::sync::mpsc::Receiver<Frame>, need_keyframe: Arc<AtomicBool>) {
-    let mut decoder = match (shared.opts.decoder)() {
+/// H.265 is given up on when this many key frames in a row don't decode, or
+/// when pictures take too long for this many on average.
+const H265_BAD_KEYFRAMES: u32 = 2;
+const H265_SLOW_PICTURES: u32 = 120;
+
+/// Watches whether H.265 works out on this PC.
+struct H265Watch {
+    bad_keyframes: u32,
+    pictures: u32,
+    spent: Duration,
+    /// Longer than this on average and the stream can't keep up.
+    limit: Duration,
+}
+
+impl H265Watch {
+    fn new(fps: u32) -> Self {
+        // Some old cards only pretend to decode H.265 and can take longer
+        // than a frame. H.264 wouldn't be much quicker below 12 ms.
+        let limit = Duration::from_secs_f64(1.0 / fps.max(1) as f64).max(Duration::from_millis(12));
+        Self { bad_keyframes: 0, pictures: 0, spent: Duration::ZERO, limit }
+    }
+
+    /// False once it doesn't.
+    fn works(&mut self, keyframe: bool, decoded: bool, took: Duration) -> bool {
+        if keyframe {
+            self.bad_keyframes = if decoded { 0 } else { self.bad_keyframes + 1 };
+        }
+        if decoded {
+            self.pictures += 1;
+            self.spent += took;
+        }
+        let mut slow = false;
+        if self.pictures == H265_SLOW_PICTURES {
+            slow = self.spent / self.pictures > self.limit;
+            (self.pictures, self.spent) = (0, Duration::ZERO);
+        }
+        self.bad_keyframes < H265_BAD_KEYFRAMES && !slow
+    }
+}
+
+fn decode_thread(shared: Arc<Shared>, codec: Codec, frames: std::sync::mpsc::Receiver<Frame>, need_keyframe: Arc<AtomicBool>) {
+    let mut decoder = match (shared.opts.decoder)(codec) {
         Ok(d) => d,
+        Err(e) if codec == Codec::H265 => {
+            log::warn!("no H.265 decoder ({e:#}); H.264 it is");
+            give_up_h265();
+            shared.emit(SessionEvent::CodecTrouble);
+            return;
+        }
         Err(e) => {
             shared.emit(SessionEvent::Failed(format!("no video decoder: {e:#}")));
             return;
         }
     };
+    let mut watch = (codec == Codec::H265).then(|| H265Watch::new(shared.opts.fps));
     let mut yuv = YuvFrame::default();
     while let Ok(frame) = frames.recv() {
         let started = Instant::now();
         let result = decoder.decode(&frame.data, &mut yuv);
+        if let Some(watch) = &mut watch {
+            if !watch.works(frame.is_keyframe(), result.is_ok(), started.elapsed()) {
+                log::warn!("H.265 isn't working out here ({}); H.264 it is", result.map_or_else(|e| format!("{e:#}"), |_| "too slow".into()));
+                give_up_h265();
+                shared.emit(SessionEvent::CodecTrouble);
+                return;
+            }
+        }
         // It can change while streaming (see WithFallback).
         shared.stats.with(|s| s.decoder = Some(decoder.name()));
         match result {
@@ -1142,5 +1218,28 @@ async fn activity_loop(shared: Weak<Shared>) {
             Ok(answer) => s.emit(SessionEvent::Activity(answer)),
             Err(e) => log::debug!("{e:#}"),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn h265_is_given_up_on_when_it_fails_or_drags() {
+        let quick = Duration::from_millis(3);
+        let mut w = H265Watch::new(60);
+        // Errors after a loss are normal, and so is one bad key frame.
+        for _ in 0..50 {
+            assert!(w.works(false, false, quick));
+        }
+        assert!(w.works(true, false, quick));
+        assert!(w.works(true, true, quick));
+        assert!(w.works(true, false, quick));
+        assert!(!w.works(true, false, quick));
+
+        let mut w = H265Watch::new(60);
+        assert!((0..1000).all(|_| w.works(false, true, Duration::from_millis(15))));
+        assert!(!(0..240).all(|_| w.works(false, true, Duration::from_millis(18))));
     }
 }

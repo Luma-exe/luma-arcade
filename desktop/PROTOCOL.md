@@ -253,6 +253,10 @@ handovers: a player idle for `IDLE_MS` hands over as soon as someone asks
   STAP-A (type 24) and FU-A (type 28). Marker bit set on the last packet of
   an access unit; all packets of a frame share the RTP timestamp (90 kHz).
   The streamer's payloader is `ref/streamer/src/transport/webrtc/video/h264/payloader.rs`.
+* **H.265** (PT 98, no fmtp): RTP per RFC 7798: single NAL units, aggregation
+  packets (type 48) and fragmentation units (type 49), no DONL. The host picks
+  it over H.264 when `supported_codecs` has both and it can encode it;
+  `ConnectionComplete.format`, which comes before the offer, says which.
 * **Audio**: RTP Opus, 48 kHz, stereo by default
   (`ConnectionComplete.audio_*` describes the Opus multistream layout:
   streams, coupled streams, mapping, samples per frame).
