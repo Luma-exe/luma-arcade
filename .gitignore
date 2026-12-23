@@ -8,6 +8,7 @@ turnserver.generated.conf
 installer/staging/
 installer/staging-linux/
 installer/output/
+installer/player/
 *.log
 .env
 

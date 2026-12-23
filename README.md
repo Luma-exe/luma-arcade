@@ -12,7 +12,7 @@ Free and open source. Runs on your own Windows gaming PC, set up by a one-click 
 <a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe"><img src="https://img.shields.io/badge/Host_games_from_your_PC-LumaArcadeSetup.exe-1f6fd1?style=for-the-badge&logo=windows&logoColor=white" alt="Host games from your PC: LumaArcadeSetup.exe" height="44"></a>
 <a href="https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe"><img src="https://img.shields.io/badge/Play_on_someone's_arcade-LumaArcadePlayer.exe-3a7d0a?style=for-the-badge&logo=windows&logoColor=white" alt="Play on someone's arcade: LumaArcadePlayer.exe" height="44"></a>
 
-<sub>Windows 10, 11 or Server, 64-bit · [Linux (early beta)](#linux-early-beta) · [All releases](https://github.com/Luma-exe/luma-arcade/releases) · [What you need](#what-you-need)</sub>
+<sub>Windows 10, 11 or Server, 64-bit · [Host on Linux (early beta)](#linux-early-beta) · [Player for Mac and Linux](#the-player-app-preview) · [All releases](https://github.com/Luma-exe/luma-arcade/releases) · [What you need](#what-you-need)</sub>
 
 <img src="docs/luma-arcade-demo.gif" alt="Luma Arcade demo: starting a game from the browser, the quick controls, inviting a friend, and playing" width="720">
 
@@ -36,7 +36,7 @@ Free and open source. Runs on your own Windows gaming PC, set up by a one-click 
 
 | | |
 |---|---|
-| **Play anywhere** | Stream the PC's games to any browser - TV, laptop or phone - with controllers, touch controls and automatic quality that adapts to the connection. **On Windows, the [player app](#the-windows-player-app-preview) is the best way to play.** |
+| **Play anywhere** | Stream the PC's games to any browser - TV, laptop or phone - with controllers, touch controls and automatic quality that adapts to the connection. **On a computer, the [player app](#the-player-app-preview) for Windows, Mac and Linux is the best way to play.** |
 | **Accounts and fair turns** | One player at a time, with hand-over requests, a waiting line, idle hand-over and admin take-over. |
 | **Co-op** | Invite up to three more players onto the same screen, or let people watch. |
 | **Extra seats** | More people playing different games at once, each on their own Windows: a virtual machine on your PC with a slice of the graphics card, added from Settings in a few clicks. When the PC is busy, friends get a free seat - with their own saves. [More](#extra-seats) |
@@ -55,19 +55,24 @@ Free and open source. Runs on your own Windows gaming PC, set up by a one-click 
 | **Host:** share your PC's games | [`LumaArcadeSetup.exe`](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadeSetup.exe) (Windows) | The gaming PC |
 | **Host on Linux** (early beta) | [`install.sh`](#linux-early-beta), which fetches `LumaArcade-linux.tar.gz` | The gaming PC |
 | **Play** on an arcade that's already set up | Nothing: open its address in a browser | Any device |
-| **Play on Windows, the best way** (preview) | [`LumaArcadePlayer.exe`](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe) | The PC you play on |
+| **Play on a computer, the best way** (preview) | [Windows](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe) · [Mac](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer-mac.zip) · [Linux](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer-linux.AppImage) ([first start](#the-player-app-preview)) | The computer you play on |
 
-### The Windows player app (preview)
+### The player app (preview)
 
-**Playing on a Windows PC? Use this instead of the browser.** It's a native app that decodes the video on your graphics card.
+**Playing on a computer? Use this instead of the browser.** It's a native app for Windows, Mac and Linux.
+
+| Your computer | Download | First start |
+|---|---|---|
+| **Windows** 10 or 11 | [`LumaArcadePlayer.exe`](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe) | Run it. If Windows warns about an unknown publisher: **More info > Run anyway** |
+| **Mac**, macOS 12 or newer, Apple or Intel | [`LumaArcadePlayer-mac.zip`](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer-mac.zip) | Unzip it, move **Luma Arcade** to Applications and open it. macOS blocks it the first time: **System Settings > Privacy & Security > Open Anyway** |
+| **Linux**, 64-bit PC, a distribution from 2022 or newer | [`LumaArcadePlayer-linux.AppImage`](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer-linux.AppImage) | `chmod +x LumaArcadePlayer-linux.AppImage`, then run it |
 
 | | Player app | Browser |
 |---|---|---|
-| Video | **H.265** when both PCs can do it (sharper for the same internet speed), otherwise H.264 | H.264 unless you change it |
-| Runs on | Windows | Anything with a browser |
+| Video | **H.265** when both computers can do it (sharper for the same internet speed), otherwise H.264. On Linux always H.264, decoded by the processor | H.264 unless you change it |
 | Install | None: one file that updates itself | None |
 
-`LumaArcadePlayer.exe` is for players, not for hosting. Run it, type the arcade's address and sign in: same account, same PCs and games as the website. From 1.6.1 on it tells you when there's a new version and updates itself. It isn't code-signed yet, so Windows may warn about an unknown publisher. Source and details: [desktop/](desktop/README.md).
+The player is for playing, not for hosting. Open it, type the arcade's address and sign in: same account, same PCs and games as the website. The files aren't signed (that costs money every year), hence the warnings. The Mac and Linux versions are new: [please report](https://github.com/Luma-exe/luma-arcade/issues/new?template=bug_report.yml) what's off. Source and details: [desktop/](desktop/README.md).
 
 ## Play on your phone
 
@@ -268,7 +273,7 @@ Point the `moonlightWebStreamPath` setting at a moonlight-web-stream build, open
 
 ### Building a release
 
-`npm run package:release` builds everything a release needs into `installer/output`: the Windows installer, the Linux bundle, the player app (needs Rust, CMake and the MSVC build tools) and one `SHA256SUMS.txt`.
+`npm run package:release` builds everything a release needs into `installer/output`: the Windows installer, the Linux bundle, the player app (needs Rust, CMake and the MSVC build tools) and one `SHA256SUMS.txt`. The Mac and Linux players come from the "Player app" workflow: put its two files in `installer/player` first.
 
 ### Building the installer
 

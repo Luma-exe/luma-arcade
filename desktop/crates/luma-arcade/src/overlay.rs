@@ -176,8 +176,9 @@ impl Overlay {
         let loaded_in = loaded.clone();
         let builder = WebViewBuilder::new_with_web_context(context)
             .with_user_agent(user_agent)
-            .with_transparent(true)
-            .with_background_color((0, 0, 0, 0))
+            // (Linux can't blend it with the video: see-through parts would keep old pixels.)
+            .with_transparent(cfg!(not(target_os = "linux")))
+            .with_background_color((0, 0, 0, if cfg!(target_os = "linux") { 255 } else { 0 }))
             .with_devtools(cfg!(debug_assertions))
             .with_focused(false)
             .with_bounds(Rect { position: PhysicalPosition::new(0, 0).into(), size: PhysicalSize::new(size.width, size.height).into() })

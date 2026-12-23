@@ -40,7 +40,32 @@ ships with its source; run `cargo tree` for the complete graph):
 | winit | Apache-2.0 | Window and input events |
 | gilrs | MIT OR Apache-2.0 | Controllers |
 | sha2 | MIT OR Apache-2.0 | Checking downloaded updates |
+| wry | MIT OR Apache-2.0 | The web view |
 | clap, env_logger, pollster, bytemuck | MIT OR Apache-2.0 | CLI |
+| objc2 and its framework crates | Zlib OR Apache-2.0 OR MIT | macOS only: AppKit, VideoToolbox |
+| rfd | MIT | macOS and Linux: dialogs |
+| gtk, gdkx11, webkit2gtk (gtk-rs bindings), x11rb | MIT (/ Apache-2.0) | Linux only |
+
+## Libraries inside the Linux AppImage
+
+The AppImage carries unmodified libraries from Ubuntu 22.04's packages (in
+WebKitGTK, only the path it finds its helper programs at is changed; see
+`packaging/linux/appimage.sh`). The main ones:
+
+| Library | License |
+|---|---|
+| WebKitGTK, JavaScriptCore, libsoup | LGPL-2.0-or-later, BSD-2-Clause |
+| GTK 3, GLib, Pango, ATK, GdkPixbuf, librsvg | LGPL-2.0-or-later / LGPL-2.1-or-later |
+| GStreamer | LGPL-2.1-or-later |
+| GnuTLS, glib-networking, nettle | LGPL-2.1-or-later (nettle: LGPL-3.0-or-later OR GPL-2.0-or-later) |
+| Cairo | LGPL-2.1 OR MPL-1.1 |
+| ICU, HarfBuzz, libxkbcommon, libwayland, OpenSSL | Unicode, MIT, MIT, MIT, Apache-2.0 |
+
+Every library's own copyright file is in the AppImage under `usr/share/doc`
+(`./LumaArcadePlayer-linux.AppImage --appimage-extract` unpacks it). Their
+source code is in Ubuntu's archive: <https://packages.ubuntu.com/jammy/>
+("Download Source Package"). To use a changed library, unpack the AppImage,
+replace the file in `usr/lib` and run `AppRun`.
 
 OpenH264 is built from source here, so Cisco's patent-license binary
 arrangement does not apply; whoever distributes binaries is responsible for

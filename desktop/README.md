@@ -1,12 +1,25 @@
-# Luma Arcade for Windows (desktop app)
+# Luma Arcade player (desktop app)
 
-A Windows app for playing on a Luma Arcade server, next to the browser version. Part of [Luma Arcade](../README.md).
+An app for Windows, macOS and Linux for playing on a Luma Arcade server, next to the browser version. Part of [Luma Arcade](../README.md).
 Sign in, see your PCs and games exactly as on the website, and play in a native window.
 
-**[Download LumaArcadePlayer.exe](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe)**: Windows 10 or 11, 64-bit. No install needed: run it, type your Luma Arcade address, sign in.
+Download for **[Windows](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer.exe)** (10 or 11, 64-bit), **[Mac](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer-mac.zip)** (macOS 12 or newer, Apple or Intel) or **[Linux](https://github.com/Luma-exe/luma-arcade/releases/latest/download/LumaArcadePlayer-linux.AppImage)** (64-bit PC, glibc 2.35 or newer). No install needed: open it, type your Luma Arcade address, sign in.
 
 On test streams of moving 1080p gameplay, a frame was decoded and handed to Windows about 4 ms after its last packet arrived. That can't be compared with a browser's own numbers, which are taken at other points.
-Early preview: Windows may warn about an unknown publisher (the exe isn't code-signed yet).
+Early preview, and not code-signed: Windows warns about an unknown publisher, macOS wants **System Settings > Privacy & Security > Open Anyway** once, and the Linux file needs `chmod +x`.
+
+### What differs per system
+
+The text below describes Windows. The others are the same app, except:
+
+| | Windows | macOS | Linux |
+|---|---|---|---|
+| Web view | WebView2 | WKWebView | WebKitGTK 4.1, in the AppImage |
+| Video | Graphics card (Media Foundation), H.265 and H.264 | VideoToolbox, H.265 and H.264 | Processor (OpenH264), H.264 only |
+| Quick controls | See-through layer | See-through layer | Cut to its boxes: X11 can't blend it. On Wayland the app runs through XWayland |
+| Alt+Tab and the Windows key go to the PC | Yes | No | No |
+| Settings file | `%APPDATA%\Luma Arcade\config.json` | `~/Library/Application Support/Luma Arcade/config.json` | `~/.local/share/luma-arcade/config.json` |
+| Update file | `LumaArcadePlayer.exe` | `LumaArcadePlayer-mac.zip` | `LumaArcadePlayer-linux.AppImage` |
 
 ## How it works
 
@@ -50,7 +63,7 @@ sign-in; closing the stream (or the host ending it) brings the web view back.
   stats show which one is in use. `LUMA_ARCADE_DECODER=software` forces the
   processor.
 - **Updates:** at its start and every six hours it asks GitHub for the latest
-  release. If that is newer and has `LumaArcadePlayer.exe`, a dialog offers it
+  release. If that is newer and has this system's file, a dialog offers it
   (never during a game). "Update now" downloads it, checks it against the
   release's `SHA256SUMS.txt`, swaps it in and restarts. The app's version must
   therefore match the release's tag. `LUMA_ARCADE_UPDATE_FEED` points it at a
@@ -109,7 +122,12 @@ cargo build --release
 cargo test
 ```
 
-The binary is `target/release/luma-stream-cli.exe`.
+The binaries are `target/release/luma-arcade` (the app) and `luma-stream-cli`.
+
+- **macOS:** Xcode's command line tools and CMake. `packaging/mac/app.sh <folder>` makes the zip.
+- **Linux:** build in `packaging/linux/Dockerfile`; `packaging/linux/appimage.sh <folder>` makes the AppImage.
+- The "Player app" workflow (`.github/workflows/player.yml`) does both and tests them.
+- `cargo run -p luma-arcade --example panel_check` shows the quick controls layer over a test picture, without a server.
 
 ## Use
 
