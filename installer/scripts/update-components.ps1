@@ -167,6 +167,10 @@ function Get-Components {
         if (Test-Path (Join-Path $theme 'theme.xml')) { Add-Component 'iconic' 'Iconic theme' "ES-DE's look" 'Game library' $null $theme $null }
         $list[$list.Count - 1].busy = @()
     }
+    $chiaki = Join-Path $env:ProgramFiles 'chiaki-ng'
+    if (Test-Path (Join-Path $chiaki 'chiaki.exe')) {
+        Add-Component 'chiaki-ng' 'chiaki-ng' 'The PlayStation tile: remote play from a PS4 or PS5' 'Game library' (Get-ExeVersion (Join-Path $chiaki 'chiaki.exe')) $chiaki (Get-Item (Join-Path $chiaki 'chiaki.exe')).LastWriteTime -Admin
+    }
     if ($emuRoot) {
         foreach ($key in $Catalog.Keys) {
             $entry = $Catalog[$key]

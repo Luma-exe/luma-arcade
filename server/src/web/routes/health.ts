@@ -14,6 +14,7 @@ import { getActiveInput } from "./input.js";
 import { diagnosticsReport, redact } from "../diagnostics.js";
 import { IMPORT_PC_GAMES, checkPcGames, importPcGames } from "../pcGames.js";
 import { IS_WINDOWS, dataPath } from "../../platform.js";
+import { consolesDir } from "../consoles.js";
 import { clearAllMemos, memoAsync } from "../memoAsync.js";
 import { LINUX_DISKS, LINUX_SUNSHINE_CONFIG_DIR, earlyTestingCheck, encoderCheckLinux, restartSunshineLinux, sunshineRunningLinux, uinputCheck } from "../linuxHost.js";
 
@@ -635,6 +636,47 @@ function checkPlayerSaves(): HealthCheck {
   };
 }
 
+// The Xbox and PlayStation tiles (installer/scripts/install-consoles.ps1).
+function checkConsoleTiles(): HealthCheck {
+  let apps = "";
+  try {
+    apps = readFileSync(path.join(SUNSHINE_CONFIG_DIR, "apps.json"), "utf8");
+  } catch {}
+  let log = "";
+  try {
+    log = readFileSync(path.join(consolesDir(), "consoles.log"), "utf8");
+  } catch {}
+  const programs = process.env.ProgramFiles || "C:\\Program Files";
+  const programs86 = process.env["ProgramFiles(x86)"] || "C:\\Program Files (x86)";
+  return consoleTilesCheck({
+    apps,
+    script: existsSync(dataPath("console-play.ps1")),
+    edge: [programs86, programs].some((dir) => existsSync(path.join(dir, "Microsoft", "Edge", "Application", "msedge.exe"))),
+    chiaki: existsSync(path.join(programs, "chiaki-ng", "chiaki.exe")),
+    log,
+  });
+}
+
+export function consoleTilesCheck(on: { apps: string; script: boolean; edge: boolean; chiaki: boolean; log: string }): HealthCheck {
+  const row = { id: "consoles", label: "Xbox and PlayStation" };
+  const xbox = /console-play\.ps1 -Console xbox/i.test(on.apps);
+  const playstation = /console-play\.ps1 -Console playstation/i.test(on.apps);
+  if (!xbox && !playstation) return { ...row, status: "ok", detail: "Off: no Xbox or PlayStation tile on this PC. Run Setup again to add them" };
+  const missing = [
+    on.script ? null : "console-play.ps1",
+    xbox && !on.edge ? "Microsoft Edge (Xbox opens in it)" : null,
+    playstation && !on.chiaki ? "chiaki-ng (PlayStation opens in it)" : null,
+  ].filter(Boolean);
+  if (missing.length) return { ...row, status: "error", detail: `Missing ${missing.join(" and ")}. Run Setup again to put it back` };
+  // The last time one was opened: anything that went wrong shows here.
+  const lines = on.log.trim().split(/\r?\n/);
+  const last = lines.map((l) => /\] opening for user-/.test(l)).lastIndexOf(true);
+  const problem = lines.slice(Math.max(0, last)).find((l) => /couldn't|not installed|giving up|still in place|no Microsoft Edge/i.test(l));
+  if (problem) return { ...row, status: "warn", detail: `Last time: ${problem.replace(/^\S+ /, "")}` };
+  const names = [xbox && "Xbox", playstation && "PlayStation"].filter(Boolean).join(" and ");
+  return { ...row, status: "ok", detail: `${names} ready. Each account signs in with its own` };
+}
+
 /** The stream page's Home button needs its scheduled task and script on the
  * host (see routes/home.ts). */
 async function checkHomeHelper(): Promise<HealthCheck> {
@@ -684,6 +726,7 @@ export async function hostChecks(): Promise<HealthCheck[]> {
     consoleSession,
     esde,
     pcGames,
+    checkConsoleTiles(),
     home,
     turn,
     checkBiosFiles(),

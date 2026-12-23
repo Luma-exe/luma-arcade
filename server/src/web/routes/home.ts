@@ -26,6 +26,8 @@ export interface HomeQueryResult {
   error?: string;
   launcher?: string;
   onLauncher?: boolean;
+  /** Xbox and PlayStation: Home can take them back to their first page */
+  canRestart?: boolean;
   game?: {
     hwnd: number;
     title: string;
@@ -153,7 +155,7 @@ export async function registerHomeRoutes(app: FastifyInstance) {
     }
   );
 
-  app.post<{ Body: { launcher?: string; close?: boolean; hwnd?: number } }>(
+  app.post<{ Body: { launcher?: string; close?: boolean; hwnd?: number; restart?: boolean; page?: string } }>(
     "/api/home/go",
     { preHandler: requireOwnerOrFree },
     async (req, reply) => {
@@ -166,6 +168,8 @@ export async function registerHomeRoutes(app: FastifyInstance) {
             action: "go",
             launcher: launcherParam(req.body?.launcher),
             close: req.body?.close === true,
+            restart: req.body?.restart === true,
+            page: req.body?.page === "consoles" ? "consoles" : null,
             hwnd: Number.isSafeInteger(hwnd) && hwnd > 0 ? hwnd : null,
           },
           75_000

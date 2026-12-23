@@ -39,6 +39,9 @@ param(
 )
 
 $XBOX_URL = 'https://www.xbox.com/play'
+$XBOX_CONSOLES_URL = 'https://www.xbox.com/play/consoles'
+# The Home button's "My own Xbox" (home.ps1): which page to open next.
+$PAGE_FILE = Join-Path $Root 'xbox-page'
 $CHIAKI_KEY = 'HKCU\Software\Chiaki'
 $SUNSHINE_LOG = 'C:\Program Files\Sunshine\config\sunshine.log'
 $STATE_FILE = Join-Path $Root 'state.json'
@@ -116,7 +119,7 @@ function Clear-Session([switch]$Mine) {
     $left = Join-Path $_.FullName 'psn-sign-in'
     if (Test-Path -LiteralPath $left) { Remove-Item -LiteralPath $left -Recurse -Force -ErrorAction SilentlyContinue }
   }
-  Remove-Item $STATE_FILE -Force -ErrorAction SilentlyContinue
+  Remove-Item $STATE_FILE, $PAGE_FILE -Force -ErrorAction SilentlyContinue
   return $true
 }
 
@@ -237,7 +240,6 @@ New-Item -ItemType Directory -Force $dir | Out-Null
 
 if ($Console -eq 'xbox') {
   $exe = Get-Edge
-  $arguments = Get-EdgeArguments (Join-Path $dir 'xbox') $XBOX_URL
 } else {
   $exe = "$env:ProgramFiles\chiaki-ng\chiaki.exe" | Where-Object { Test-Path $_ }
   # Its usual renderer (Vulkan) shows a blank window on some PCs, this one too.
@@ -261,6 +263,11 @@ $quick = 0
 $code = 0
 $locked = $false
 while ($true) {
+  if ($Console -eq 'xbox') {
+    $page = if (Test-Path $PAGE_FILE) { $XBOX_CONSOLES_URL } else { $XBOX_URL }
+    Remove-Item $PAGE_FILE -Force -ErrorAction SilentlyContinue
+    $arguments = Get-EdgeArguments (Join-Path $dir 'xbox') $page
+  }
   $start = @{ FilePath = $exe; PassThru = $true; ErrorAction = 'Stop'; WorkingDirectory = (Split-Path $exe) }
   if ($arguments) { $start.ArgumentList = $arguments }
   try { $app = Start-Process @start } catch { Log "couldn't start ${exe}: $($_.Exception.Message)"; $code = 1; break }
