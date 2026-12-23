@@ -2,6 +2,7 @@
 //! controllers, and what a stream's end means.
 
 pub mod gamepad;
+#[cfg_attr(not(windows), allow(dead_code))]
 mod keyhook;
 pub mod render;
 pub mod view;

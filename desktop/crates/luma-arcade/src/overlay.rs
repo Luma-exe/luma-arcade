@@ -1,27 +1,29 @@
 //! The server's stream page in "native host" mode, laid over the stream
-//! window as a transparent WebView2: the browser's quick controls, stats
+//! window as a transparent web view (layer.rs): the browser's quick controls, stats
 //! overlay, notifications and dialogs, drawn by the web client itself.
 //!
 //! The page opens no connection of its own. It talks to us through the
-//! WebView2 message channel (PROTOCOL.md section 7): it posts JSON strings
+//! `chrome.webview` message channel (PROTOCOL.md section 7): it posts JSON strings
 //! (`ready`, `layout`, `exit`, `quality`, ...), we post JSON objects back
 //! (`stats`, `state`, `togglePanel`, `notify`, `closed`).
 //!
 //! Where the page needs the mouse it says with `layout`: everything (panel or
 //! a dialog open) or a few boxes (the panel's handle, the stats box, toasts).
-//! The web view's window region is cut to those boxes, so the rest of the
-//! window, the video, gets the clicks.
+//! The web view is cut to those boxes, so the rest of the window, the video,
+//! gets the clicks.
 
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use luma_stream::stats::StatsInner;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use winit::window::Window;
 use wry::dpi::{PhysicalPosition, PhysicalSize};
-use wry::{Rect, WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows, WebViewExtWindows};
+use wry::{Rect, WebContext, WebView, WebViewBuilder};
+
+use crate::layer::{self, Layer};
 
 /// The page has this long after it loaded to say `ready`; after that the app
 /// falls back to its own small menu (an older server's web client).
@@ -69,6 +71,9 @@ pub enum PageMessage {
         web: bool,
         #[serde(default)]
         rects: Vec<[f64; 4]>,
+        /// With `web`: what is actually drawn (the open panel, a dialog).
+        #[serde(default)]
+        cover: Vec<[f64; 4]>,
         #[serde(default = "one")]
         dpr: f64,
     },
@@ -152,6 +157,7 @@ pub fn physical_rects(rects: &[[f64; 4]], dpr: f64) -> Vec<[i32; 4]> {
 
 pub struct Overlay {
     webview: WebView,
+    layer: Layer,
     created: Instant,
     /// When the page finished loading.
     loaded: Arc<Mutex<Option<Instant>>>,
@@ -187,12 +193,11 @@ impl Overlay {
                     }
                 }
             })
-            .with_additional_browser_args(browser_args)
             .with_url(url);
-        let webview = builder.build_as_child(window).context("creating the quick controls layer")?;
-        let overlay = Overlay { webview, created: Instant::now(), loaded, ready: false, web: false };
+        let (webview, layer) = Layer::build(layer::prepare(builder, &browser_args), window)?;
+        let overlay = Overlay { webview, layer, created: Instant::now(), loaded, ready: false, web: false };
         // Nothing shows, and nothing takes a click, until the page says where.
-        overlay.set_region(&[]);
+        overlay.layer.show_only(&[]);
         Ok(overlay)
     }
 
@@ -223,27 +228,28 @@ impl Overlay {
 
     /// Applies a `layout` message. Returns whether the page now has (true) or
     /// gave back (false) the keyboard and mouse, when that changed.
-    pub fn apply_layout(&mut self, web: bool, rects: &[[f64; 4]], dpr: f64) -> Option<bool> {
-        if web {
-            self.set_full();
-        } else {
-            self.set_region(&physical_rects(rects, dpr));
+    pub fn apply_layout(&mut self, web: bool, rects: &[[f64; 4]], cover: &[[f64; 4]], dpr: f64) -> Option<bool> {
+        match (web, cover) {
+            // Drawn opaque here: around the panel the game has to stay visible.
+            (true, [_, ..]) if cfg!(target_os = "linux") => self.layer.show_only(&physical_rects(cover, dpr)),
+            (true, _) => self.layer.show_all(),
+            (false, _) => self.layer.show_only(&physical_rects(rects, dpr)),
         }
         if web == self.web {
             return None;
         }
         self.web = web;
         if web {
-            let _ = self.webview.focus();
+            self.layer.focus_page(&self.webview);
         } else {
-            let _ = self.webview.focus_parent();
+            self.layer.focus_game(&self.webview);
         }
         Some(web)
     }
 
     /// Gives the keyboard back to the game window.
     pub fn focus_game(&mut self) {
-        let _ = self.webview.focus_parent();
+        self.layer.focus_game(&self.webview);
     }
 
     pub fn resize(&self, width: u32, height: u32) {
@@ -256,45 +262,7 @@ impl Overlay {
 
     /// Posts `message` to the page (its "message" event gets the object).
     pub fn post(&self, message: &Value) {
-        post_json(&self.webview, message);
-    }
-
-    fn hwnd(&self) -> windows_sys::Win32::Foundation::HWND {
-        self.webview.hwnd().0 as _
-    }
-
-    fn set_full(&self) {
-        // SAFETY: our own child window; a null region means the whole window.
-        unsafe {
-            windows_sys::Win32::Graphics::Gdi::SetWindowRgn(self.hwnd(), std::ptr::null_mut(), 1);
-        }
-    }
-
-    fn set_region(&self, rects: &[[i32; 4]]) {
-        use windows_sys::Win32::Graphics::Gdi::{CombineRgn, CreateRectRgn, DeleteObject, SetWindowRgn, RGN_OR};
-        // SAFETY: plain GDI region calls on our own child window; the system
-        // owns the region after SetWindowRgn succeeds.
-        unsafe {
-            let region = CreateRectRgn(0, 0, 0, 0);
-            for r in rects {
-                let part = CreateRectRgn(r[0], r[1], r[2], r[3]);
-                CombineRgn(region, region, part, RGN_OR);
-                DeleteObject(part);
-            }
-            if SetWindowRgn(self.hwnd(), region, 1) == 0 {
-                DeleteObject(region);
-            }
-        }
-    }
-}
-
-/// Posts `message` to a page of ours.
-pub fn post_json(webview: &WebView, message: &Value) {
-    let text: Vec<u16> = message.to_string().encode_utf16().chain(std::iter::once(0)).collect();
-    // SAFETY: `text` is a NUL-terminated UTF-16 string that outlives the call.
-    let result = unsafe { webview.webview().PostWebMessageAsJson(windows_core::PCWSTR(text.as_ptr())) };
-    if let Err(e) = result {
-        log::debug!("couldn't post to the page: {e}");
+        layer::post_json(&self.webview, message);
     }
 }
 
@@ -452,7 +420,7 @@ mod tests {
         assert_eq!(PageMessage::parse(r#"{"type":"ready","version":1}"#), Some(PageMessage::Ready { version: 1 }));
         assert_eq!(
             PageMessage::parse(r#"{"type":"layout","web":false,"rects":[[0,10,40,80]],"dpr":1.5}"#),
-            Some(PageMessage::Layout { web: false, rects: vec![[0.0, 10.0, 40.0, 80.0]], dpr: 1.5 })
+            Some(PageMessage::Layout { web: false, rects: vec![[0.0, 10.0, 40.0, 80.0]], cover: vec![], dpr: 1.5 })
         );
         assert_eq!(
             PageMessage::parse(r#"{"type":"quality","bitrate":6000,"fps":60,"width":1280,"height":720,"codec":"h264","preset":"low"}"#),

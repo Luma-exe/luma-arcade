@@ -124,6 +124,10 @@ pub struct Gpu {
 
 impl Gpu {
     pub async fn new(window: Arc<Window>) -> Result<Gpu> {
+        // (Without Vulkan, OpenGL on Linux needs to know the display.)
+        #[cfg(target_os = "linux")]
+        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_with_display_handle(Box::new(window.clone())));
+        #[cfg(not(target_os = "linux"))]
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
         let surface = instance.create_surface(window.clone()).context("creating the surface")?;
         let adapter = instance

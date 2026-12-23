@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Luma Arcade</string>
+  <key>CFBundleDisplayName</key><string>Luma Arcade</string>
+  <key>CFBundleIdentifier</key><string>com.lumaplayground.arcade.player</string>
+  <key>CFBundleExecutable</key><string>luma-arcade</string>
+  <key>CFBundleIconFile</key><string>luma-arcade</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>__VERSION__</string>
+  <key>CFBundleVersion</key><string>__VERSION__</string>
+  <key>LSMinimumSystemVersion</key><string>12.0</string>
+  <key>LSApplicationCategoryType</key><string>public.app-category.games</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>Luma Arcade connects straight to the gaming PC when it is on the same network.</string>
+  <!-- A server at home may have no https address. -->
+  <key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoads</key><true/></dict>
+</dict>
+</plist>

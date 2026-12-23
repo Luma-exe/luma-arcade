@@ -1,0 +1,55 @@
+# The player app on the systems the release PC can't build for: a Mac, and a
+# clean Linux. Tests it and keeps LumaArcadePlayer-mac.zip and
+# LumaArcadePlayer-linux.AppImage as artifacts, which go into a release by hand
+# (installer/release.mjs). Runs when the player changes.
+name: Player app
+on:
+  push:
+    paths:
+      - "desktop/**"
+      - ".github/workflows/player.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: player-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            desktop/target
+          key: player-mac-${{ hashFiles('desktop/Cargo.lock') }}
+          restore-keys: player-mac-
+      - run: cargo test --locked -- --nocapture
+        working-directory: desktop
+      - run: desktop/packaging/mac/app.sh out
+      - name: It starts
+        run: desktop/packaging/mac/smoke.sh out/LumaArcadePlayer-mac.zip shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-shots
+          path: shots
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-mac
+          path: out/LumaArcadePlayer-mac.zip
+          compression-level: 0
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t player-build desktop/packaging/linux
+      - run: docker run --rm -v "$PWD:/src" -w /src/desktop player-build bash -c "cargo test --locked && packaging/linux/appimage.sh /src/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: player-linux
+          path: out/LumaArcadePlayer-linux.AppImage
+          compression-level: 0

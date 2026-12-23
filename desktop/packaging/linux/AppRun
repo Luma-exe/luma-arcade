@@ -1,0 +1,11 @@
+#!/bin/sh
+# Starts the player inside the AppImage. The folder matters: WebKit finds its
+# helper programs relative to it (appimage.sh).
+APPDIR=${APPDIR:-$(dirname "$(readlink -f "$0")")}
+export GIO_MODULE_DIR="$APPDIR/usr/lib/gio/modules"
+export XDG_DATA_DIRS="$APPDIR/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+# Not the desktop's own add-ons: they are made for its GTK, not this one.
+unset GTK_MODULES GTK_PATH GTK_IM_MODULE_FILE GDK_PIXBUF_MODULE_FILE
+export GTK_THEME="${GTK_THEME:-Adwaita}"
+cd "$APPDIR/usr" || exit 1
+exec "$APPDIR/usr/bin/luma-arcade" "$@"

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Luma Arcade
+Comment=Play the games of a Luma Arcade PC
+Exec=luma-arcade
+Icon=luma-arcade
+Categories=Game;
+Terminal=false

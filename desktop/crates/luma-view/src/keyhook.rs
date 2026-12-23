@@ -172,6 +172,7 @@ mod imp {
 mod imp {
     use super::*;
 
+    /// macOS and Linux keep their own shortcuts.
     pub struct KeyboardHook;
 
     impl KeyboardHook {

@@ -419,7 +419,7 @@ Page -> app: `chrome.webview.postMessage(JSON string)`.
 | type | fields | the app |
 |---|---|---|
 | `ready` | `version` (1; 2 from app 0.3.0's features on) | sends `state`, then `stats` every second |
-| `layout` | `web`, `rects` [[x,y,w,h] CSS px], `dpr` | `web`: the page gets all mouse and keyboard input (panel or a dialog open); otherwise the web view's window region is cut to `rects` and the game gets the rest |
+| `layout` | `web`, `rects` [[x,y,w,h] CSS px], `cover` (with `web`: the boxes that are drawn; the Linux app cuts the page to them, as X11 can't show the video through it), `dpr` | `web`: the page gets all mouse and keyboard input (panel or a dialog open); otherwise the web view's window region is cut to `rects` and the game gets the rest |
 | `exit`, `handedOver` | | ends the stream, back to the games list |
 | `tookOver` | | ends the stream; the main window's stream page starts it again as the player |
 | `quality` | `bitrate` kbps, `fps`, `width`, `height`, `codec`, `preset`, `id`, `buffer` (frames) | a second session with these takes over with its first picture; `id` is answered with `qualityResult`. For a guest only the bitrate counts |

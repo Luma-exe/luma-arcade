@@ -1,5 +1,5 @@
 //! Video decoding behind a trait: the graphics card's decoders (`mf` for
-//! H.264, `dxva` for H.265) when there is one, and OpenH264 on the processor
+//! H.264, `dxva` for H.265, `vt` for both on a Mac) when there is one, and OpenH264 on the processor
 //! otherwise, which is why H.265 is only asked for when the card can do it.
 
 use anyhow::{anyhow, Result};
@@ -93,9 +93,11 @@ fn copy_plane(src: &[u8], stride: usize, width: usize, height: usize, dst: &mut 
 }
 
 /// Pictures in a row that may fail or come late before the processor takes over.
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 const PATIENCE: u32 = 10;
 
 /// The graphics card's decoder until it lets us down, then OpenH264.
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 struct WithFallback {
     inner: Box<dyn VideoDecoder>,
     fallback: Option<fn() -> Result<Box<dyn VideoDecoder>>>,
@@ -131,7 +133,7 @@ fn software() -> Result<Box<dyn VideoDecoder>> {
 }
 
 /// LUMA_ARCADE_DECODER=software skips the graphics card.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 fn graphics_card_allowed() -> bool {
     std::env::var("LUMA_ARCADE_DECODER").as_deref() != Ok("software")
 }
@@ -144,6 +146,10 @@ pub fn wanted_codecs(width: u32, height: u32) -> u32 {
     if graphics_card_allowed() && std::env::var("LUMA_ARCADE_CODEC").as_deref() != Ok("h264") && crate::dxva::supported(width, height) {
         return codecs::H264 | codecs::H265;
     }
+    #[cfg(target_os = "macos")]
+    if graphics_card_allowed() && std::env::var("LUMA_ARCADE_CODEC").as_deref() != Ok("h264") && crate::vt::h265_supported() {
+        return codecs::H264 | codecs::H265;
+    }
     let _ = (width, height);
     codecs::H264
 }
@@ -152,6 +158,8 @@ pub fn wanted_codecs(width: u32, height: u32) -> u32 {
 pub fn give_up_h265() {
     #[cfg(windows)]
     crate::dxva::give_up();
+    #[cfg(target_os = "macos")]
+    crate::vt::give_up();
 }
 
 /// The decoder to use by default.
@@ -159,7 +167,9 @@ pub fn default_decoder(codec: Codec) -> Result<Box<dyn VideoDecoder>> {
     if codec == Codec::H265 {
         #[cfg(windows)]
         return Ok(Box::new(crate::dxva::HevcDecoder::new()?));
-        #[cfg(not(windows))]
+        #[cfg(target_os = "macos")]
+        return Ok(Box::new(crate::vt::VtDecoder::new(codec)?));
+        #[cfg(not(any(windows, target_os = "macos")))]
         return Err(anyhow!("no H.265 decoder"));
     }
     #[cfg(windows)]
@@ -168,6 +178,10 @@ pub fn default_decoder(codec: Codec) -> Result<Box<dyn VideoDecoder>> {
             Ok(d) => return Ok(Box::new(WithFallback { inner: Box::new(d), fallback: Some(software), bad: 0 })),
             Err(e) => log::info!("no video decoding on the graphics card ({e:#}); using the processor"),
         }
+    }
+    #[cfg(target_os = "macos")]
+    if graphics_card_allowed() {
+        return Ok(Box::new(WithFallback { inner: Box::new(crate::vt::VtDecoder::new(codec)?), fallback: Some(software), bad: 0 }));
     }
     software()
 }

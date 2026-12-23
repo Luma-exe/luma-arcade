@@ -1,4 +1,4 @@
-//! Streaming engine for the Luma Arcade native Windows client.
+//! Streaming engine for the Luma Arcade native clients.
 //!
 //! It speaks exactly the protocol the browser client speaks (see
 //! PROTOCOL.md at the repository root): the same sign-in cookie, the same
@@ -25,6 +25,8 @@ pub mod protocol;
 pub mod session;
 pub mod signaling;
 pub mod stats;
+#[cfg(target_os = "macos")]
+pub mod vt;
 
 pub use session::{DecodedFrame, FrameSink, InputSender, NullSink, Session, SessionEvent, StreamOptions};
 

@@ -1,4 +1,5 @@
-//! %APPDATA%\Luma Arcade\config.json, and checking a server address.
+//! config.json (in `%APPDATA%\Luma Arcade`, `~/Library/Application Support/Luma
+//! Arcade` or `~/.local/share/luma-arcade`), and checking a server address.
 
 use std::path::PathBuf;
 
@@ -15,8 +16,16 @@ pub struct Config {
 }
 
 pub fn data_dir() -> PathBuf {
-    let base = std::env::var_os("APPDATA").map(PathBuf::from).unwrap_or_else(std::env::temp_dir);
-    base.join("Luma Arcade")
+    let env = |name: &str| std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute());
+    let home = |rest: &str| env("HOME").map(|h| h.join(rest));
+    let (base, name) = if cfg!(windows) {
+        (env("APPDATA"), "Luma Arcade")
+    } else if cfg!(target_os = "macos") {
+        (home("Library/Application Support"), "Luma Arcade")
+    } else {
+        (env("XDG_DATA_HOME").or_else(|| home(".local/share")), "luma-arcade")
+    };
+    base.unwrap_or_else(std::env::temp_dir).join(name)
 }
 
 fn path() -> PathBuf {

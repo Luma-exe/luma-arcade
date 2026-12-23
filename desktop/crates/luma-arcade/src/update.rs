@@ -1,9 +1,11 @@
 //! Keeping the app up to date. The latest Luma Arcade release on GitHub
-//! carries `LumaArcadePlayer.exe` and `SHA256SUMS.txt`; when it is newer than
-//! this build the web view shows a small dialog, and "Update now" downloads
-//! it, checks it against its checksum, puts it in this exe's place and starts
-//! it. Windows lets a running exe be renamed but not overwritten, so this one
-//! steps aside as `<name>.old` and the new one removes that at its start.
+//! carries this system's player ([`EXE`]) and `SHA256SUMS.txt`; when it is
+//! newer than this build the web view shows a small dialog, and "Update now"
+//! downloads it, checks it against its checksum, puts it in this one's place
+//! and starts it. Windows lets a running exe be renamed but not overwritten,
+//! so the old one steps aside as `<name>.old` and the new one removes that at
+//! its start. The same goes for the AppImage on Linux and for the whole
+//! `Luma Arcade.app` on a Mac, whose download is a zip of it.
 
 use std::ffi::OsString;
 use std::io::Write;
@@ -21,10 +23,16 @@ const FEED: &str = "https://api.github.com/repos/Luma-exe/luma-arcade/releases/l
 const FILES: &str = "https://github.com/Luma-exe/luma-arcade/releases/download/";
 /// Where someone gets the app by hand.
 pub const PAGE: &str = "https://github.com/Luma-exe/luma-arcade/releases/latest";
-const EXE: &str = "LumaArcadePlayer.exe";
+const EXE: &str = if cfg!(target_os = "macos") {
+    "LumaArcadePlayer-mac.zip"
+} else if cfg!(target_os = "linux") {
+    "LumaArcadePlayer-linux.AppImage"
+} else {
+    "LumaArcadePlayer.exe"
+};
 const SUMS: &str = "SHA256SUMS.txt";
-/// The exe is about 21 MB; anything near this isn't it.
-const MAX_BYTES: u64 = 200 * 1024 * 1024;
+/// The biggest (Linux, with its web engine) is about 100 MB; anything near this isn't it.
+const MAX_BYTES: u64 = 400 * 1024 * 1024;
 
 /// While the app stays open it looks again this often.
 pub const CHECK_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
@@ -99,14 +107,78 @@ fn beside(exe: &Path, suffix: &str) -> PathBuf {
     exe.with_file_name(name)
 }
 
-/// Downloads the update next to this exe and swaps it in. `progress` gets
-/// 0-100. Returns the exe to start.
-pub async fn install(update: &Update, progress: impl Fn(u8)) -> Result<PathBuf> {
+/// What an update replaces: the exe, the AppImage or the .app folder.
+#[cfg(windows)]
+fn installed() -> Result<PathBuf> {
+    std::env::current_exe().context("finding this app's file")
+}
+#[cfg(target_os = "linux")]
+fn installed() -> Result<PathBuf> {
+    std::env::var_os("APPIMAGE").map(PathBuf::from).filter(|p| p.is_file()).context("this copy isn't the AppImage, so it can't update itself")
+}
+#[cfg(target_os = "macos")]
+fn installed() -> Result<PathBuf> {
     let exe = std::env::current_exe().context("finding this app's file")?;
+    let app = exe.ancestors().find(|p| p.extension().is_some_and(|e| e == "app")).context("this copy isn't in an app folder, so it can't update itself")?;
+    // macOS runs a downloaded app from a read-only copy until it is moved.
+    ensure!(!app.components().any(|c| c.as_os_str() == "AppTranslocation"), "move Luma Arcade to your Applications folder first, then open it from there");
+    Ok(app.to_path_buf())
+}
+
+/// Makes the download ready to take the installed one's place.
+#[cfg(windows)]
+fn unpack(_new: &Path) -> Result<()> {
+    Ok(())
+}
+#[cfg(target_os = "linux")]
+fn unpack(new: &Path) -> Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(new, std::fs::Permissions::from_mode(0o755)).context("making the download runnable")
+}
+#[cfg(target_os = "macos")]
+fn unpack(new: &Path) -> Result<()> {
+    let dir = beside(new, ".unpacked");
+    let _ = std::fs::remove_dir_all(&dir);
+    let result = (|| {
+        let done = std::process::Command::new("/usr/bin/ditto").args(["-x", "-k"]).arg(new).arg(&dir).status().context("unpacking the download")?;
+        ensure!(done.success(), "unpacking the download didn't work");
+        let app = std::fs::read_dir(&dir)?.flatten().map(|e| e.path()).find(|p| p.extension().is_some_and(|e| e == "app")).context("there is no app in the download")?;
+        std::fs::remove_file(new)?;
+        std::fs::rename(app, new).context("unpacking the download")
+    })();
+    let _ = std::fs::remove_dir_all(&dir);
+    result
+}
+
+fn remove(path: &Path) -> std::io::Result<()> {
+    if path.is_dir() {
+        std::fs::remove_dir_all(path)
+    } else {
+        std::fs::remove_file(path)
+    }
+}
+
+/// Starts what [`install`] put in place.
+pub fn start(installed: &Path) -> std::io::Result<()> {
+    let mut command = if cfg!(target_os = "macos") {
+        // (-n: this one is still closing.)
+        let mut open = std::process::Command::new("/usr/bin/open");
+        open.arg("-n").arg(installed);
+        open
+    } else {
+        std::process::Command::new(installed)
+    };
+    command.spawn().map(|_| ())
+}
+
+/// Downloads the update next to this app and swaps it in. `progress` gets
+/// 0-100. Returns what to [`start`].
+pub async fn install(update: &Update, progress: impl Fn(u8)) -> Result<PathBuf> {
+    let exe = installed()?;
     let new = beside(&exe, ".new");
-    let result = download(update, &new, progress).await.and_then(|()| swap(&exe, &new));
+    let result = download(update, &new, progress).await.and_then(|()| unpack(&new)).and_then(|()| swap(&exe, &new));
     if result.is_err() {
-        let _ = std::fs::remove_file(&new);
+        let _ = remove(&new);
     }
     result.map(|()| exe)
 }
@@ -141,7 +213,7 @@ async fn download(update: &Update, to: &Path, progress: impl Fn(u8)) -> Result<(
 /// `new` takes `exe`'s place; on any trouble `exe` is back where it was.
 fn swap(exe: &Path, new: &Path) -> Result<()> {
     let old = beside(exe, ".old");
-    let _ = std::fs::remove_file(&old);
+    let _ = remove(&old);
     std::fs::rename(exe, &old).context("moving the old version aside")?;
     if let Err(e) = std::fs::rename(new, exe) {
         std::fs::rename(&old, exe).context("putting the old version back")?;
@@ -153,14 +225,14 @@ fn swap(exe: &Path, new: &Path) -> Result<()> {
 /// What an update left behind: the version before this one (which may still
 /// be closing), or a download that never finished.
 pub fn clean_up() {
-    let Ok(exe) = std::env::current_exe() else { return };
+    let Ok(exe) = installed() else { return };
     let old = beside(&exe, ".old");
     if !old.exists() {
         return;
     }
     std::thread::spawn(move || {
         for _ in 0..40 {
-            if std::fs::remove_file(&old).is_ok() || !old.exists() {
+            if remove(&old).is_ok() || !old.exists() {
                 return;
             }
             std::thread::sleep(Duration::from_millis(500));
@@ -237,6 +309,16 @@ const SCRIPT: &str = r##"(() => {
 })()"##;
 
 /// Opens the download page in the user's browser.
+#[cfg(not(windows))]
+pub fn open_page() {
+    let open = if cfg!(target_os = "macos") { "/usr/bin/open" } else { "xdg-open" };
+    if let Err(e) = std::process::Command::new(open).arg(PAGE).spawn() {
+        log::warn!("couldn't open the browser: {e}");
+    }
+}
+
+/// Opens the download page in the user's browser.
+#[cfg(windows)]
 pub fn open_page() {
     use windows_sys::Win32::UI::Shell::ShellExecuteW;
     use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;

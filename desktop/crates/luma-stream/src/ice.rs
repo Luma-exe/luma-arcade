@@ -68,7 +68,7 @@ pub fn ip_filter(server_host: Option<&str>) -> Option<impl Fn(IpAddr) -> bool + 
     Some(move |ip: IpAddr| allowed.contains(&ip))
 }
 
-/// TLS settings for `turns:` servers, trusting the Windows certificate store.
+/// TLS settings for `turns:` servers, trusting the system's certificate store.
 pub fn turn_tls() -> Option<webrtc::peer_connection::turn_tls::TurnTlsConfig> {
     use webrtc::peer_connection::turn_tls::rustls::RootCertStore;
     use webrtc::peer_connection::turn_tls::{TurnTlsConfig, TurnTlsTrust};

@@ -76,6 +76,12 @@ const PAGE: &str = r##"<!DOCTYPE html>
 </html>
 "##;
 
+#[cfg(not(windows))]
+pub fn message_box(title: &str, text: &str) {
+    let _ = rfd::MessageDialog::new().set_level(rfd::MessageLevel::Error).set_title(title).set_description(text).show();
+}
+
+#[cfg(windows)]
 pub fn message_box(title: &str, text: &str) {
     use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
     let wide = |s: &str| s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();

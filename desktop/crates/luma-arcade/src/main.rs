@@ -1,9 +1,14 @@
-//! Luma Arcade for Windows: the server's own web app in a WebView2 window,
-//! with streams opened in a native window instead of the browser player.
+//! Luma Arcade for Windows, macOS and Linux: the server's own web app in a
+//! window, with streams opened in a native window instead of the browser player.
 
-#![windows_subsystem = "windows"]
+#![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod config;
+mod layer;
+#[cfg(target_os = "linux")]
+mod linux;
+#[cfg(target_os = "macos")]
+mod mac_menu;
 mod menu;
 mod overlay;
 mod setup;
@@ -24,7 +29,7 @@ use winit::dpi::LogicalSize;
 use winit::event::{DeviceEvent, DeviceId, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, ControlFlow, EventLoop, EventLoopProxy};
 use winit::window::{Icon, Window, WindowId};
-use wry::{WebContext, WebView, WebViewBuilder, WebViewBuilderExtWindows};
+use wry::{WebContext, WebView, WebViewBuilder};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 const PREFIX: &str = "/stream";
@@ -75,7 +80,14 @@ fn main() {
 
 fn run() -> Result<()> {
     let rt = tokio::runtime::Builder::new_multi_thread().enable_all().worker_threads(4).build()?;
-    let event_loop = EventLoop::<ShellEvent>::with_user_event().build().context("creating the event loop")?;
+    #[cfg(target_os = "linux")]
+    linux::prepare()?;
+    #[allow(unused_mut)]
+    let mut event_loop = EventLoop::<ShellEvent>::with_user_event();
+    // The web views can only be put into X11 windows (Wayland desktops have XWayland for those).
+    #[cfg(target_os = "linux")]
+    winit::platform::x11::EventLoopBuilderExtX11::with_x11(&mut event_loop);
+    let event_loop = event_loop.build().context("creating the event loop")?;
     let proxy = event_loop.create_proxy();
     let config = config::Config::load();
     update::clean_up();
@@ -118,8 +130,12 @@ fn load_icon() -> Option<Icon> {
     Icon::from_rgba(buf[..info.buffer_size()].to_vec(), info.width, info.height).ok()
 }
 
-/// Edge's own user agent plus ours, so the web app knows it's in the app.
+/// The web view's own user agent plus ours, so the web app knows it's in the app.
 fn user_agent() -> String {
+    if cfg!(not(windows)) {
+        let system = if cfg!(target_os = "macos") { "Macintosh; Intel Mac OS X 10_15_7" } else { "X11; Linux x86_64" };
+        return format!("Mozilla/5.0 ({system}) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15 LumaArcadeDesktop/{VERSION}");
+    }
     let version = wry::webview_version().unwrap_or_else(|_| "131.0.0.0".into());
     let major = version.split('.').next().unwrap_or("131");
     format!(
@@ -265,12 +281,16 @@ impl Shell {
                     let _ = load_proxy.send_event(ShellEvent::PageLoaded);
                 }
             });
-        let builder = builder.with_additional_browser_args(browser_args());
+        let builder = layer::prepare(builder, &browser_args());
         let builder = match home {
             Some(url) => builder.with_url(url),
             None => builder.with_html(setup::page(None, "")),
         };
-        builder.build(window).context("creating the web view (is the WebView2 runtime installed?)")
+        // (There, one that fills the window by itself doesn't follow its size.)
+        #[cfg(target_os = "linux")]
+        return builder.with_bounds(linux::full_size(window)).build_as_child(window).context("creating the web view");
+        #[cfg(not(target_os = "linux"))]
+        builder.build(window).context(if cfg!(windows) { "creating the web view (is the WebView2 runtime installed?)" } else { "creating the web view" })
     }
 
     /// Rebuilds the web view (the navigation handler captures the server).
@@ -358,7 +378,7 @@ impl Shell {
         match result {
             // A game started meanwhile: the new version is there at the next start.
             Ok(_) if self.stream.is_some() || self.pending.is_some() => self.update_dialog = None,
-            Ok(exe) => match std::process::Command::new(&exe).spawn() {
+            Ok(exe) => match update::start(&exe) {
                 Ok(_) => event_loop.exit(),
                 Err(e) => {
                     log::error!("starting the new version: {e}");
@@ -482,7 +502,7 @@ impl Shell {
         }
         self.show_web(None);
         if let Some(webview) = &self.webview {
-            overlay::post_json(webview, &overlay::stream_ended_message(message.as_deref(), std::mem::take(&mut self.took_over)));
+            layer::post_json(webview, &overlay::stream_ended_message(message.as_deref(), std::mem::take(&mut self.took_over)));
         }
     }
 
@@ -624,9 +644,9 @@ impl Shell {
                 self.next_stats = Instant::now();
                 self.sync_state();
             }
-            PageMessage::Layout { web, rects, dpr } => {
+            PageMessage::Layout { web, rects, cover, dpr } => {
                 if let Some(panel) = &mut self.panel {
-                    if let Some(web) = panel.apply_layout(web, &rects, dpr) {
+                    if let Some(web) = panel.apply_layout(web, &rects, &cover, dpr) {
                         stream.set_web_input(web);
                         if !web {
                             stream.window().focus_window();
@@ -897,6 +917,8 @@ impl ApplicationHandler<ShellEvent> for Shell {
             }
         }
         self.window = Some(window);
+        #[cfg(target_os = "macos")]
+        mac_menu::add_edit_menu();
     }
 
     fn user_event(&mut self, event_loop: &ActiveEventLoop, event: ShellEvent) {
@@ -955,6 +977,10 @@ impl ApplicationHandler<ShellEvent> for Shell {
             }
         }
         if self.window.as_ref().is_some_and(|w| w.id() == id) {
+            #[cfg(target_os = "linux")]
+            if let (WindowEvent::Resized(_), Some(window), Some(webview)) = (&event, &self.window, &self.webview) {
+                let _ = webview.set_bounds(linux::full_size(window));
+            }
             if let WindowEvent::CloseRequested = event {
                 event_loop.exit();
             }
@@ -968,7 +994,11 @@ impl ApplicationHandler<ShellEvent> for Shell {
     }
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(target_os = "linux")]
+        linux::pump();
         self.after_stream_event(event_loop);
+        #[cfg(target_os = "linux")]
+        linux::wake_soon(event_loop);
     }
 
     fn exiting(&mut self, _event_loop: &ActiveEventLoop) {
