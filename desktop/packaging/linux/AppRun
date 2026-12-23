@@ -7,5 +7,8 @@ export XDG_DATA_DIRS="$APPDIR/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/s
 # Not the desktop's own add-ons: they are made for its GTK, not this one.
 unset GTK_MODULES GTK_PATH GTK_IM_MODULE_FILE GDK_PIXBUF_MODULE_FILE
 export GTK_THEME="${GTK_THEME:-Adwaita}"
+if ! PATH="$PATH:/sbin:/usr/sbin" ldconfig -p 2>/dev/null | grep -q 'libwayland-server\.so\.0'; then
+  export LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$APPDIR/usr/lib/if-missing"
+fi
 cd "$APPDIR/usr" || exit 1
 exec "$APPDIR/usr/bin/luma-arcade" "$@"

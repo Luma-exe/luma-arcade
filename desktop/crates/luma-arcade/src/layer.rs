@@ -153,11 +153,12 @@ mod imp {
                 let (x, y) = ((p.x * scale) as i32, (top * scale) as i32);
                 let boxes = self.ivars();
                 let ours = boxes.all.get() || boxes.rects.borrow().iter().any(|r| x >= r[0] && x < r[2] && y >= r[1] && y < r[3]);
-                if !ours {
-                    return None;
+                if ours {
+                    // SAFETY: NSView's own implementation.
+                    unsafe { msg_send![super(self), hitTest: point] }
+                } else {
+                    None
                 }
-                // SAFETY: NSView's own implementation.
-                unsafe { msg_send![super(self), hitTest: point] }
             }
         }
     );

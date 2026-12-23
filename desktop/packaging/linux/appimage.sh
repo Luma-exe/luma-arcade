@@ -38,14 +38,17 @@ cp "$here/luma-arcade.desktop" "$work/"
 install -D "$desktop/crates/luma-arcade/assets/luma-star-256.png" "$work/icon/luma-arcade.png"
 "$tool" --appdir "$app" \
   --executable "$app/usr/bin/luma-arcade" \
+  --library "$lib/libxkbcommon-x11.so.0" \
   --deploy-deps-only "$webkit" \
   --deploy-deps-only "$webkit/injected-bundle" \
   --deploy-deps-only "$app/usr/lib/gio/modules" \
   --desktop-file "$work/luma-arcade.desktop" --icon-file "$work/icon/luma-arcade.png" \
   --custom-apprun "$here/AppRun"
 
-# The graphics drivers of the PC need its own, newer copies of these.
-rm -f "$app"/usr/lib/libwayland-*.so*
+# The graphics drivers of the PC need its own, newer copies of these. Ours are
+# only for one that has none (AppRun).
+mkdir "$app/usr/lib/if-missing"
+mv "$app"/usr/lib/libwayland-*.so* "$app/usr/lib/if-missing/"
 # WebKit looks for its helpers in /usr/lib/...: here that is relative to the
 # folder AppRun starts it in. (Same length, so the file stays valid.)
 find "$app/usr/lib" -name 'libwebkit2gtk-4.1.so*' -type f -exec sed -i 's|/usr/lib/x86_64-linux-gnu/webkit2gtk|././/lib/x86_64-linux-gnu/webkit2gtk|g' {} +

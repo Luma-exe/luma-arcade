@@ -4,7 +4,7 @@ FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential ca-certificates cmake curl desktop-file-utils file git libasound2-dev \
-    libgtk-3-dev librsvg2-dev libssl-dev libudev-dev libwebkit2gtk-4.1-dev \
+    libgtk-3-dev librsvg2-dev libssl-dev libudev-dev libwebkit2gtk-4.1-dev libxkbcommon-x11-0 \
     patchelf pkg-config squashfs-tools wget xdg-utils zsync \
     gstreamer1.0-plugins-base gstreamer1.0-plugins-good \
   && rm -rf /var/lib/apt/lists/*
