@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { readFileSync, statSync } from "node:fs";
 import path from "node:path";
+import { forgetConsole } from "../consoles.js";
 import { SETTINGS_SECTIONS, deleteAccess, getAccess, getAllAccess, setAccess, type UserAccess } from "../access.js";
 import { requireAuth } from "../session.js";
 import { clearStreamUserCache, requireAdmin, streamUser } from "../streamUser.js";
@@ -177,7 +178,14 @@ export async function registerAdminRoutes(app: FastifyInstance) {
   });
 
   app.delete<{ Params: { id: string } }>("/api/admin/access/:id", { preHandler: requireAdmin }, async (req) => {
-    deleteAccess(toId(req.params.id));
+    const id = toId(req.params.id);
+    deleteAccess(id);
+    // (Called once the account is deleted: its console sign-ins go too.)
+    try {
+      forgetConsole(id);
+    } catch (err) {
+      req.log.warn({ err: (err as Error).message }, "couldn't remove a deleted account's console sign-ins");
+    }
     return { ok: true };
   });
 

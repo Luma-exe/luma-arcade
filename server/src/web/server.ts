@@ -13,6 +13,7 @@ import { registerSeatRoutes } from "./routes/seats.js";
 import { registerHandoverRoutes } from "./routes/handover.js";
 import { registerProfileRoutes } from "./routes/profiles.js";
 import { registerCoopRoutes } from "./routes/coop.js";
+import { registerConsoleRoutes } from "./routes/consoles.js";
 import { registerSavesRoutes } from "./routes/saves.js";
 import { registerGuestLinkRoutes } from "./routes/guestLinks.js";
 import { registerPollRoutes } from "./routes/poll.js";
@@ -153,6 +154,7 @@ export async function createServer(opts: { port: number; serverDir: string }) {
   await registerProfileRoutes(app);
   await registerCoopRoutes(app);
   await registerSavesRoutes(app);
+  await registerConsoleRoutes(app);
   await registerGuestLinkRoutes(app);
   await registerPollRoutes(app);
   await registerGameRoutes(app);

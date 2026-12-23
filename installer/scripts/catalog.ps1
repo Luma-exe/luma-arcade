@@ -70,6 +70,7 @@ $OtherDownloads = [ordered]@{
     # OpenGL and Vulkan over Direct3D 12 for the extra seats (host/seat-guest.ps1):
     # a partitioned graphics card only offers Direct3D inside a virtual machine.
     mesa              = @{ Name = 'Mesa (OpenGL/Vulkan over Direct3D 12, for extra seats)'; Check = 'x64\opengl32.dll'; Repo = 'pal1000/mesa-dist-win'; Pattern = '^mesa3d-[\d.]+-release-msvc\.7z$' }
+    'chiaki-ng'       = @{ Name = 'chiaki-ng (PlayStation remote play)'; Check = 'chiaki.exe'; Repo = 'chiaki-ng/chiaki-ng'; Pattern = '^chiaki-ng-win_x64-MSYS2-portable-[\d.]+\.zip$' }
     '7zr'             = @{ Name = '7-Zip extractor'; Check = 'exe'
                            Source = { $page = Invoke-WebRequest 'https://www.7-zip.org/download.html' -UseBasicParsing -Headers $script:UserAgent -TimeoutSec 30
                                       $ver = [regex]::Match($page.Content, 'Download 7-Zip ([\d.]+)').Groups[1].Value

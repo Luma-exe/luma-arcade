@@ -19,7 +19,7 @@ export const HOME_TASK = "\\LumaArcade\\Home";
 export const HOME_SCRIPT = dataPath("home.ps1");
 const HOME_DIR = dataPath("home");
 
-type Launcher = "es-de" | "steam";
+type Launcher = "es-de" | "steam" | "xbox" | "playstation";
 
 export interface HomeQueryResult {
   ok: boolean;
@@ -97,7 +97,7 @@ export interface HostWindow {
 }
 
 function launcherParam(value: unknown): Launcher | "" {
-  return value === "es-de" || value === "steam" ? value : "";
+  return value === "es-de" || value === "steam" || value === "xbox" || value === "playstation" ? value : "";
 }
 
 /** The stream page's Home button: go back to ES-DE or Steam Big Picture,

@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { openConsole } from "./consoles.js";
 import { closeRunningGame } from "./idle.js";
 import { MAIN, savesElsewhere } from "./saveSync.js";
 import { decide, gameEnded } from "./sessions.js";
@@ -43,6 +44,8 @@ export async function sunshineRunningApp(): Promise<{ busy: boolean; appId: numb
 export interface ReadyDeps {
   running: () => Promise<{ busy: boolean; appId: number | null }>;
   loadedFor: () => string | null;
+  /** Whose Xbox or PlayStation is open (consoles.ts). */
+  consoleOpenFor?: () => number | null;
   appName: (appId: number) => Promise<string | null>;
   close: () => Promise<boolean>;
   sleep: (ms: number) => Promise<void>;
@@ -51,6 +54,7 @@ export interface ReadyDeps {
 const realDeps: ReadyDeps = {
   running: sunshineRunningApp,
   loadedFor: () => savesLoadedFor(),
+  consoleOpenFor: () => openConsole()?.userId ?? null,
   appName: sunshineAppName,
   close: closeRunningGame,
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -69,10 +73,14 @@ export async function prepareSaves(user: StreamUser, deps: ReadyDeps = realDeps)
     try {
       const running = await deps.running().catch(() => ({ busy: false, appId: null }));
       if (!running.busy || running.appId === null) return { restarted: false };
-      if (!swapsSaves(await deps.appName(running.appId).catch(() => null))) return { restarted: false };
-      const loaded = deps.loadedFor();
-      // Theirs are loaded and nothing newer is on another PC (saveSync.ts).
-      if (loaded === `user-${user.id}` && !savesElsewhere(user.id, MAIN)) return { restarted: false };
+      // Someone else's Xbox or PlayStation account is open: always closed.
+      const consoleOf = deps.consoleOpenFor?.() ?? null;
+      if (consoleOf === null || consoleOf === user.id) {
+        if (!swapsSaves(await deps.appName(running.appId).catch(() => null))) return { restarted: false };
+        const loaded = deps.loadedFor();
+        // Theirs are loaded and nothing newer is on another PC (saveSync.ts).
+        if (loaded === `user-${user.id}` && !savesElsewhere(user.id, MAIN)) return { restarted: false };
+      }
       if (!(await deps.close())) return { restarted: false };
       gameEnded();
       // Sunshine takes a moment to close ES-DE; connecting before that

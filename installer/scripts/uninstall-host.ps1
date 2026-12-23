@@ -51,6 +51,13 @@ if (-not $TestRoot) {
 if (Test-Path $sunshineApps) {
     $apps = Get-Content -Raw $sunshineApps | ConvertFrom-Json
     $changed = $false
+    # The Xbox and PlayStation apps only work through console-play.ps1.
+    $kept = @($apps.apps | Where-Object { $_.cmd -notmatch 'console-play\.ps1' })
+    if ($kept.Count -ne @($apps.apps).Count) {
+        Write-Step "Sunshine: removing the Xbox and PlayStation apps"
+        $apps.apps = $kept
+        $changed = $true
+    }
     foreach ($app in $apps.apps) {
         # ES-DE back to starting ES-DE.exe itself, not esde-keepalive.ps1.
         if ($app.cmd -match 'esde-keepalive\.ps1.*-Exe\s+"([^"]+)"') {
@@ -82,6 +89,9 @@ if ($hostConfig -and $hostConfig.gamelists) {
         Remove-Item -Force (Join-Path $events $bat) -ErrorAction SilentlyContinue
     }
 }
+
+# People's Xbox and PlayStation sign-ins don't stay behind on the PC.
+Remove-Item -Recurse -Force (Join-Path $dataDir 'consoles') -ErrorAction SilentlyContinue
 
 Write-Step "Removing the helper scripts from $dataDir (keeping its home and profiles folders)"
 Get-ChildItem $dataDir -Filter *.ps1 -ErrorAction SilentlyContinue | Remove-Item -Force

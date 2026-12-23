@@ -13,6 +13,8 @@
 #                       player streamed at
 #   esde-keepalive.ps1  what Sunshine's ES-DE app runs: starts ES-DE again
 #                       when a player quits it from its menu
+#   console-play.ps1    what Sunshine's Xbox and PlayStation apps run, with
+#                       each player's own sign-in (install-consoles.ps1)
 #   sync-pc-games.ps1   puts the PC's installed Steam and Epic games in ES-DE
 # They go in C:\ProgramData\LumaArcade (the website looks for them there),
 # with host.json saying where ES-DE, the emulators and the saves are.
@@ -220,6 +222,10 @@ if (Test-Path $sunshineApps) {
     }
 }
 
+# The Xbox and PlayStation tiles. Nothing else here depends on them.
+try { & (Join-Path $PSScriptRoot 'install-consoles.ps1') -Account $Account -Port $Port -TestRoot $TestRoot }
+catch { Write-Warn "The Xbox and PlayStation tiles couldn't be set up: $($_.Exception.Message)" }
+
 # Extra seats (seat-manager.ps1): Hyper-V needs an administrator, so a task
 # runs it as SYSTEM - at startup, and whenever the website starts it - and
 # the website hands it requests through seats\requests. It also keeps a copy
@@ -230,7 +236,7 @@ if (Test-Path (Join-Path $dataDir 'seat-manager.ps1')) {
     Write-Step 'Extra seats: the seat manager (\LumaArcade\Seats, runs as SYSTEM)'
     $setupCopy = Join-Path $dataDir 'setup'
     New-Item -ItemType Directory -Force $setupCopy | Out-Null
-    foreach ($file in 'common.ps1', 'catalog.ps1', 'versions.json', 'install-sunshine.ps1', 'install-drivers.ps1', 'install-host.ps1', 'setup-windows.ps1', 'es-de.png') {
+    foreach ($file in 'common.ps1', 'catalog.ps1', 'versions.json', 'install-sunshine.ps1', 'install-drivers.ps1', 'install-host.ps1', 'install-consoles.ps1', 'setup-windows.ps1', 'es-de.png', 'xbox.png', 'playstation.png') {
         $from = Join-Path $PSScriptRoot $file
         if (Test-Path $from) { Copy-Item $from $setupCopy -Force }
     }

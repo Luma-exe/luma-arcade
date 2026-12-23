@@ -123,6 +123,21 @@ paths above (without it, nothing changes). Dolphin and Cemu saves are taken
 from their own folder when they're portable (`portable.txt` / `portable\`),
 as the installer sets them up.
 
+## Xbox and PlayStation (`console-play.ps1`)
+
+What Sunshine's Xbox and PlayStation apps run (added by
+`installer/scripts/install-consoles.ps1`). Xbox is xbox.com/play in a
+full-screen Edge; PlayStation is chiaki-ng, remote play from a PS4 or PS5.
+It asks LumaArcade who is playing and opens that account's own sign-in from
+`C:\ProgramData\LumaArcade\consoles\user-<id>`; if it can't tell, it opens
+nothing. Guest links' are emptied before and after. `state.json` there says
+whose is open: LumaArcade closes it before anyone else connects
+(`web/consoles.ts`). The Edge can't open this PC's or the home network's
+pages, and it's the only browser `lockdown.ps1` leaves open. The sign-ins are
+only readable by the games account, administrators and SYSTEM. Somebody with
+the Desktop app is on the games account, so give that app only to people you
+trust. `arcade-backup.ps1` doesn't include them. Log: `consoles\consoles.log`.
+
 ## Backing up and moving (`arcade-backup.ps1`)
 
 `-Action export -To <zip>` saves the Luma Arcade database, moonlight-web-stream's `data.json` and `config.json`, `profiles\` and `host.json` (no logs); `-Action import -From <zip>` restores them. Needs an administrator PowerShell. Export refuses while Luma Arcade runs unless `-Force`; import stops it, keeps what it replaces in `import-backup-<date>` and starts it again. `host.json` is only restored with `-RestoreHostSettings`. `-DryRun` lists without changing anything. See [docs/MOVING.md](../docs/MOVING.md).

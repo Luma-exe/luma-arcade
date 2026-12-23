@@ -42,6 +42,7 @@ Free and open source. Runs on your own Windows gaming PC, set up by a one-click 
 | **Extra seats** | More people playing different games at once, each on their own Windows: a virtual machine on your PC with a slice of the graphics card, added from Settings in a few clicks. When the PC is busy, friends get a free seat - with their own saves. [More](#extra-seats) |
 | **Guest links** | Share a link that gives someone without an account a turn, or a seat in your game, for a set time. Pick a game and the link opens straight into it - no menus. |
 | **Your PC games** | Installed Steam, Epic, Xbox app (Game Pass), EA app, GOG and Ubisoft Connect games show up in the library by themselves - Steam with its artwork - and stay in step as you install and uninstall. |
+| **Xbox and PlayStation** | An Xbox tile (cloud games, or your own Xbox through remote play) and a PlayStation tile (remote play from your own PS4 or PS5). Every account signs in to its own; new accounts start with none. Both are streamed through the gaming PC, so they have more delay than its own games. |
 | **Per-player saves** | Everyone keeps their own emulator saves and ES-DE favorites, with snapshots they can restore. |
 | **House rules** | Daily and weekly play time limits, announcements, messages, and a lockdown that keeps guests out of the PC's settings. |
 | **Game tracking** | Play history per person and per game, a weekly summary and Discord alerts. |

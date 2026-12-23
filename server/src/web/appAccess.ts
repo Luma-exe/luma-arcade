@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Readable } from "node:stream";
 import { getAccess, isAppAllowed, type UserAccess } from "./access.js";
+import { CONSOLES, openConsole } from "./consoles.js";
 import { timeLeft } from "./limits.js";
 import { nameUnnamedApps, playEnded, playStarted } from "./playLog.js";
 import { knownAppName, sunshineAppName } from "./sunshine.js";
@@ -132,6 +133,14 @@ export function checkStreamInit(source: WsLike, target: WsLike, data: unknown, b
     if (coop && (coop.hostId !== init.host_id || coop.appId !== init.app_id)) {
       return refuse(4013, `Join ${decision.ownerName}'s game from their invite`);
     }
+  }
+  // Someone else's Xbox or PlayStation account is still open on the PC. (The
+  // stream page has it closed first, savesReady.ts; this is for anything
+  // that connects without asking.) A co-op guest was invited into it.
+  const open = decision.guest ? null : openConsole();
+  if (open && open.userId !== who.user.id) {
+    const name = CONSOLES.find((c) => c.id === open.console)?.name;
+    return refuse(4009, `Someone else's ${name} is still closing. Try again in a moment`);
   }
   const role = streamStarted(source, who.user);
   openStreams.set(source, { user: who.user, row: logPlay(who.user, title, init.app_id, role === "guest") });

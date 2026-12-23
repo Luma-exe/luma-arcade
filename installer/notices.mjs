@@ -64,6 +64,7 @@ const APPS = {
   "7zr": ["7-Zip (7zr)", "https://www.7-zip.org/", "LGPL-2.1-or-later (with unRAR restriction)"],
   azahar: ["Azahar", "https://github.com/azahar-emu/azahar", "GPL-2.0-or-later"],
   cemu: ["Cemu", "https://github.com/cemu-project/Cemu", "MPL-2.0"],
+  "chiaki-ng": ["chiaki-ng", "https://github.com/chiaki-ng/chiaki-ng", "AGPL-3.0-only (with OpenSSL exception)"],
   cloudflared: ["cloudflared", "https://github.com/cloudflare/cloudflared", "Apache-2.0"],
   dolphin: ["Dolphin", "https://dolphin-emu.org/", "GPL-2.0-or-later"],
   duckstation: ["DuckStation", "https://github.com/stenzek/duckstation", "see publisher"],

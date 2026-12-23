@@ -72,8 +72,16 @@ async function listProcesses(): Promise<ProcessRow[]> {
   return Array.isArray(parsed) ? parsed : [parsed];
 }
 
-function detect(processes: ProcessRow[]): ActiveInput {
+export function detect(processes: ProcessRow[]): ActiveInput {
   const newestFirst = [...processes].sort((a, b) => b.Created - a.Created);
+
+  // The Xbox and PlayStation apps (host/console-play.ps1).
+  for (const p of newestFirst) {
+    if (/^msedge\.exe$/i.test(p.Name) && /\\consoles\\user-\d+\\xbox/i.test(p.CommandLine ?? "")) {
+      return { ok: true, system: "xbox", source: "exe", process: p.Name, title: "Xbox" };
+    }
+    if (/^chiaki\.exe$/i.test(p.Name)) return { ok: true, system: "ps5", source: "exe", process: p.Name, title: "PlayStation" };
+  }
 
   for (const p of newestFirst) {
     const m = p.CommandLine ? ROM_DIR.exec(p.CommandLine) : null;

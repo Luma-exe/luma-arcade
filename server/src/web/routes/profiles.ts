@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
+import { guestUserIds } from "../guestLinks.js";
 import { arrive, arrived, fetchTo, lastPc, MAIN } from "../saveSync.js";
 import { requireAuth } from "../session.js";
 import { streamUser } from "../streamUser.js";
@@ -32,11 +33,11 @@ export async function registerProfileRoutes(app: FastifyInstance) {
     const seat = fromSeat(request);
     if (seat) {
       const user = seatHolder(seat.hostId);
-      return { user: user ? { id: user.id, name: user.name } : null, seat: seat.name };
+      return { user: user ? { id: user.id, name: user.name, guest: guestUserIds().has(user.id) } : null, seat: seat.name };
     }
     if (!fromThisPc(request)) return reply.code(403).send({ error: "Only the PC itself can ask this" });
     const user = currentPlayer();
-    return { user: user ? { id: user.id, name: user.name } : null };
+    return { user: user ? { id: user.id, name: user.name, guest: guestUserIds().has(user.id) } : null };
   });
 
   // Saves follow their player between PCs (saveSync.ts). The asking PC's

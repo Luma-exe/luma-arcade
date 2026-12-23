@@ -842,6 +842,8 @@ Function .onInit
   File "scripts\*.mjs"
   File "scripts\versions.json"
   File "scripts\es-de.png"
+  File "scripts\xbox.png"
+  File "scripts\playstation.png"
   File "scripts\switch2.webp"
 
   ReadEnvStr $CurrentUser "USERNAME"

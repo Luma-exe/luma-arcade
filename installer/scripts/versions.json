@@ -1,6 +1,6 @@
 {
   "comment": "Download versions the installer uses, checked by installer/scripts/update-versions.ps1. Change them with that script, not by hand.",
-  "updated": "2026-11-24",
+  "updated": "2026-12-24",
   "downloads": {
     "7zr": {
       "version": "26.03",
@@ -21,6 +21,13 @@
       "url": "https://github.com/cemu-project/Cemu/releases/download/v2.6/cemu-2.6-windows-x64.zip",
       "assetUrl": "https://api.github.com/repos/cemu-project/Cemu/releases/assets/226842899",
       "sha256": "A6BCC2BC42A362D10213819948F3152FAE7D47F70067F25939B51D3DDCFB0896"
+    },
+    "chiaki-ng": {
+      "version": "v1.10.1",
+      "name": "chiaki-ng-win_x64-MSYS2-portable-1.10.1.zip",
+      "url": "https://github.com/chiaki-ng/chiaki-ng/releases/download/v1.10.1/chiaki-ng-win_x64-MSYS2-portable-1.10.1.zip",
+      "assetUrl": "https://api.github.com/repos/chiaki-ng/chiaki-ng/releases/assets/704944873",
+      "sha256": "6CA3F5E6780608104D79345AB7755CFA77FEFC33A41AE10651A874C43F54EA57"
     },
     "cloudflared": {
       "version": "2026.9.3",
